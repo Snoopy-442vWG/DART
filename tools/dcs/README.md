@@ -63,3 +63,19 @@ ground before ending the mission**. BDU-33s are fine.
 | 45° | 300, 350, 400 KIAS |
 
 Fly half the drops with a light jet (low fuel) and half heavy (full fuel), if convenient.
+
+## Update — 2026-11-29 second sortie + drag reconstructed from trajectories
+
+A second Mk-82 sortie (6 drops, 30°/45°, releases to 11,000+ ft AGL) disagreed with the first on a single drag
+scale — because the real issue was the drag *curve shape*, not its level. So drag is now reconstructed directly
+from each bomb's logged velocity trace (differentiate velocity, remove gravity, solve Cd), rather than scaling an
+assumed curve.
+
+- **Mk-82 Cd(Mach):** 0.138 flat while subsonic, rising to 0.144 / 0.164 / 0.192 / 0.214 at Mach 0.75 / 0.80 /
+  0.85 / 0.90. Matches the Mk-82 DCS data file base drag (~0.14).
+- **BDU-33 Cd:** ~0.141, flat over its whole (subsonic) speed range.
+- **Validation:** 12 Mk-82 drops predicted from the release state with the measured curve (no scale) — time of
+  flight within 0.04 s everywhere, along-track RMS ~22 ft (within ~20 ft at normal release altitudes; the two
+  11-13k ft AGL drops are the outliers, at the sparsely-sampled top of the curve).
+- Both logger sorties so far were **v1** (no load factor / gross weight). AoA refit across 18 wings-level drops:
+  4.4 + 47.9 x nz/(KCAS/300)^2, RMS 5.6 mils — still provisional until the v2 logger supplies logged G.

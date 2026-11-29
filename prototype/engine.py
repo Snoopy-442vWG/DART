@@ -68,32 +68,33 @@ class Weapon:
                 return (c0 + (c1 - c0) * (M - m0) / (m1 - m0)) * self.cd_scale
         return t[-1][1] * self.cd_scale
 
-# Baseline Mk-82 LD drag-vs-Mach shape (approximate published shape for the
-# low-drag GP bomb with fuze/lugs; absolute level is tuned by cd_scale).
-MK82_CD = [(0.0, 0.20), (0.6, 0.20), (0.75, 0.21), (0.85, 0.26), (0.90, 0.33),
-           (0.95, 0.45), (1.00, 0.55), (1.10, 0.60), (1.50, 0.52)]
+# DCS Mk-82 drag coefficient vs Mach, reconstructed directly from the bomb's logged velocity trace
+# (two 2026-11-29 drop-logger sorties, 12 Mk-82 drops, Cd referenced to caliber area). Flat ~0.138 while
+# subsonic, steep transonic rise past Mach 0.7. Matches the Mk-82 DCS data file base drag (~0.14).
+MK82_CD = [(0.0, 0.138), (0.60, 0.138), (0.70, 0.139), (0.75, 0.144), (0.80, 0.164),
+           (0.85, 0.192), (0.90, 0.214), (0.95, 0.25), (1.05, 0.30)]
 
-# DCS calibration
-#   2026-11-29 drop-logger flight (DCS 2.9.32, ISA day): 6 Mk-82 + 4 BDU-33 drops, predicted from the jet's release
-#   state: Mk-82 drag scale 0.84 -> impact RMS 7.9 ft (max 16 ft, ranges to 10,000 ft); BDU-33 drag scale 0.66 ->
-#   RMS 5.5 ft. Ejection velocity measured < 1 ft/s (bomb leaves with the jet's velocity) -> 0.
-#   (2026-11-21 ETAR ACMI, 12 Mk-82/BDU-50LD: drag 0.84 also fits, RMS ~12 ft.)
-DCS_MK82_CD_SCALE = 0.84
+# BDU-33 practice bomb: reconstructed the same way (6 drops); Cd ~0.141, flat over its whole speed range.
+BDU33_CD = [(0.0, 0.141), (0.70, 0.142), (0.85, 0.16)]
+
+# DCS calibration (two 2026-11-29 drop-logger sorties, DCS 2.9.32, ISA day; predicted from the jet's release
+# state with the measured curves above, no scale): 12 Mk-82 drops -> along-track RMS ~22 ft (within ~20 ft at
+# normal release altitudes; the two 11-13k ft AGL drops are the outliers), time of flight within 0.04 s.
+# Ejection velocity measured < 1 ft/s (bomb leaves with the jet's velocity) -> 0.
 DCS_MK82_EJECT_FPS = 0.0
-DCS_BDU33_CD_SCALE = 0.66
 
 def mk82_ld(**kw):
-    """Mk-82 LD / BDU-50LD with DCS-calibrated defaults (mass/caliber from DCS dcs-lua-datamine Mk_82.lua).
-    For the real-world CWDS comparison pass cd_scale=1.0, v_eject_fps=10."""
-    kw.setdefault("cd_scale", DCS_MK82_CD_SCALE)
+    """Mk-82 LD / BDU-50LD with DCS-measured drag (mass/caliber from DCS dcs-lua-datamine Mk_82.lua).
+    For the real-world CWDS comparison pass the old baseline curve and v_eject_fps=10."""
+    kw.setdefault("cd_scale", 1.0)
     kw.setdefault("v_eject_fps", DCS_MK82_EJECT_FPS)
     return Weapon("MK-82LD", 228.0, 0.273, MK82_CD, **kw)
 
 def bdu_33(**kw):
-    """BDU-33 practice bomb, DCS-calibrated (mass 11.3 kg, caliber 0.1 m from DCS BDU_33.lua)."""
-    kw.setdefault("cd_scale", DCS_BDU33_CD_SCALE)
+    """BDU-33 practice bomb, DCS-measured drag (mass 11.3 kg, caliber 0.1 m from DCS BDU_33.lua)."""
+    kw.setdefault("cd_scale", 1.0)
     kw.setdefault("v_eject_fps", 0.0)
-    return Weapon("BDU-33", 11.3, 0.1, MK82_CD, **kw)
+    return Weapon("BDU-33", 11.3, 0.1, BDU33_CD, **kw)
 
 # ---------------------------------------------------------------- trajectory
 def drop(w: Weapon, atm: Atmos, h_rel_msl, tgt_msl, tas_fps, dive_deg,
@@ -173,8 +174,9 @@ class Aircraft:
     def aoa_mils(self, kias, alt_msl, nz):
         if self.dcs:
             # Provisional DCS A-10C II fit (2026-11-29 drop log, 11 releases, RMS 4.8 mils):
-            # AoA = 9.8 + 43.3 * nz * (W/Wref) / (KCAS/300)^2   [mils]; Wref = test-flight weight (not yet logged)
-            return 9.8 + 43.3 * nz * (self.gw_lb / self.ref_gw_lb) / (kias / 300.0) ** 2
+            # AoA = 4.4 + 47.9 * nz * (W/Wref) / (KCAS/300)^2   [mils]   (18 wings-level drops, RMS 5.6 mils)
+            # nz approximated as cos(dive) in the fit; logged load factor (logger v2) needed to tighten it.
+            return 4.4 + 47.9 * nz * (self.gw_lb / self.ref_gw_lb) / (kias / 300.0) ** 2
         return self._aoa_table(kias, alt_msl, nz)
     def _aoa_table(self, kias, alt_msl, nz):
         row = [_interp(AOA_ALT, [AOA_MILS[i][j] for j in range(len(AOA_ALT))], alt_msl)
