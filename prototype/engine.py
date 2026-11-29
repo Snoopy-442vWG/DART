@@ -101,21 +101,27 @@ def bdu_33(**kw):
 # The dispenser is a clean ballistic body until it functions at HOF above the
 # target, so it is modelled as a bomb whose trajectory terminates at the HOF
 # plane (see hof_ft and func_plane in _solve_sled).
-# WARNING: CBU_CD is PROVISIONAL (slick-bomb placeholder). It has NOT been fit
-# to DCS test drops the way MK82_CD / BDU33_CD were. CBU sled numbers are not
-# calibrated until we log CBU-87 and CBU-97 drops and reconstruct Cd(Mach).
+# DCS datamine (dcs-lua-datamine 2.9.32, _G/bombs): CBU-87 and CBU-97 are the
+# SAME round ballistically -- both mass 420 kg, Cx 0.000265, Ag -1.23. So one
+# set of test drops calibrates both. (Mk-82: 228 kg, Cx 0.00016; BDU-33: 11.3
+# kg, Cx 1.43e-5 -- both match our fitted curves.)
+# WARNING: CBU_CD is still PROVISIONAL. DCS drag is a lumped Cx * universal
+# Mach curve; the Cx ratio CBU/Mk-82 is 0.000265/0.00016 = 1.66, but that is a
+# force coefficient (Cd*area), so per-mass it is (0.000265/420)/(0.00016/228) =
+# 0.90 -- i.e. the CBU dispenser should be ~10% LESS draggy per mass than the
+# Mk-82. Not fit to DCS test drops yet; confirm Cx(Mach) from a logged drop.
 CBU_CD = [(0.0, 0.130), (0.70, 0.132), (0.80, 0.150), (0.90, 0.210), (1.05, 0.300)]  # PROVISIONAL
 CBU_CALIBRATED = False
 
 def cbu_87(hof_ft=1800.0, **kw):   # HOF G(1800) per 76 vFS suggested settings
-    """CBU-87 CEM, SUU-65/B dispenser (~430 kg, 0.41 m). Drag PROVISIONAL."""
+    """CBU-87 CEM, SUU-65/B dispenser. DCS: 420 kg, Cx 0.000265. Drag PROVISIONAL."""
     kw.setdefault("v_eject_fps", 0.0)
-    return Weapon("CBU-87", 430.0, 0.410, CBU_CD, hof_ft=hof_ft, **kw)
+    return Weapon("CBU-87", 420.0, 0.406, CBU_CD, hof_ft=hof_ft, **kw)
 
 def cbu_97(hof_ft=1200.0, **kw):   # HOF E(1200) per 76 vFS suggested settings
-    """CBU-97 SFW, SUU-65/B dispenser (~420 kg, 0.40 m). Drag PROVISIONAL."""
+    """CBU-97 SFW -- DCS-identical to CBU-87 (420 kg, Cx 0.000265). Drag PROVISIONAL."""
     kw.setdefault("v_eject_fps", 0.0)
-    return Weapon("CBU-97", 420.0, 0.400, CBU_CD, hof_ft=hof_ft, **kw)
+    return Weapon("CBU-97", 420.0, 0.406, CBU_CD, hof_ft=hof_ft, **kw)
 
 # DSMS inventory-page + profile settings (76 vFS battle book, "CBU Suggested
 # settings"). HOF/SPIN/TIMER are set on the Inventory page; Mode when building
@@ -126,6 +132,30 @@ CBU_SETTINGS = {
     "CBU-97":  dict(hof="E (1200)", spin="1 (0)",    timer="S (2.23)", mode="RS/2", role="armor"),
     "CBU-105": dict(hof="E (1200)", spin="1 (0)",    timer="S (2.23)", mode="RS/2", role="armor"),
 }
+
+# DSMS setting-code tables (23FG battle book, CBU-87/103 Tactical Planning Aid,
+# p.1-81). Letter <-> value maps for the Inventory-page settings.
+HOF_CODE  = {"A": 300, "B": 500, "C": 700, "D": 900, "E": 1200, "F": 1500,
+             "G": 1800, "H": 2200, "J": 2600, "K": 3000}
+SPIN_CODE = {"1": 0, "2": 500, "3": 1000, "4": 1500, "5": 2000, "6": 2500}
+ARM_CODE  = {"M": 0.63, "N": 0.95, "O": 1.28, "P": 1.60, "R": 1.92, "S": 2.23,
+             "T": 2.55, "U": 2.87, "V": 3.19, "X": 3.51, "Y": 3.83, "Z": 4.15}
+HOF_LETTER = {v: k for k, v in HOF_CODE.items()}   # 1200 -> "E", 1800 -> "G"
+
+# CBU profile-name decode (why "87E30HD2" shows an "E"):
+#   Per the 76 vFS DSMS Profile Naming Methodology (Fig 3.1): 8 chars =
+#   [3 weapon][2 dive][2 delivery-type][1 qty]. CBU-87's weapon code is "87"
+#   with a BLANK 3rd char. The CBU-87 Z-diagrams fill that blank 3rd char with
+#   the HOF letter (E=1200) -> "87E...". The delivery type "HD" = high-drag
+#   category (the blunt dispenser, DCS Cx 0.000265 > Mk-82 0.00016). So
+#   "87E30HD2" = CBU-87 / HOF E(1200) / 30deg / high-drag / qty 2.
+#   The "CBU Suggested settings" page lists HOF G(1800); the Z-diagrams were
+#   built at E(1200). Both are TTP-sanctioned ("E-1200' or G-1800'", 23FG), and
+#   because the CBU sight solution is ground-impact, HOF does NOT change the
+#   sled geometry (mils/release/AOD) -- only MALT/arming and the bomblet pattern.
+def cbu_dsms_name(weapon_num, hof_ft, dive_deg, qty, delivery="HD"):
+    """CBU DSMS profile name in the 76 vFS Z-diagram style, e.g. 87E30HD2."""
+    return f"{weapon_num}{HOF_LETTER.get(round(hof_ft), '?')}{dive_deg:02d}{delivery}{qty}"
 
 # ---------------------------------------------------------------- trajectory
 def drop(w: Weapon, atm: Atmos, h_rel_msl, tgt_msl, tas_fps, dive_deg,

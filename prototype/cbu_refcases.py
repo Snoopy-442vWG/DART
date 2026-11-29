@@ -35,9 +35,16 @@ CBU87_REF = [
          malt=4500, dtof=15.1, interval=30, ht=2.5, mils=239, ipp=43, xw=2.3),
 ]
 
-# Open question for Paul: the profile names are "87E{dive}HD{qty}". The "E" is
-# NOT the suggested CBU-87 HOF (that book lists G/1800). Need to confirm what the
-# "E" and "HD" segments encode before auto-generating CBU DSMS names in the tool.
+# Naming resolved (76 vFS Fig 3.1 + 23FG HOF table): "87E30HD2" =
+#   "87"  CBU-87 (weapon code; official 3rd char is blank)
+#   "E"   HOF setting letter (E = 1200 ft) inserted in that blank 3rd char
+#   "30"  dive angle
+#   "HD"  high-drag delivery category (blunt dispenser)
+#   "2"   quantity
+# The suggested-settings page lists HOF G(1800); these cards were built at
+# E(1200). Both are valid ("E-1200' or G-1800'", 23FG). HOF does not change the
+# sled (ground-impact sight solution) -- only MALT/arming and pattern.
+# engine.cbu_dsms_name() reproduces this naming.
 
 if __name__ == "__main__":
     # Plumbing smoke test: the HOF-aware solver produces a CBU sled end-to-end.

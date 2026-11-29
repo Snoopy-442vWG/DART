@@ -113,14 +113,32 @@ the bomblet pattern and drive MALT. This was confirmed against the six 76 vFS CB
 (`prototype/cbu_refcases.py`): base/track/release altitudes reproduce almost exactly, AOD/IHP/mils track in
 shape but run a uniform ~30-40 mils low with the **provisional** slick-dispenser drag (`engine.CBU_CD`).
 
-**Not yet done — needs CBU test drops.** `CBU_CD` is a placeholder, not fit to DCS. Fly CBU-87 and CBU-97
-drops with the v2 drop logger (same as Mk-82) and reconstruct dispenser Cd(Mach) from the logged trajectory.
-The dispenser logs as a normal weapon until it functions at HOF, so the trace from release to function gives
-the ballistics directly. Masses: CBU-87 ~430 kg / 0.41 m, CBU-97 ~420 kg / 0.40 m (DCS loadout values).
+**DCS datamine (2.9.32):** CBU-87 and CBU-97 are the **same round ballistically** — both `mass 420 kg,
+Cx 0.000265, Ag -1.23`. One set of test drops calibrates both. (Mk-82 `Cx 0.00016` / 228 kg and BDU-33
+`Cx 1.43e-5` / 11.3 kg both match our fitted curves.) DCS uses a lumped `Cx` (force coefficient) times a
+universal Mach drag law; per mass the CBU is `(0.000265/420)/(0.00016/228) = 0.90x` the Mk-82 — i.e. the
+dispenser is ~10% LESS draggy per mass than a slick Mk-82, which fits the heavier canister.
 
-Open questions to resolve with the drops:
+**Not yet done — needs CBU test drops.** `CBU_CD` is a placeholder, not fit to DCS. Fly a CBU-87 (= CBU-97)
+drop with the v2 drop logger and reconstruct dispenser Cd(Mach) from the logged trajectory. The dispenser
+logs as a normal weapon until it functions at HOF, so the trace from release to function gives the ballistics
+directly.
+
+**Profile naming — resolved** (76 vFS Fig 3.1 + 23FG p.1-81 HOF table): `87E30HD2` = CBU-87 (`87`) / HOF
+letter `E` (=1200 ft) in the otherwise-blank 3rd weapon char / `30` deg / `HD` high-drag category / qty `2`.
+The suggested-settings page lists HOF G(1800); the Z-diagrams were built at E(1200) — both TTP-valid
+("E-1200' or G-1800'", 23FG). HOF does NOT change the sled (ground-impact sight solution); it only drives
+MALT/arming and pattern. `engine.cbu_dsms_name()` reproduces this. HOF/SPIN/ARM letter tables are in
+`engine.HOF_CODE / SPIN_CODE / ARM_CODE`.
+
+Still open for the drops:
 - Battle-book DTOF (CBU-87 20deg = 11.1 s) is longer than a ground-impact TOF from those release altitudes —
   CBU DTOF may be referenced to bomblet function/fall, not dispenser ground impact. Confirm from the logs.
-- Profile naming: battle-book CBU-87 sleds are "87E{dive}HD{qty}" (e.g. 87E30HD2). The "E" is not the
-  suggested HOF (G). Confirm what "E"/"HD" encode before auto-generating CBU DSMS names.
-- No CBU-97 reference sled is published in the 76 vFS book; CBU-97 has settings only.
+- No CBU-97 reference sled is published in the 76 vFS book; CBU-97 has settings only (but is DCS-identical).
+
+## Pop-up (3-3 §5.7.6) — spec captured
+
+`docs/popup_3-3.md` holds the authoritative pop-up terminology, geometry, and the four 3-3 figures (vertical
+5-29, lateral 5-30, direct 5-31, direct-vs-indirect 5-32) so the tool's pop-up diagram matches the 3-3. Key
+rule: climb angle = planned dive angle + 5deg, 3-g wings-level pull at MAX. The engine's AOD / SEM /
+CBU-abort definitions were checked against the 3-3 and agree.
