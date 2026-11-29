@@ -36,3 +36,30 @@ Quit DCS (so the log is complete), then send `Saved Games\DCS\Logs\dcs.log`
 (or `Saved Games\DCS.openbeta\Logs\dcs.log`). All the logger's lines start with `WDP,`.
 
 The same script works for rockets and the gun later (it logs any weapon release).
+
+## Results — 2026-11-29 test flight (DCS 2.9.32, Caucasus, ISA day), logger v1
+
+12 releases (6 Mk-82, 6 BDU-33; 30° and 45° singles and 2-bomb ripples). 10 with impacts — the last BDU-33 ripple
+was still falling when the mission ended. Analysis: `python analyse_droplog.py dcs.log`.
+
+| | Result |
+|---|---|
+| Ejection | **< 1 ft/s.** In DCS the bomb leaves with the jet's velocity, ~2–3 ft below and a few feet beside the jet. |
+| Mk-82 drag | scale **0.84** → every impact predicted from the jet's release state within 16 ft (RMS 7.9 ft), ranges 3,300–10,200 ft. |
+| BDU-33 drag | scale **0.66** (11.3 kg, 0.1 m) → within 8 ft (RMS 5.5 ft). |
+| AoA | Provisional fit: AoA (mils) = 9.8 + 43.3 × G / (KCAS/300)², RMS 4.8 mils. Not final: G and weight weren't logged in v1, and one ripple release was flown while pulling. |
+
+Effect: DCS sight depressions come out ~20 mils lower than the CWDS/battle-book values (82 30DB1 172 vs 191,
+82 45DB2 157 vs 177, 82 60DB1 115 vs 136) — no ejector kick, plus lower AoA.
+
+## Next flight (logger v2 — adds G and gross weight)
+
+Purpose: pin down AoA. Fly each release **wings level, steady 1 G (no pull or push)**, and **let every bomb hit the
+ground before ending the mission**. BDU-33s are fine.
+
+| Dive | Release airspeeds |
+|---|---|
+| 30° | 300, 350, 400 KIAS |
+| 45° | 300, 350, 400 KIAS |
+
+Fly half the drops with a light jet (low fuel) and half heavy (full fuel), if convenient.

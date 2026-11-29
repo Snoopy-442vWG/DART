@@ -13,6 +13,7 @@
     WDP,HDR,...            column headers (written once at start)
     WDP,REL,...            aircraft + weapon state at the instant of release
     WDP,TRK,...            weapon position samples every 0.5 s (used to fit drag)
+    WDP,ACN,...            0.1 s after release: load factor (G), gross weight, fuel
     WDP,IMP,...            weapon impact point (last sample, extrapolated to the terrain)
 ================================================================================================================== ]]
 
@@ -49,6 +50,7 @@ end
 local function writeHeaders()
     log("HDR,REL,shot,t,pilot,aircraft,weapon,x,y,z,lat,lon,alt_msl,gnd_elev,vx,vy,vz,tas_air,gs,fpa_deg,trk_deg," ..
         "pitch_deg,roll_deg,hdg_deg,aoa_deg,nz,temp_k,press_pa,wind_x,wind_z,wvx,wvy,wvz,mass_kg")
+    log("HDR,ACN,shot,t,nz,gw_kg,fuel_kg,wvx,wvy,wvz   (written 0.1 s after release: load factor over the release, gross weight)")
     log("HDR,TRK,shot,t,x,y,z,vx,vy,vz")
     log("HDR,IMP,shot,t,tof,x,y,z,lat,lon,gnd_elev,range_m,cross_m,last_vx,last_vy,last_vz")
 end
@@ -134,6 +136,29 @@ function handler:onEvent(e)
             f(pitch, 3), f(roll, 2), f(heading, 2), f(aoa, 3), "0",
             f(temp, 2), f(press, 0), f(wind.x), f(wind.z), f(wv.x), f(wv.y), f(wv.z), f(desc.mass or 0, 1) }, ","))
 
+        -- 0.1 s later: load factor from the change in velocity, gross weight, weapon velocity
+        timer.scheduleFunction(function(a, tt)
+            local okk, e2 = pcall(function()
+                if not (u and u:isExist()) then return end
+                local v2 = u:getVelocity(); local dt = tt - t
+                local ax, ay, az = (v2.x - v.x) / dt, (v2.y - v.y) / dt + 9.80665, (v2.z - v.z) / dt
+                local up = u:getPosition().y
+                local nz = (ax * up.x + ay * up.y + az * up.z) / 9.80665
+                local d = u:getDesc() or {}
+                local fuel = (u:getFuel() or 0) * (d.fuelMassMax or 0)
+                local stores = 0
+                for _, it in ipairs(u:getAmmo() or {}) do
+                    local m = it.desc and it.desc.mass or 0
+                    stores = stores + m * (it.count or 0)
+                end
+                local gw = (d.massEmpty or 0) + fuel + stores
+                local wv2 = (w and w:isExist()) and w:getVelocity() or { x = 0, y = 0, z = 0 }
+                log(table.concat({ "ACN", shot, f(tt, 3), f(nz, 3), f(gw, 0), f(fuel, 0), f(wv2.x), f(wv2.y), f(wv2.z) }, ","))
+            end)
+            if not okk then env.info("WDP,ERR," .. tostring(e2)) end
+            return nil
+        end, nil, t + 0.1)
+
         timer.scheduleFunction(trackWeapon,
             { weapon = w, shot = shot, t0 = t, lastTrk = t, rel = p, trk = hdg(v), last = { p = wp, v = wv, t = t } },
             t + WDP.sampleDt)
@@ -144,4 +169,4 @@ end
 world.addEventHandler(handler)
 writeHeaders()
 trigger.action.outText("WDP drop logger running -- releases/impacts are written to dcs.log", 10)
-env.info("WDP,START,WDP drop logger v1")
+env.info("WDP,START,WDP drop logger v2")
