@@ -79,3 +79,17 @@ assumed curve.
   11-13k ft AGL drops are the outliers, at the sparsely-sampled top of the curve).
 - Both logger sorties so far were **v1** (no load factor / gross weight). AoA refit across 18 wings-level drops:
   4.4 + 47.9 x nz/(KCAS/300)^2, RMS 5.6 mils — still provisional until the v2 logger supplies logged G.
+
+## Update — 2026-11-29 third sortie (logger v2): AoA locked, Mk-82 calibrated
+
+Logger v2 (load factor + gross weight at release). 12 Mk-82 drops, 30° and 45°, KCAS 291-465, nz 0.55-1.08.
+
+- **AoA model:** 8.2 + 43.0 x nz x (GW/36,000 lb) / (KCAS/300)^2 mils. Fit to the logged load factor and weight:
+  **RMS 0.8 mils, max 1.3 mils.** (Previous ~5.6 mils came from approximating nz as cos(dive); logged nz fixed it.)
+- **Drag cross-check:** measured curve, no scale, on this sortie's 6 impacts -> RMS 13 ft, including 12-15k ft AGL
+  / 11,500 ft range drops.
+- Gross weight was ~constant (~36,650 lb) across the test, so the linear weight term is physical but not yet
+  exercised across a wide weight range — an optional light-jet pass would confirm it. Not required for release.
+
+**Mk-82 LD / BDU-50LD is now calibrated for DCS:** drag measured from trajectories (3 sorties, 18 drops, TOF
+within 0.04 s), AoA to under 1 mil. BDU-33 drag measured; its AoA uses the same A-10 model.

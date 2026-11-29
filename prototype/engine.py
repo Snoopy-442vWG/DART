@@ -174,9 +174,11 @@ class Aircraft:
     def aoa_mils(self, kias, alt_msl, nz):
         if self.dcs:
             # Provisional DCS A-10C II fit (2026-11-29 drop log, 11 releases, RMS 4.8 mils):
-            # AoA = 4.4 + 47.9 * nz * (W/Wref) / (KCAS/300)^2   [mils]   (18 wings-level drops, RMS 5.6 mils)
-            # nz approximated as cos(dive) in the fit; logged load factor (logger v2) needed to tighten it.
-            return 4.4 + 47.9 * nz * (self.gw_lb / self.ref_gw_lb) / (kias / 300.0) ** 2
+            # AoA = 8.2 + 43.0 * nz * (W/Wref) / (KCAS/300)^2   [mils]
+            # Fit to 12 drops with LOGGED load factor + gross weight (logger v2, 2026-11-29): RMS 0.8 mils,
+            # max 1.3 mils, over KCAS 291-465 and nz 0.55-1.08. Weight was ~constant (36,650 lb) in the test,
+            # so the linear weight term is physical, not yet validated across a wide gross-weight range.
+            return 8.2 + 43.0 * nz * (self.gw_lb / self.ref_gw_lb) / (kias / 300.0) ** 2
         return self._aoa_table(kias, alt_msl, nz)
     def _aoa_table(self, kias, alt_msl, nz):
         row = [_interp(AOA_ALT, [AOA_MILS[i][j] for j in range(len(AOA_ALT))], alt_msl)
