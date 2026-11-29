@@ -93,3 +93,34 @@ Logger v2 (load factor + gross weight at release). 12 Mk-82 drops, 30° and 45°
 
 **Mk-82 LD / BDU-50LD is now calibrated for DCS:** drag measured from trajectories (3 sorties, 18 drops, TOF
 within 0.04 s), AoA to under 1 mil. BDU-33 drag measured; its AoA uses the same A-10 model.
+
+## CBU-87 / CBU-97 — status (2026-11-29): structure in, drag NOT yet calibrated
+
+DSMS settings (76 vFS battle book, "CBU Suggested settings", now in `engine.CBU_SETTINGS`):
+
+| Weapon  | HOF       | SPIN      | TIMER     | Mode | Effective against        |
+|---------|-----------|-----------|-----------|------|--------------------------|
+| CBU-87  | G (1800)  | 3 (1000)  | S (2.23)  | RS/2 | light armor & personnel  |
+| CBU-103 | G (1800)  | 3 (1000)  | S (2.23)  | RS/2 | light armor & personnel  |
+| CBU-97  | E (1200)  | 1 (0)     | S (2.23)  | RS/2 | armor                    |
+| CBU-105 | E (1200)  | 1 (0)     | S (2.23)  | RS/2 | armor                    |
+
+HOF/SPIN/TIMER are set on the DSMS Inventory page; Mode when building the profile.
+
+**Key modelling decision:** HOF and SPIN do NOT enter the ballistic aimpoint. The pipper is aimed at the
+ground target and the dispenser is solved to ground impact exactly like an impact-fuzed bomb; HOF/SPIN shape
+the bomblet pattern and drive MALT. This was confirmed against the six 76 vFS CBU-87 reference sleds
+(`prototype/cbu_refcases.py`): base/track/release altitudes reproduce almost exactly, AOD/IHP/mils track in
+shape but run a uniform ~30-40 mils low with the **provisional** slick-dispenser drag (`engine.CBU_CD`).
+
+**Not yet done — needs CBU test drops.** `CBU_CD` is a placeholder, not fit to DCS. Fly CBU-87 and CBU-97
+drops with the v2 drop logger (same as Mk-82) and reconstruct dispenser Cd(Mach) from the logged trajectory.
+The dispenser logs as a normal weapon until it functions at HOF, so the trace from release to function gives
+the ballistics directly. Masses: CBU-87 ~430 kg / 0.41 m, CBU-97 ~420 kg / 0.40 m (DCS loadout values).
+
+Open questions to resolve with the drops:
+- Battle-book DTOF (CBU-87 20deg = 11.1 s) is longer than a ground-impact TOF from those release altitudes —
+  CBU DTOF may be referenced to bomblet function/fall, not dispenser ground impact. Confirm from the logs.
+- Profile naming: battle-book CBU-87 sleds are "87E{dive}HD{qty}" (e.g. 87E30HD2). The "E" is not the
+  suggested HOF (G). Confirm what "E"/"HD" encode before auto-generating CBU DSMS names.
+- No CBU-97 reference sled is published in the 76 vFS book; CBU-97 has settings only.

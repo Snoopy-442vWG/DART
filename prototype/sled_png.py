@@ -65,11 +65,14 @@ def render_sled(path, name, weapon_label, r, inp, fuze="N/T", xw_units="mils", a
     txt(112, 356, "IHP:", 6.5); txt(171, 356, f"{r['ihp']:.0f}", 6.5, True)
     txt(112, 461, "IAA:", 6.5); txt(171, 461, f"{r['iaa']:.1f}", 6.5, True)
     txt(112, 564, "SEM:", 6.5); txt(160, 564, SEM_LABEL.get(r["sem"], r["sem"]), 6.5, True)
-    txt(305, 591, f"{inp.tgt_elev:.0f}", 7, True, "right"); txt(318, 591, f"FT TGT ELEV  ·  ALT {alt_ref}", 6.5)
+    # item 19: target altitude at the ground datum (0 ft AGL, field elevation MSL)
+    tgt_alt = 0.0 if alt_ref == "AGL" else inp.tgt_elev
+    txt(xa, abt_y + 31, f"{tgt_alt:.0f}", 7, True, "center"); txt(xa + 24, abt_y + 31, "FT", 6)
+    txt(310, 600, f"TGT ELEV {inp.tgt_elev:.0f} FT  ·  ALT {alt_ref}", 5.5, ha="center")
     if r.get("sem_warning"):
-        txt(310, 612, "SEM: " + r["sem_warning"], 4.2, ha="center", color="red")
+        txt(310, 616, "SEM: " + r["sem_warning"], 4.2, ha="center", color="red")
     elif r.get("rel_below_abort"):
-        txt(310, 612, "RELEASE IS BELOW ABORT ALTITUDE", 5, True, "center", color="red")
+        txt(310, 616, "RELEASE IS BELOW ABORT ALTITUDE", 5, True, "center", color="red")
 
     # bottom table
     rows_y = [628, 685, 736, 787, 836]

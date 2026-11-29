@@ -53,6 +53,7 @@ class Weapon:
     cd_scale: float = 1.0     # tuning factor (fit to CWDS / DCS Tacview)
     v_eject_fps: float = 0.0  # ejector velocity normal to flight path
     high_drag: bool = False   # retarded delivery (Mk-82AIR open, etc.)
+    hof_ft: float = 0.0       # CBU height of function above target (0 = impact-fuzed bomb)
     # chute / retard (high drag) not yet modelled
 
     @property
@@ -95,6 +96,36 @@ def bdu_33(**kw):
     kw.setdefault("cd_scale", 1.0)
     kw.setdefault("v_eject_fps", 0.0)
     return Weapon("BDU-33", 11.3, 0.1, BDU33_CD, **kw)
+
+# --- CBU dispensers (SUU-65/B tactical munitions dispenser) -----------------
+# The dispenser is a clean ballistic body until it functions at HOF above the
+# target, so it is modelled as a bomb whose trajectory terminates at the HOF
+# plane (see hof_ft and func_plane in _solve_sled).
+# WARNING: CBU_CD is PROVISIONAL (slick-bomb placeholder). It has NOT been fit
+# to DCS test drops the way MK82_CD / BDU33_CD were. CBU sled numbers are not
+# calibrated until we log CBU-87 and CBU-97 drops and reconstruct Cd(Mach).
+CBU_CD = [(0.0, 0.130), (0.70, 0.132), (0.80, 0.150), (0.90, 0.210), (1.05, 0.300)]  # PROVISIONAL
+CBU_CALIBRATED = False
+
+def cbu_87(hof_ft=1800.0, **kw):   # HOF G(1800) per 76 vFS suggested settings
+    """CBU-87 CEM, SUU-65/B dispenser (~430 kg, 0.41 m). Drag PROVISIONAL."""
+    kw.setdefault("v_eject_fps", 0.0)
+    return Weapon("CBU-87", 430.0, 0.410, CBU_CD, hof_ft=hof_ft, **kw)
+
+def cbu_97(hof_ft=1200.0, **kw):   # HOF E(1200) per 76 vFS suggested settings
+    """CBU-97 SFW, SUU-65/B dispenser (~420 kg, 0.40 m). Drag PROVISIONAL."""
+    kw.setdefault("v_eject_fps", 0.0)
+    return Weapon("CBU-97", 420.0, 0.400, CBU_CD, hof_ft=hof_ft, **kw)
+
+# DSMS inventory-page + profile settings (76 vFS battle book, "CBU Suggested
+# settings"). HOF/SPIN/TIMER are set on the Inventory page; Mode when building
+# the profile. These are configuration values, identical in DCS and real-world.
+CBU_SETTINGS = {
+    "CBU-87":  dict(hof="G (1800)", spin="3 (1000)", timer="S (2.23)", mode="RS/2", role="light armor & personnel"),
+    "CBU-103": dict(hof="G (1800)", spin="3 (1000)", timer="S (2.23)", mode="RS/2", role="light armor & personnel"),
+    "CBU-97":  dict(hof="E (1200)", spin="1 (0)",    timer="S (2.23)", mode="RS/2", role="armor"),
+    "CBU-105": dict(hof="E (1200)", spin="1 (0)",    timer="S (2.23)", mode="RS/2", role="armor"),
+}
 
 # ---------------------------------------------------------------- trajectory
 def drop(w: Weapon, atm: Atmos, h_rel_msl, tgt_msl, tas_fps, dive_deg,
@@ -300,9 +331,15 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     sem = inp.sem or default_sem(inp.dive, inp.weapon.high_drag)
     sem_warning = check_sem(sem, inp.dive)
     w, g = inp.weapon, inp.dive
+    # Sight solution: the pipper is aimed at the GROUND target and the dispenser
+    # is ballistically aimed to that point, exactly like an impact-fuzed bomb
+    # (validated against the 76 vFS CBU-87 reference sleds). HOF and SPIN are
+    # DSMS settings that shape the bomblet pattern and drive MALT; they do NOT
+    # enter the ballistic aimpoint, so the sled solves to the ground plane.
+    func_plane = inp.tgt_elev
     h_rel = inp.tgt_elev + inp.rel_agl
     tas = atm.tas(inp.rel_kias, h_rel)
-    r = drop(w, atm, h_rel, inp.tgt_elev, tas, g)
+    r = drop(w, atm, h_rel, func_plane, tas, g)
     # ripple: stick centred on target -> first bomb lands short by half stick
     half_stick = (inp.qty - 1) * inp.spacing_ft / 2
     br = r["x"] + half_stick
@@ -314,7 +351,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
         def impact_after(dt_rel):
             s_wire = tas * dt_rel
             h2 = h_rel - s_wire * math.sin(gr)
-            r2 = drop(w, atm, h2, inp.tgt_elev, tas, g)
+            r2 = drop(w, atm, h2, func_plane, tas, g)
             return s_wire * math.cos(gr) + r2["x"] - r["x"], r2["tof"]
         lo, hi = 0.0, 1.0
         for _ in range(40):
@@ -355,7 +392,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     base_dist = base_agl / tan_g - aod
     # wind sensitivities
     hw = 10 * KT
-    rh = drop(w, atm, h_rel, inp.tgt_elev, tas, g, wind=(-hw, 0, 0))
+    rh = drop(w, atm, h_rel, func_plane, tas, g, wind=(-hw, 0, 0))
     br_h = rh["x"] + half_stick
     # with headwind the ground flight path is steeper; pilot holds the same
     # ground-referenced dive/release alt -> compare required depression
@@ -363,7 +400,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     ht = abs((los_h - los) * MIL_PER_DEG) / 10
     # crosswind: aircraft drifts with the air mass (wings-level drift method);
     # aim-off upwind, expressed in mils/kt at release slant range (CWDS X/W)
-    rx = drop(w, atm, h_rel, inp.tgt_elev, tas, g, wind=(0, 10 * KT, 0))
+    rx = drop(w, atm, h_rel, func_plane, tas, g, wind=(0, 10 * KT, 0))
     sr = math.hypot(inp.rel_agl, br)
     xw_ft = abs(rx["y"]) / 10
     xw = xw_ft / sr * 1000
@@ -375,7 +412,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
         lo, hi = 0.0, 20000.0
         for _ in range(30):
             mid = (lo + hi) / 2
-            if drop(w, atm, inp.tgt_elev + mid, inp.tgt_elev, tas, g, dt=0.02)["tof"] < mtof: lo = mid
+            if drop(w, atm, inp.tgt_elev + mid, func_plane, tas, g, dt=0.02)["tof"] < mtof: lo = mid
             else: hi = mid
         frag_mra = (lo + hi) / 2
     floor = inp.min_alt + alt_lost
@@ -384,7 +421,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     else:
         abort_agl, abort_reason = floor, "MIN ALT"
     abort_agl = math.ceil((abort_agl + inp.tgt_elev) / 100) * 100 - inp.tgt_elev   # DAPS rounds the MSL value
-    mtof_at_abort = drop(w, atm, inp.tgt_elev + abort_agl, inp.tgt_elev, tas, g, dt=0.02)["tof"]
+    mtof_at_abort = drop(w, atm, inp.tgt_elev + abort_agl, func_plane, tas, g, dt=0.02)["tof"]
     rel_below_abort = inp.rel_agl < abort_agl
     e = inp.tgt_elev
     msl = dict(abort_msl=abort_agl + e, base_msl=base_agl + e, trk_msl=trk_agl + e, rel_msl=inp.rel_agl + e,
