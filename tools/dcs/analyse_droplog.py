@@ -22,6 +22,7 @@ IMP_F = "shot t tof x y z lat lon gnd_elev range_m cross_m last_vx last_vy last_
 
 WEAPONS = {  # DCS data (dcs-lua-datamine): mass kg, caliber m
     "Mk_82": (228.0, 0.273), "BDU_50LD": (228.0, 0.273), "BDU_33": (11.3, 0.1),
+    "CBU_87": (420.0, 0.406), "CBU_97": (420.0, 0.406),  # SUU-65 dispenser (CBU-87 == CBU-97 in DCS)
 }
 
 

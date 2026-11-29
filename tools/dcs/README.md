@@ -119,10 +119,20 @@ Cx 0.000265, Ag -1.23`. One set of test drops calibrates both. (Mk-82 `Cx 0.0001
 universal Mach drag law; per mass the CBU is `(0.000265/420)/(0.00016/228) = 0.90x` the Mk-82 — i.e. the
 dispenser is ~10% LESS draggy per mass than a slick Mk-82, which fits the heavier canister.
 
-**Not yet done — needs CBU test drops.** `CBU_CD` is a placeholder, not fit to DCS. Fly a CBU-87 (= CBU-97)
-drop with the v2 drop logger and reconstruct dispenser Cd(Mach) from the logged trajectory. The dispenser
-logs as a normal weapon until it functions at HOF, so the trace from release to function gives the ballistics
-directly.
+**CALIBRATED 2026-11-29** (4 CBU-87 drops: 30 and 45 deg, 9-16k ft AGL). Dispenser Cd(Mach) reconstructed
+directly from the velocity traces (`reconstruct_cd.py`, 110 segments): **flat 0.189 subsonic, 0.196 at Mach
+0.85, 0.210 at 0.90** (normalized to 0.406 m caliber; >0.90 extrapolated, CBU is subsonic). Flown back from
+the release state the model tracks the logged trajectory to **within ~2 m and 0.1 m/s all the way down from
+16,000 ft** — the drag is exact. AoA uses the shared A-10 model (~1-2 mils vs the CBU-loadout logs). The sled
+now sits a uniform ~25-40 mils below the real-world battle book — the same DCS-vs-CWDS offset we measured on
+the Mk-82. `engine.CBU_CALIBRATED = True`. CBU-97 is DCS-identical, so it is calibrated by the same drops.
+
+**The CBU's logged IMP is its HOF function, not ground impact.** Both drops' last tracked point sits at
+~1,730 ft AGL (HOF G/1800 was set) and the IMP fires there, ~1.7 s before a ground impact would. The weapon
+object is removed when the canister functions, so the logger records that event. This does not affect the
+drag fit (validated on the TRK trace) or the sight solution (ground-impact ballistic solve, matched to the
+battle book), but it means a CBU's release-to-function TOF is shorter than its ground TOF — relevant when we
+set CBU MTOF/DTOF referencing (open item).
 
 **Profile naming — resolved** (76 vFS Fig 3.1 + 23FG p.1-81 HOF table): `87E30HD2` = CBU-87 (`87`) / HOF
 letter `E` (=1200 ft) in the otherwise-blank 3rd weapon char / `30` deg / `HD` high-drag category / qty `2`.

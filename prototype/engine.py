@@ -105,21 +105,22 @@ def bdu_33(**kw):
 # SAME round ballistically -- both mass 420 kg, Cx 0.000265, Ag -1.23. So one
 # set of test drops calibrates both. (Mk-82: 228 kg, Cx 0.00016; BDU-33: 11.3
 # kg, Cx 1.43e-5 -- both match our fitted curves.)
-# WARNING: CBU_CD is still PROVISIONAL. DCS drag is a lumped Cx * universal
-# Mach curve; the Cx ratio CBU/Mk-82 is 0.000265/0.00016 = 1.66, but that is a
-# force coefficient (Cd*area), so per-mass it is (0.000265/420)/(0.00016/228) =
-# 0.90 -- i.e. the CBU dispenser should be ~10% LESS draggy per mass than the
-# Mk-82. Not fit to DCS test drops yet; confirm Cx(Mach) from a logged drop.
-CBU_CD = [(0.0, 0.130), (0.70, 0.132), (0.80, 0.150), (0.90, 0.210), (1.05, 0.300)]  # PROVISIONAL
-CBU_CALIBRATED = False
+# CBU-87/97 dispenser Cd(Mach), reconstructed directly from DCS drop-logger
+# velocity traces (4 CBU-87 drops, 2026-11-29: 30/45 deg, 9-16k ft AGL, 110
+# segments). Flat 0.189 subsonic, rising to 0.196/0.210 at Mach 0.85/0.90 --
+# normalized to the 0.406 m caliber. Points above Mach 0.90 are extrapolated
+# (no data there; CBU deliveries are subsonic). CBU-87 == CBU-97 in DCS.
+CBU_CD = [(0.0, 0.189), (0.55, 0.189), (0.80, 0.189), (0.85, 0.196), (0.90, 0.210),
+          (0.95, 0.245), (1.05, 0.29)]
+CBU_CALIBRATED = True
 
 def cbu_87(hof_ft=1800.0, **kw):   # HOF G(1800) per 76 vFS suggested settings
-    """CBU-87 CEM, SUU-65/B dispenser. DCS: 420 kg, Cx 0.000265. Drag PROVISIONAL."""
+    """CBU-87 CEM, SUU-65/B dispenser. DCS: 420 kg, Cx 0.000265. Drag DCS-measured."""
     kw.setdefault("v_eject_fps", 0.0)
     return Weapon("CBU-87", 420.0, 0.406, CBU_CD, hof_ft=hof_ft, **kw)
 
 def cbu_97(hof_ft=1200.0, **kw):   # HOF E(1200) per 76 vFS suggested settings
-    """CBU-97 SFW -- DCS-identical to CBU-87 (420 kg, Cx 0.000265). Drag PROVISIONAL."""
+    """CBU-97 SFW -- DCS-identical to CBU-87 (420 kg, Cx 0.000265). Drag DCS-measured."""
     kw.setdefault("v_eject_fps", 0.0)
     return Weapon("CBU-97", 420.0, 0.406, CBU_CD, hof_ft=hof_ft, **kw)
 
