@@ -9,16 +9,16 @@ Geometry: the round leaves along the gun bore (aircraft waterline, = flight path
 + AoA) with the aircraft's velocity added. DTOF is the bullet time of flight to
 the planned slant range.
 
-STATUS: the bullet FLIGHT (DTOF, drop) is built from the DCS data and runs ~30%
-under the real-world book DTOF -- the expected direction (DCS muzzle 1080 > real
-~1010; book is real-world). The sight MILS is NOT yet grounded: the pure
-ballistic depression below the bore (what solve_strafe returns) is ~12-20 mils,
-but the book sight (and the A-10 HUD) is 44-62 mils, because the gun-cross-to-
-pipper depression includes the GAU-8 harmonization/mount geometry, not just
-drop. That offset needs one grounding input -- the DCS A-10 gun-mount depression,
-or a single in-sim read of the gun pipper mils at a known slant range (e.g. the
-3-3 anchor: 4,000 ft -> 41 mils). No in-sim capture was available (the drop
-logger cannot trace bullets; Tacview was discarding recordings at 0.00 s).
+STATUS: the bullet DRAG is now MEASURED from a Tacview recording (GAU8_CD below),
+so the DTOF is DCS-accurate -- it matches the 76 vFS book at the HAS and short
+LRS ranges (GN 20/30/45 HAS within ~0.1 s; long-range LRS overshoots where the
+bullet enters the lightly-sampled transonic band). The sight MILS is still NOT
+grounded: pure ballistic depression below the bore (what solve_strafe returns)
+is ~12-47 mils, but the book/HUD sight is 44-62, because the gun-cross-to-pipper
+depression includes the GAU-8 harmonization/mount geometry, not just drop. That
+offset is extractable from the SAME Tacview file -- the A-10's attitude at firing
+vs each round's initial direction and impact point give measured (slant, mils)
+pairs directly -- which is the next step.
 """
 import math, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -30,14 +30,21 @@ CAL = 0.030           # m
 A = math.pi / 4 * CAL ** 2
 FT = 3.28084
 
+# GAU-8 bullet Cd(Mach), MEASURED from a Tacview recording (442 ETAR session,
+# 395 GAU8_30_TP rounds / 24k velocity samples; tools/acmi/reconstruct_gau8.py).
+# Supersonic 0.24-0.42 (densely sampled M2.5-3.6), subsonic plateau 0.40; the
+# transonic peak M1.1-2.3 is bridged (bullet whips through it, few samples).
+# This supersedes the earlier datamine-anchor guess, which implied ~0.08
+# supersonic and was badly wrong. Normalized to 30 mm / 0.36 kg.
+GAU8_CD = [(0.0, 0.40), (0.80, 0.40), (0.95, 0.43), (1.00, 0.44), (1.30, 0.58),
+           (1.80, 0.52), (2.40, 0.42), (2.55, 0.35), (2.70, 0.32), (2.85, 0.30),
+           (3.00, 0.285), (3.20, 0.266), (3.40, 0.248), (3.60, 0.237)]
+
 def gau8_cd(M):
-    """DCS cx {0.5,0.8,0.9,0.08,2.15}: subsonic 0.5, transonic peak 0.8 at M~1,
-    supersonic 0.08, steepness before/after. Continuous, anchor-matching."""
-    sub, peak, k2, sup, k4 = 0.5, 0.8, 0.9, 0.08, 2.15
-    if M <= 0: return sub
-    if M <= 1.0:
-        return sub + (peak - sub) * M ** k2            # -> peak at M=1
-    return sup + (peak - sup) * math.exp(-k4 * (M - 1.0))  # -> sup as M grows
+    if M <= GAU8_CD[0][0]: return GAU8_CD[0][1]
+    for (m0, c0), (m1, c1) in zip(GAU8_CD, GAU8_CD[1:]):
+        if M <= m1: return c0 + (c1 - c0) * (M - m0) / (m1 - m0)
+    return GAU8_CD[-1][1]
 
 def _isa(h_m):
     T = 288.15 - 0.0065 * h_m
