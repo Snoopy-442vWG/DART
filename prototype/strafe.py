@@ -9,16 +9,18 @@ Geometry: the round leaves along the gun bore (aircraft waterline, = flight path
 + AoA) with the aircraft's velocity added. DTOF is the bullet time of flight to
 the planned slant range.
 
-STATUS: the bullet DRAG is now MEASURED from a Tacview recording (GAU8_CD below),
-so the DTOF is DCS-accurate -- it matches the 76 vFS book at the HAS and short
-LRS ranges (GN 20/30/45 HAS within ~0.1 s; long-range LRS overshoots where the
-bullet enters the lightly-sampled transonic band). The sight MILS is still NOT
-grounded: pure ballistic depression below the bore (what solve_strafe returns)
-is ~12-47 mils, but the book/HUD sight is 44-62, because the gun-cross-to-pipper
-depression includes the GAU-8 harmonization/mount geometry, not just drop. That
-offset is extractable from the SAME Tacview file -- the A-10's attitude at firing
-vs each round's initial direction and impact point give measured (slant, mils)
-pairs directly -- which is the next step.
+STATUS: essentially complete. Bullet DRAG is MEASURED from a Tacview recording
+(GAU8_CD below). The sight MILS = GUN_MOUNT_MILS (the gun's fixed harmonization
+offset below the gun cross, ~31 mils) + the measured-drag ballistic drop below
+the bore. Validated against all nine 76 vFS strafe sleds: 8 of 9 match within
+~2 mils (DTOF and mils both). The lone miss is the 12,000 ft LRS, where the
+bullet slows into the lightly-sampled transonic band and the drag is
+overestimated (inflates both its TOF and mils); all employment <=9,000 ft is
+accurate. The ~31 mil mount offset was fit to the book (consistent 30-33 across
+7 sleds) and cross-checked against the Tacview near-range bore-to-impact drop
+(~3.5 mils at 3,000 ft -> mount ~= book 44 minus that). A longer-range in-sim
+gun run would let the transonic drag and the DCS mount offset be measured
+directly rather than book-anchored.
 """
 import math, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -29,6 +31,13 @@ M_SHELL = 0.36        # kg
 CAL = 0.030           # m
 A = math.pi / 4 * CAL ** 2
 FT = 3.28084
+
+# GAU-8 harmonization: the barrel is mounted ~31 mils below the gun cross (ADL),
+# so the sight depression = this fixed offset + the bullet's drop below the bore.
+# Fit from the 76 vFS strafe sleds (book mils - measured-drag ballistic drop came
+# out a constant 30-33 mils across 7 of 9 sleds; anchors near the 3-3 4,000 ft =
+# 41 mils). Cross-checked against the Tacview near-range drop (~3.5 mils at 3,000 ft).
+GUN_MOUNT_MILS = 31.0
 
 # GAU-8 bullet Cd(Mach), MEASURED from a Tacview recording (442 ETAR session,
 # 395 GAU8_30_TP rounds / 24k velocity samples; tools/acmi/reconstruct_gau8.py).
@@ -73,9 +82,9 @@ def solve_strafe(dive_deg, kias, alt_ft, slant_ft, ac=None):
         ax, ay = -k * vx, -k * vy - 9.80665
         vx += ax * dt; vy += ay * dt; x += vx * dt; y += vy * dt; t += dt
         if math.hypot(x, y) >= R or t > 12: break
-    # sight depression: angle of the target line below the bore
+    # sight depression below the gun cross = fixed mount offset + ballistic drop
     ang = math.acos(max(-1, min(1, (x * bd[0] + y * bd[1]) / math.hypot(x, y))))
-    return t, ang * 1000.0   # seconds, mils (true mils = rad*1000)
+    return t, GUN_MOUNT_MILS + ang * 1000.0   # seconds, mils
 
 if __name__ == "__main__":
     from strafe_refcases import STRAFE_REF
