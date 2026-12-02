@@ -1,6 +1,6 @@
 # Pop-up attack — spec from 476TTP 3-3.A-10C (28 Aug 2022), §5.7.6
 
-Authoritative source for the WDP pop-up diagram. Terminology, geometry, and
+Authoritative source for the DART pop-up diagram. Terminology, geometry, and
 labels below are taken directly from the 3-3 so the tool's pop-up images match
 it. (Pop-up is not built in the engine yet — this is the build spec.)
 
@@ -45,7 +45,7 @@ descending to mask.
 
 - **Vertical profile — indirect (Fig 5-29):** Pop-up point → On climb angle → Pull down / Roll in → Apex →
   Wings level / Roll out / Tracking → Release altitude → (Dive Angle) → target, with Aim-off distance marked
-  beyond the target. This is the side-profile version of the WDP pop diagram.
+  beyond the target. This is the side-profile version of the DART pop diagram.
 - **Lateral / overhead — indirect (Fig 5-30):** racetrack — Downwind Leg → ("BASE") → Crosswind Leg →
   Pull-up point ("UP") → Roll → Pull-down point → Apex → Release track → Final → SEM → target. This is the
   overhead ground-track version.
@@ -59,5 +59,5 @@ descending to mask.
 - SEM: §5.7.5.8 — low-angle (≤20°) deliveries generally use **TLT**, anything over 20° uses **CLM**; execute the
   SEM immediately at release and hold minimum G for its duration. (Matches the engine's default-SEM rule.)
 - CBU abort (§5.8.4.2): for **CBU-87/-97**, MRS/MRC with SEM NONE represents **submunition arming** (fuse +
-  function), **not canister frag** — unlike Mk-82/-84 where NONE excludes frag. Confirms WDP should not drive
+  function), **not canister frag** — unlike Mk-82/-84 where NONE excludes frag. Confirms DART should not drive
   CBU abort off a general-purpose frag table; it is fuse/function + MALT.

@@ -1,4 +1,4 @@
-"""Reconstruct a bomb's Cd(Mach) directly from WDP drop-logger velocity traces.
+"""Reconstruct a bomb's Cd(Mach) directly from DART drop-logger velocity traces.
 
 usage: python reconstruct_cd.py dcs.log [WEAPON_NAME]
 

@@ -1,4 +1,4 @@
-"""Compare WDP's bomb model with real DCS drops extracted by parse_acmi.py, and fit drag scale + ejection velocity.
+"""Compare DART's bomb model with real DCS drops extracted by parse_acmi.py, and fit drag scale + ejection velocity.
 
 usage: python calibrate.py drops.json
 """

@@ -1,4 +1,4 @@
-# WDP drop logger — calibration test drops
+# DART drop logger — calibration test drops
 
 `wdp_droplog.lua` records every weapon release and impact into DCS's own log file. No Tacview or DKS needed.
 For each weapon it records:
@@ -14,7 +14,7 @@ For each weapon it records:
 2. Weather: **15 °C, no wind, no turbulence**. Note the QNH.
 3. Add an A-10C II (Player or Client) with Mk-82 LD / BDU-50LD on parent stations (3, 4, 8, 9 or 5, 7), ~36,000 lb.
 4. Triggers → **ONCE** → condition **TIME MORE (1)** → action **DO SCRIPT FILE** → `wdp_droplog.lua`.
-5. Save, then fly. A message appears at mission start: *"WDP drop logger running"*.
+5. Save, then fly. A message appears at mission start: *"DART drop logger running"*.
 
 ## What to drop (singles unless noted)
 
@@ -33,7 +33,7 @@ Wings level and 1 G at release (no pulling).
 ## Sending the results
 
 Quit DCS (so the log is complete), then send `Saved Games\DCS\Logs\dcs.log`
-(or `Saved Games\DCS.openbeta\Logs\dcs.log`). All the logger's lines start with `WDP,`.
+(or `Saved Games\DCS.openbeta\Logs\dcs.log`). All the logger's lines start with `WDP,` (the original project name, kept so older logs still parse).
 
 The same script works for rockets and the gun later (it logs any weapon release).
 

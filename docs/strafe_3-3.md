@@ -1,6 +1,6 @@
 # STRAFE (GAU-8) — spec from 476TTP 3-3 §5.11 + DCS data
 
-Reference for the WDP strafe model. Reference sleds are in
+Reference for the DART strafe model. Reference sleds are in
 `prototype/strafe_refcases.py` (9 from the 76 vFS GAU-8 Z Diagrams).
 
 ## DCS projectile (dcs-lua-datamine 2.9.32)
@@ -37,7 +37,7 @@ and FUZ are NA for guns; the sled geometry (base/track/release, SEM, MALT) is as
 
 ## Test plan (differs from bombs)
 
-The WDP drop logger hooks weapon-release events and tracks the weapon object to impact. **Gun rounds
+The DART drop logger hooks weapon-release events and tracks the weapon object to impact. **Gun rounds
 are not trackable that way** (not scriptable weapon objects), so strafe uses **Tacview**, which
 records individual rounds. Fire 2-second bursts at a couple of dive angles / slant ranges with
 Tacview recording rounds, export the .acmi, and we reconstruct the bullet Cd(Mach) from the tracer
