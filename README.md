@@ -1,38 +1,33 @@
-# WDP — Weapons Delivery Planner (A-10C, DCS World)
+# DART — Delivery Analysis & Reference Tool
 
-A replacement for the DAPS spreadsheet. WDP builds Z-sled delivery profiles for the DCS A-10C II for every
-munition, including the GAU-8, and exports them for JAFDTC to load into the jet's DSMS.
+A standalone Windows planning tool for A-10C II weapons delivery (DCS World).
+Replaces the DAPS Excel tool with live solvers for Z-sled deliveries, pop-up
+profiles and pop-up diagrams, plus an export path into JAFDTC.
 
-## What WDP will do
-- **Z-sleds for every A-10C munition**, including the GAU-8, rockets, unguided bombs and guided weapons.
-- **Target elevation and temperature inputs.** Sleds are planned above the target; altitudes are shown in MSL (what the
-  altimeter reads) with AGL alongside. True airspeed, time of flight, mils, AOD, IHP/IPP and wind corrections are
-  recalculated for the air at that elevation and temperature.
-- **Default SEM by dive angle.** 30° or steeper → CLB (the jet's name for the 3-3 climbing SEM). TRN/TLT are flagged
-  if planned above 20° of dive (3-3 5.6). 20° or shallower: CLB for low-drag weapons, TLT for high-drag. The planner
-  can override.
-- **Pop-up attack diagram** for each profile.
-- **PNG download of each Z-sled** (and pop diagram), for attaching to the mission data card.
-- **Export to JAFDTC.** Profile data (name, munition, SEM, min alt, DTOF, ripple qty/feet) plus the sled PNG, for
-  JAFDTC to load into the jet's DSMS.
+## Install
 
-## Status
-- `prototype/` — Python version of the calculation engine (Mk-82 LD), checked against the 23FG Battle Book
-  (CWDS) sleds. See `prototype/validation_mk82ld.md`. This will be ported to C# for the Windows app.
-- `prototype/sled_png.py` — first version of the Z-sled PNG export (76 vFS battle book layout).
-- `tools/dcs/` — DCS mission script that logs weapon releases and impacts for calibration test drops.
-- Pop-up diagram — not started yet.
-- Windows app (C#/WinUI, based on JAFDTC) — not started yet.
+Download `DART Installer.msi` from the Releases page and double-click it.
+Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime (pre-installed
+on Windows 11 and up-to-date Windows 10). If the window loads blank, grab the
+Evergreen Standalone Installer from
+<https://developer.microsoft.com/microsoft-edge/webview2/>.
 
-## Prototype
-```
-cd prototype
-python run.py          # compare against the 23FG CWDS Mk-82 LD sleds
-python demo_elev.py    # target elevation / temperature / SEM examples
-python sled_png.py     # render a sample Z-sled PNG (see samples/)
-```
+## Build from source
 
-## Data sources
-- 476TTP 3-3.A10C (sled definitions, SEM rules)
-- 23FG A-10 Battle Book (CWDS reference sleds) and 76 vFS A-10C Battle Book
-- DCS weapon data via dcs-lua-datamine (Quaggles)
+See [BUILD_AND_PUBLISH_DART.md](BUILD_AND_PUBLISH_DART.md) for a step-by-step
+beginner's guide to building the installer in Visual Studio 2022 and
+publishing a release on GitHub.
+
+## License
+
+DART is free software released under the **GNU General Public License v3.0**.
+See [LICENSE](LICENSE) for the full license text and
+<https://www.gnu.org/licenses/gpl-3.0.html> for details.
+
+With gratitude to Noodle for DAPS (the original Excel tool DART grew from),
+the authors of the 476 TTP 3-3.A-10C ([www.476vfightergroup.com](https://www.476vfightergroup.com)),
+and the 76 vFS Battle Book.
+
+## Author
+
+Snoopy / 442 vWG
