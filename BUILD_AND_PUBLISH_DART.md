@@ -48,7 +48,7 @@ time; nothing here can break your working copy as long as you follow the
      README.md
      CHANGELOG.md
      VERSION.txt                    (what's currently "live" on GitHub)
-     LICENSE                        (GPLv3 — see "License file" below)
+     LICENSE                        (full GNU GPLv3 text — ships as-is)
      BUILD_AND_PUBLISH_DART.md      (this guide)
      DART\
        DART.csproj                  (the .NET project file)
@@ -66,16 +66,12 @@ time; nothing here can break your working copy as long as you follow the
          side_profile_base.png      (base image under the SIDE PROFILE card)
    ```
 
-### License file (important for GPLv3)
+### License
 
-The `LICENSE` file as shipped is a short stub. **Before you publish a release on
-GitHub**, replace it with the real one:
-
-1. Open <https://www.gnu.org/licenses/gpl-3.0.txt> in your browser.
-2. Press **Ctrl+A** then **Ctrl+C** to copy everything.
-3. Open `LICENSE` in Notepad, select all, paste in, save.
-4. That's it. GPLv3 requires the full license text to travel with the binary,
-   and GitHub will pick it up automatically and show "GPL-3.0" on the repo page.
+`LICENSE` already contains the full, verbatim GNU GPLv3 text as published by
+the Free Software Foundation. Do not edit it. The Installer Projects step in
+Part 2 will pick it up automatically with the rest of the project, and GitHub
+shows the **GPL-3.0** badge on the repo page.
 
 ---
 
@@ -250,14 +246,13 @@ work.
 
 ### 3D. Copy the source into the clone
 
-1. **Confirm you dropped the real GPLv3 text into `LICENSE`** (see Part 0).
-2. Open the extracted source folder (the one that contains `DART.sln`).
-3. Select everything inside it with **Ctrl+A**, copy with **Ctrl+C**.
-4. Open the GitHub clone folder
+1. Open the extracted source folder (the one that contains `DART.sln`).
+2. Select everything inside it with **Ctrl+A**, copy with **Ctrl+C**.
+3. Open the GitHub clone folder
    (GitHub Desktop: **Repository → Show in Explorer**).
-5. Paste with **Ctrl+V**. When Windows asks, click
+4. Paste with **Ctrl+V**. When Windows asks, click
    **Replace the files in the destination**.
-6. **Do NOT copy any `bin`, `obj`, `.vs` folders or the built `.msi`.** If
+5. **Do NOT copy any `bin`, `obj`, `.vs` folders or the built `.msi`.** If
    GitHub Desktop shows them in the Changes list in the next step, untick
    their checkboxes. (The `.gitignore` shipped with the source already
    excludes them.)
@@ -288,7 +283,7 @@ VERSION.txt.
 3. **Target**: choose **442-vWG-1.0.0**.
 4. **Release title**: `DART 1.0.0`.
 5. **Description**: open `CHANGELOG.md` in Notepad, copy everything, paste it
-   in. Add a line at the bottom: `License: GPLv3 — see LICENSE in the source tree.`
+   in. (The CHANGELOG's Packaging section already states the GPLv3 license.)
 6. Drag **DART Installer.msi** (from Part 2F) into the box that says
    "Attach binaries by dropping them here". Wait for the upload bar to
    finish. **Do not rename the file.** (GitHub shows it as
@@ -383,9 +378,11 @@ To roll in a new `index.html`:
 - **GitHub Desktop shows hundreds of changed files** — line-ending issue.
   **Repository → Open in Command Prompt**, type
   `git config core.autocrlf true`, press Enter, reopen GitHub Desktop.
-- **GitHub repo does not show "GPL-3.0" badge** — the `LICENSE` file is the
-  stub, not the real text. Replace it with the full GPLv3 text from
-  <https://www.gnu.org/licenses/gpl-3.0.txt> and commit.
+- **GitHub repo does not show "GPL-3.0" badge** — the shipped `LICENSE` is
+  already the full FSF-published GPLv3 text and GitHub auto-detects it. If
+  the badge is gone, `LICENSE` has been overwritten or truncated locally —
+  restore it from an unmodified copy of the source zip (or any commit on
+  `main`) and commit.
 - **FAQ images don't show in the modal** — `zsled_ref.png` or `popup_ref.png`
   missing from `DART\Resources\`. Check the folder, re-paste from the
   source zip if needed, rebuild.
