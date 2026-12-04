@@ -1,6 +1,23 @@
+# Python prototype (prototype/ folder)
 __pycache__/
 *.pyc
-bin/
-obj/
+
+# Build output (DART C# app)
+**/bin/
+**/obj/
+**/*.msi
+**/*.msm
+**/*.vspscc
+**/*.exe
+**/*.pdb
+
+# Visual Studio
 .vs/
 *.user
+*.suo
+Debug/
+Release/
+
+# Installer scratch
+**/Setup.exe
+**/DART Installer.msi

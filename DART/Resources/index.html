@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DART — Delivery Analysis &amp; Reference Tool</title>
+<style>
+  :root{--silver:#c0c0c0;--line:#808080;--green:#17c017;--blue:#0a1aa0;--lbl:#363636}
+  *{box-sizing:border-box}
+  body{margin:0;background:#9a9a9a;font-family:Arial,Helvetica,sans-serif;color:#222}
+  .win{max-width:1560px;margin:0 auto;background:var(--silver);
+    border:2px solid #dfdfdf;border-right-color:#404040;border-bottom-color:#404040}
+  .title{display:flex;align-items:stretch;gap:10px;height:58px;padding:4px 4px 4px 5px;
+    background:linear-gradient(90deg,#0a246a,#3a6ea5 55%,#a6caf0);color:#fff}
+  .title .tico{height:100%;width:auto;border-radius:4px;display:block;flex:none}
+  .title .tstack{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+  .title .tline{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+  .title .mk{font-weight:bold;font-size:17px;letter-spacing:.5px}
+  .title .sub{font-size:13px;color:#dfe8ff}
+  .title .tsub{font-size:12px;color:#dfe8ff;font-style:italic;white-space:nowrap}
+  .title .twin{display:flex;align-items:center;gap:2px;align-self:flex-start;margin-top:1px}
+  .title .sp{flex:1}
+  .wbtn{width:20px;height:18px;border:2px solid #dfdfdf;border-right-color:#404040;
+    border-bottom-color:#404040;background:var(--silver);color:#000;font-size:11px;
+    font-weight:bold;display:flex;align-items:center;justify-content:center}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:7px 10px;
+    border-bottom:1px solid var(--line);background:#cacaca}
+  .tools .grp{display:flex;align-items:center;gap:6px}
+  .tools>.grp>label{font-size:11px;font-weight:bold;color:var(--lbl)}
+  .btn{background:var(--silver);border:2px solid #dfdfdf;border-right-color:#404040;
+    border-bottom-color:#404040;padding:3px 10px;font-size:11px;font-weight:bold;cursor:pointer}
+  .btn.accent{background:#1d6fb8;color:#fff;border-color:#6fb0e8;border-right-color:#0b335c;border-bottom-color:#0b335c}
+  .tabs{display:flex;gap:2px;margin-left:auto}
+  .ptab{background:#b4b4b4;border:1px solid var(--line);border-bottom:none;padding:3px 10px;
+    font-size:11px;font-weight:bold;color:#444}
+  .ptab.on{background:var(--silver);color:#000;position:relative;top:1px}
+  .callout{margin:12px 8px 0;padding:9px 12px;background:#eef4ff;border:1px solid #1d6fb8;
+    font-size:12px;color:#123;line-height:1.5}
+  .callout b{color:#0a1aa0}
+  .body{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0}
+  .form{flex:1.35 1 640px;min-width:0;position:relative}
+  .side{flex:1 1 560px;min-width:520px;display:flex;flex-wrap:wrap;gap:12px;padding:14px 10px 0}
+  .band{display:flex;flex-wrap:wrap;gap:0}
+  .band .sec{flex:1 1 0;min-width:220px}
+  .sec{position:relative;border:1px solid var(--line);background:var(--silver);
+    margin:14px 8px 0;padding:24px 12px 12px}
+  .tab{position:absolute;top:-1px;left:8px;background:#000;color:#fff;font-weight:bold;
+    font-size:11.5px;letter-spacing:1px;padding:3px 22px 4px 9px;
+    clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+  .row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-start}
+  .row+.row{margin-top:12px}
+  .fg{display:flex;flex-direction:column;gap:4px}
+  .lbl{font-size:10px;font-weight:bold;color:var(--lbl);letter-spacing:.5px}
+  .vr{display:flex;align-items:center;gap:5px}
+  input.g,select.g{background:var(--green);border:1px solid #000;color:#000;font-weight:bold;
+    font-size:13px;font-family:Arial,sans-serif;padding:2px 6px;height:24px}
+  select.g{padding-right:2px}
+  input.g:focus,select.g:focus{outline:2px solid #0a1aa0;outline-offset:0}
+  .gdisp{background:var(--green);border:1px solid #000;color:#000;font-weight:bold;
+    font-size:13px;padding:3px 10px;display:inline-block}
+  input[type=checkbox].c{width:14px;height:14px;accent-color:#17c017;margin:0}
+  .b{color:var(--blue);font-weight:bold;font-size:14px}
+  .u{color:var(--lbl);font-size:11px;font-weight:bold}
+  .oc{flex:1 1 250px;min-width:244px}
+  .oc h4{margin:0 0 6px;background:#000;color:#fff;font-size:11px;letter-spacing:1px;
+    display:inline-block;padding:3px 18px 4px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+  .card{background:#fff;border:1px solid #000;width:100%;display:block}
+  .card.mirror{transform:scaleX(-1);transform-origin:center}
+  .card.mirror text{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}
+  .exp{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .exp .btn{text-align:center;padding:5px}
+  .ocnote{font-size:11px;color:#333;margin-top:8px;line-height:1.5}
+  .foot{font-size:10.5px;color:#555;padding:6px 12px;border-top:1px solid var(--line);background:#cacaca;margin-top:12px}
+  .wmark{position:relative}
+  .wmark .wm{position:absolute;top:16px;left:50%;transform:translateX(-50%);
+    width:575px;max-width:88%;height:auto;opacity:.09;pointer-events:none;
+    user-select:none;z-index:6}
+  .wmark-unused::before{content:'';background:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAG8UlEQVR42kWWW2ykZQGGn+/7/uOcOp3OtDttp6ftHmBddhVJUMiCoCC4KichG6KGBLz0xsilBG+MxkMMMRpiNGAgaHQNCWjUhIB4KGdddFm2e2C27badtjOd9p/5//kP3+cFilfv1Zv36nnyCkAABiH46A2fvs9bvfSVXmfr6tVUl3QhL8YPjNJqbmF5FqnJ8HIOft4nDmMqo2WW3l7FdANTt0SvNFx9Mxxv/PiVF3//DFoDCAXIa7/3K2/PyvknrYuLj65tbM4249TbVb4ww3lu/v51BDqhcXODoSurjBwZZf/d+7h8vs2Be/bz2m/O0Mu06OvMSbfb07nN1j0Te6842Lj/a79bXvhjJpCSa644+rRavnDiVJKmfbcopVJSKoVwJI3jo/QXe3hVF51p4t0Eu2ix8Vab2nyV9htdtJVhjGaQae33d/QhS1nx2OQz/1z89wlx5Jpjd8rF0yf/FcVp4hcsZTJQCiklOhmQbYegAKGxSgqNQbf7gMR2SzjlPJmGNEsRQpBIiR0E6WHXssLpfXeqMcFj21E0m1RGKbu29H0HAbjSkPR2ccYk1ZkhatM1ikNFisMlKpNlnLJFpmJ0oLFtF9vNYaSFY9skbt7IsCeKaVRTeWV9h/JwsTw0JOpjZVErFCAZsLGxjjfuMjndoN009NZ3yZs+KgzZXEkwaZ7x+RqxSuhv9cl5LkraeEUXIYWIMoQd930rsB23mPcolhRjc3naSwGbG5vk6h5j1QYXFi5z/72Chx4o8l4zQwqYnFT84LEuz/+hy8zRCYxp4QUx9ckR7FGbS50dehTY2oykqtX2POxULT8b13T6gRB2SrcfUKvXOf/6Kj/8tseJe0ssvBrT6RiCwLC8ornpxhx75wzP/XabxoE6WgwoxDa+6yB7Ekt6wpKiJ42S9EXKrkho9/ssvnaZUq3Myrs9vnif5BM35Pn1yR4fu9ZBZwbpCiZnFL882ePqoz633worZ7qUR8rga8SEoDHrMjesyLkWEmGMsAUMDFmUQU0gcDBRwEMPFHnhpYg7jvu8/NKAvYdt9pzLqD/a47PHfc6cTfj6V4dIegGgMBXN3kvbXGEbrprJU/MUlhCCqC1INzPcVKAKLmkC1YrmYjMjDA1/eiFidtriF0/22f/3BPtzHmstjRTQXNLUKppeP6XoGdIwRaNJBglaZ8hizuXITI1rZmrsKeRwpEQKgYAP0gBIyHqac9fZmNtd4r4BAUIAgMEgB4ZgtoptuZRjReo4QkohSGJY2owZ6AwRJDiuYH0LZqYlrif41E0eKysZX/5SnhOf91l5J+WWm118TzDVUGxsCZQtCFoD/B2F07NZVS5BGCN3wpQ3LgRU8j6eq7i8FpLpGGHnefxnu3zimMezz4Vcd73LhYsp7zUzrj/mcvLZkBuPeTz+8x2M8nFcAVrQSVL+1hnQbAf4tjRyN0z1xEiR+XqJaJBRdHyIIxpXlnni6QEv/zXk7rvyLCzECCEQEhZeifnCPXle/HPIE09FzBweIe6HhEHEq+8sM4gNcWroRQmqWK48XKv4uZmxAjlLiI1OF2tgiOyESrXKU0+2iMKUz9yWAw2louTgQYsf/aTLt74bMH9kisj0cbsZhbyPtHwa1RJjJVecW9rqicnpuY35A/XqcG7IKGHEueYyca9HOIiIKi5lr8j5U5vILGS0ajAGWlsClM/Mh0YI04DgUpdqqYRXKvPhuTqZxpxebov2WmtDHKqPX85NjNXPdowxRosh36a10cLJBrgiozSdQzkeaapIB4Ax2J5AOYY4Cuk1d9Eo3KEi9akGIgh5t9U3rklFOehctiwtTq2fae4JCiU95HlqtdUl7acMooxdK6P/bpcsazGIB7hVH2UrsiAj2UlBg+sX0EWfsufj9Dt0owQptC4HHelb9imVVkZ3p012YjsKdS/LpGUZyrM5pm+dwqvm2TrdwfgepVGf+Vv2MXaoztJf3qM4N8q+uw4xeWyGtbfWkWMu7lUFoihCL2/rCSHVmpt7WADsn5o9WW1v33l6WMT7HvyIbYWpWPtHi83FLnOfnCU/5hO2+3SWukS9iPH9NepX19k8t83K6+uEnT7D8yWC3cT031xNjg4sZ9UvPLu4cvEO8QjIR4emSwdL6vlxE3/8bLfLcmIybAc7bzN21RDbzR2C5RBcwErI5T2inRidSDAW7ohD2kupbIbqYKXIei63cHYnu+2RbnNH8D7txoA3Pbv/mxNx+iBOMrxmG7pCkQ1SlGMhbYVwDDrLSIIUy7OxLEWmNYUoYTQCYeztNcf6afPiuW8AIf83yQcjMDU1u1e7x1WSHh7Y0kcII4wQBo1Avn9y/lcCo40WdpKGxrbePi+T57l06cJ//SUA8x8Bc0HeWVtDKwAAAABJRU5ErkJggg==') center/contain no-repeat}
+  /* saved-profiles review modal */
+  .ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .ovl.on{display:flex}
+  .modal{background:var(--silver);border:2px solid #dfdfdf;border-right-color:#404040;border-bottom-color:#404040;width:min(580px,94vw);max-height:86vh;display:flex;flex-direction:column}
+  .mtitle{display:flex;align-items:center;height:28px;padding:0 4px 0 9px;color:#fff;
+    background:linear-gradient(90deg,#0a246a,#3a6ea5 55%,#a6caf0)}
+  .mtitle .mk{font-weight:bold;font-size:12px;flex:1}
+  .mbody{padding:12px 14px;overflow:auto}
+  .warn{background:#fff6e0;border:1px solid #c89a00;padding:8px 10px;font-size:11.5px;line-height:1.5;margin-bottom:12px}
+  .warn b{color:#7a5a00}
+  .mgrp{margin-bottom:10px}
+  .mgrp .mh{font-weight:bold;font-size:12px;color:#0a1aa0;border-bottom:1px solid var(--line);padding-bottom:2px;margin-bottom:5px}
+  .prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+  .prow .pdel{margin-left:auto;background:#d9534f;color:#fff;border:1px solid #a33;padding:0 7px;font-size:11px;font-weight:bold;cursor:pointer;line-height:17px;height:19px}
+  .prow .pdel:hover{background:#c9302c}
+  .mfoot .danger{background:#d9534f;color:#fff;border-color:#a33 #a33 #a33 #a33}
+  .mfoot .danger:hover{background:#c9302c}
+  .prow .pn{background:var(--green);border:1px solid #000;font-weight:bold;padding:1px 7px;min-width:78px}
+  .prow .pd{color:#333}
+  .mfoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:#cacaca}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="title"><img class="tico" src="dart_icon_128.png" alt="DART">
+    <div class="tstack">
+      <div class="tline"><span class="mk">DART</span><span class="sub">— Delivery Analysis &amp; Reference Tool — A-10C</span></div>
+      <div class="tsub">Weapons Delivery Planning for DCS World</div>
+    </div><span class="sp"></span>
+    <div class="twin"><span class="sub" style="margin-right:4px;font-size:11px">v1.0</span>
+      <span class="wbtn">_</span><span class="wbtn">▢</span><span class="wbtn">✕</span></div></div>
+
+  <div class="tools">
+    <div class="grp"><label for="munSel">MUNITION</label>
+      <select class="g" id="munSel"></select></div>
+    <div class="grp"><button class="btn accent">Export to JAFDTC</button>
+      <button class="btn">Download Z-Sled PNG</button><button class="btn">Download Pop-up PNG</button></div>
+    <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART" style="font-weight:bold">ABOUT</button></div>
+  </div>
+
+  <div class="callout">
+    This profile is computed for the <b>actual target elevation (<span class="elev2">0</span> ft MSL)</b>,
+    not a fixed book sled. Edit any <b style="background:#17c017;color:#000;padding:0 4px">green</b> field —
+    change <b>Target Elev</b> and every MSL altitude, the Z-sled and the pop-up re-derive live.
+  </div>
+
+  <div class="body wmark">
+    <div class="form">
+      <img class="wm" src="dart_wm.png" alt="" aria-hidden="true">
+
+      <!-- WEAPON CONFIGURATION -->
+      <div class="sec"><div class="tab">WEAPON CONFIGURATION</div>
+        <div class="row">
+          <div class="fg" style="width:260px"><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
+          <div class="fg" id="nFuzeFg" style="width:120px"><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
+          <div class="fg" id="plugFg" style="width:120px"><span class="lbl">PLUG</span><select class="g" id="plugSel"><option>Long Conical</option><option>Short Conical</option><option selected>MXU-735</option></select></div>
+          <div class="fg" id="nArmFg"><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="nArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
+          <div class="fg" id="nFdlyFg"><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="nFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
+          <div class="fg" id="hofFg"><span class="lbl">HOF</span><span class="vr">
+            <select class="g" id="hofSel"></select><span class="b" id="hofFt">1800</span><span class="u">FT</span></span></div>
+          <div class="fg" id="spinFg"><span class="lbl">SPIN</span><span class="vr">
+            <select class="g" id="spinSel"></select><span class="b" id="spinRpm">1000</span><span class="u">RPM</span></span></div>
+        </div>
+        <div class="row">
+          <div class="fg" style="width:260px"><span class="lbl">DESCRIPTION</span><span class="b" id="wcDesc" style="white-space:nowrap">500 LB GP — HIGH DRAG</span></div>
+          <div class="fg" id="tFuzeFg" style="width:120px"><span class="lbl">TAIL FUZE WELL</span><select class="g" id="tFuzeSel"></select></div>
+          <div class="fg" id="tArmFg"><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="tArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
+          <div class="fg" id="tFdlyFg"><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="tFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
+          <div class="fg" id="laserFg"><span class="lbl">LASER CODE</span><input class="g" id="laserInp" style="width:50px" value="1688"></div>
+          <div class="fg" id="timerFg"><span class="lbl">TIMER</span><span class="vr">
+            <select class="g" id="timerSel"></select><span class="b" id="timerSec">2.23</span><span class="u">SEC</span></span></div>
+          <div class="fg" id="modeFg"><span class="lbl">MODE</span><span class="b" id="modeVal">RS/2</span></div>
+        </div>
+      </div>
+
+      <!-- DELIVERY PARAMETERS -->
+      <div class="sec"><div class="tab">DELIVERY PARAMETERS</div>
+        <div class="row">
+          <div class="fg"><span class="lbl">TYPE</span><select class="g" id="typeSel"></select></div>
+          <div class="fg"><span class="lbl">DESCRIPTION</span><span class="b" id="typeDesc">LOW ANGLE LOW DRAG</span></div>
+          <div class="fg"><span class="lbl">ENTRY</span>
+            <select class="g" id="entrySel"><option>DIRECT POP</option><option>INDIRECT POP</option><option>BOX PATTERN</option><option>STRAIGHT-IN</option></select></div>
+          <div class="fg"><span class="lbl" id="angLbl">DIVE ANGLE</span><span class="vr"><select class="g" id="diveSel"></select><span class="u" id="angUnit">DEG</span></span></div>
+          <div class="fg"><span class="lbl">REL SPEED</span><span class="vr"><select class="g" id="airSel"></select><span class="u">KTS</span></span></div>
+          <div class="fg"><span class="lbl">QUANTITY</span><select class="g" id="qtySel" style="width:46px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></div>
+          <div class="fg"><span class="lbl">SEM</span>
+            <select class="g" id="semSel"><option>CLM</option><option>TLT</option><option>TRN</option></select></div>
+          <div class="fg"><span class="lbl">DESCRIPTION</span><span class="b" id="semDesc">CLIMBING</span></div>
+        </div>
+        <div class="row">
+          <div class="fg"><span class="lbl">MIN RECOVERY</span><span class="vr"><span class="b" data-f="minAlt">800</span><span class="u">AGL</span></span></div>
+          <div class="fg" id="runinFg"><span class="lbl">RUN-IN ALT</span><span class="vr"><select class="g" id="runinSel"></select><span class="u">AGL</span></span></div>
+          <div class="fg" id="runHdgFg"><span class="lbl">RUN-IN HDG</span><span class="vr"><input class="g" id="runHdg" style="width:44px" value="360"><span class="u">&#176;</span></span></div>
+          <div class="fg" id="offDirFg"><span class="lbl">OFFSET DIR</span><select class="g" id="offDirSel"><option selected>LEFT</option><option>RIGHT</option></select></div>
+<div class="fg"><span class="lbl">FLOOR OVRD</span><span class="vr"><input type="checkbox" class="c" id="floorChk"><input class="g" id="floorVal" style="width:40px" value="0"><span class="u">AGL</span></span></div>
+          <div class="fg"><span class="lbl">TARGET ELEV</span><span class="vr"><input class="g" id="tgtElev" style="width:56px" value="0"><span class="u">MSL</span></span></div>
+          <div class="fg"><span class="lbl">PROFILE NAME</span><span class="b" data-f="profName">A 15HD2</span></div>
+        </div>
+      </div>
+
+      <!-- BASE / TRACK / REFS band -->
+      <div class="band">
+        <div class="sec"><div class="tab">BASE DATA</div>
+          <div class="row"><div class="fg"><span class="lbl">BASE ALTITUDE</span><span class="vr"><span class="b" data-f="baseMsl">4611</span><span class="u">MSL</span></span></div>
+            <div class="fg"><span class="lbl">BASE DIST</span><span class="vr"><span class="b" data-f="baseDist">6900</span><span class="u">FT</span></span></div></div>
+          <div class="row"><div class="fg"><span class="lbl">BASE AIRSPEED</span><span class="vr"><span class="b" data-f="baseKias">300</span><span class="u">KT</span></span></div></div>
+        </div>
+        <div class="sec"><div class="tab">TRACK DATA</div>
+          <div class="row"><div class="fg"><span class="lbl">TRACK ALTITUDE</span><span class="vr"><span class="b" data-f="trkMsl">3861</span><span class="u">MSL</span></span></div>
+            <div class="fg"><span class="lbl">AIM-OFF DIST</span><span class="vr"><span class="b" data-f="aod">2845</span><span class="u">FT</span></span></div></div>
+          <div class="row"><div class="fg"><span class="lbl">TRACK TIME</span><span class="vr"><span class="b" data-f="trackTime">3</span><span class="u">SEC</span></span></div></div>
+        </div>
+        <div class="sec"><div class="tab">TRACK REFERENCES</div>
+          <div class="row"><div class="fg"><span class="lbl">IHP</span><span class="vr"><span class="b" data-f="ihp">203</span><span class="u">MILS</span></span></div>
+            <div class="fg"><span class="lbl">IPP</span><span class="vr"><span class="b" data-f="ipp">106</span><span class="u">MILS</span></span></div></div>
+          <div class="row"><div class="fg"><span class="lbl">ITP</span><span class="vr"><span class="b" data-f="itp">24.4</span><span class="u">DEG</span></span></div>
+            <div class="fg"><span class="lbl">IAA</span><span class="vr"><span class="b" data-f="iaa">9.4</span><span class="u">DEG</span></span></div></div>
+        </div>
+      </div>
+
+      <!-- RELEASE / ABORT / CORR band -->
+      <div class="band">
+        <div class="sec"><div class="tab">RELEASE DATA</div>
+          <div class="row"><div class="fg"><span class="lbl">RELEASE ALT</span><span class="vr"><span class="b" data-f="relMsl">3400</span><span class="u">MSL</span></span></div>
+            <div class="fg"><span class="lbl">RECOVERY ALT</span><span class="vr"><span class="b" data-f="recMsl">2800</span><span class="u">MSL</span></span></div></div>
+          <div class="row"><div class="fg"><span class="lbl">STICK LENGTH</span><span class="vr"><span class="b" data-f="stick">75</span><span class="u">FT</span></span></div>
+            <div class="fg"><span class="lbl">DTOF</span><span class="vr"><span class="b" data-f="dtof">8.6</span><span class="u">SEC</span></span></div>
+            <div class="fg"><span class="lbl">ALT LOST</span><span class="vr"><span class="b" data-f="altLost">325</span><span class="u">FT</span></span></div></div>
+        </div>
+        <div class="sec"><div class="tab">ABORT DATA</div>
+          <div class="row"><div class="fg"><span class="lbl">ABORT ALT</span><span class="vr"><span class="b" data-f="abortMsl">3200</span><span class="u">MSL</span></span></div>
+            <div class="fg"><span class="lbl">REASON</span><span class="b" id="abortReason">MIN ALT</span></div></div>
+          <div class="row"><div class="fg"><span class="lbl">MTOF</span><span class="vr"><span class="b" data-f="mtof">3.9</span><span class="u">SEC</span></span></div></div>
+        </div>
+        <div class="sec"><div class="tab">CORRECTIONS</div>
+          <div class="row"><div class="fg"><span class="lbl">HW+ / TW−</span><span class="vr"><span class="b" data-f="ht">2.8</span><span class="u">MILS/KT</span></span></div></div>
+          <div class="row"><div class="fg"><span class="lbl">X-WIND</span><span class="vr"><span class="b" data-f="xwFt">14.6</span><span class="u" data-f="xwUnits">FT/KT</span></span></div></div>
+        </div>
+      </div>
+
+    </div><!-- /form -->
+
+    <div class="side">
+      <!-- Z-SLED -->
+      <div class="oc"><h4>Z-SLED</h4><span class="wbtn" id="faqZSledBtn" title="Z-Sled diagram definitions" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;vertical-align:top;margin-left:4px;cursor:pointer">Z-SLED DIAGRAM DEFINITIONS</span>
+        <svg class="card" viewBox="0 0 620 840" xmlns="http://www.w3.org/2000/svg" aria-label="Z-sled BDU-33 B2 15LD2">
+          <rect width="620" height="840" fill="#fff"/>
+          <rect id="sledTitleBg" x="7" y="5" width="606" height="54" fill="#cfe8ff"/>
+          <g fill="none" stroke="#000" stroke-width="1.6">
+            <rect x="6" y="4" width="608" height="832"/>
+            <line x1="6" y1="60" x2="614" y2="60"/><line x1="6" y1="116" x2="614" y2="116"/>
+            <line x1="6" y1="628" x2="614" y2="628"/></g>
+          <g font-family="Arial" text-anchor="middle" fill="#000" font-weight="bold">
+            <text id="sledProfile" x="310" y="42" font-size="30" font-weight="bold">A 15HD2</text>
+            <text id="sledName" x="310" y="96" font-size="24">MK-82AIR</text></g>
+          <g stroke="#000" stroke-width="2.2">
+            <line x1="183" y1="168" x2="470" y2="556"/>
+            <line x1="108" y1="168" x2="183" y2="168"/>
+            <line x1="286" y1="298" x2="361" y2="298"/>
+            <line x1="378" y1="428" x2="453" y2="428"/>
+            <line x1="470" y1="556" x2="545" y2="556"/></g>
+          <g font-family="Arial" fill="#000" font-size="21">
+            <text data-f="baseKft" x="150" y="160" font-weight="bold" text-anchor="middle">4.6</text>
+            <text data-f="baseDistNm" x="150" y="186" font-size="18" font-weight="bold" text-anchor="middle">1.1</text>
+            <text x="200" y="162" font-size="18"><tspan data-f="baseKias">300</tspan>  KTS</text>
+            <text data-f="trkKft" x="323" y="290" font-weight="bold" text-anchor="middle">3.9</text>
+            <text data-f="relKft" x="415" y="420" font-weight="bold" text-anchor="middle">3.4</text>
+            <text x="470" y="422" font-size="18"><tspan data-f="relKias">350</tspan>  KTS</text>
+            <text data-f="abortKft" x="507" y="548" font-weight="bold" text-anchor="middle">3.2</text>
+            <text x="118" y="270">AOD: <tspan font-weight="bold" data-f="aodKft">2.8</tspan></text>
+            <text x="118" y="374">IHP: <tspan font-weight="bold" data-f="ihp">203</tspan></text>
+            <text x="118" y="478">IAA: <tspan font-weight="bold" data-f="iaa">9.4</tspan></text>
+            <text x="118" y="582">SEM: <tspan font-weight="bold" id="sledRtse">TLT</tspan></text>
+            <text x="310" y="612" font-weight="bold" text-anchor="middle"><tspan class="elev">0</tspan> FT</text></g>
+          <g stroke="#000" stroke-width="1.2">
+            <line x1="6" y1="688" x2="614" y2="688"/><line x1="6" y1="748" x2="614" y2="748"/>
+            <line x1="6" y1="808" x2="614" y2="808"/>
+            <line x1="120" y1="628" x2="120" y2="836"/><line x1="355" y1="628" x2="355" y2="836"/>
+            <line x1="470" y1="628" x2="470" y2="836"/></g>
+          <g font-family="Arial" font-size="21" fill="#000">
+            <text x="18" y="664">MTOF:</text><text data-f="mtof" x="195" y="664" font-weight="bold" text-anchor="middle">3.9</text>
+            <text x="366" y="664">MIN ALT:</text><text data-f="minAlt" x="545" y="664" font-weight="bold" text-anchor="middle">800</text>
+            <text x="18" y="724">DTOF:</text><text data-f="dtof" x="195" y="724" font-weight="bold" text-anchor="middle">8.6</text>
+            <text x="366" y="724">FUZE:</text><text x="545" y="724" id="sledFuzeVal" font-weight="bold" text-anchor="middle">NT</text>
+            <text x="18" y="784">QTY/INT:</text><text data-f="qty" x="175" y="784" font-weight="bold" text-anchor="middle">2</text>
+            <text data-f="intv" x="300" y="784" font-weight="bold" text-anchor="middle">75</text>
+            <text x="366" y="784">H/T:</text><text data-f="ht" x="545" y="784" font-weight="bold" text-anchor="middle">2.8</text>
+            <text x="18" y="828">MILS/IPP:</text><text data-f="mils" x="175" y="828" font-weight="bold" text-anchor="middle">309</text>
+            <text data-f="ipp" x="300" y="828" font-weight="bold" text-anchor="middle">106</text>
+            <text x="366" y="828">XW:</text><text data-f="xwFt" x="545" y="828" font-weight="bold" text-anchor="middle">15</text></g>
+        </svg>
+        <div class="exp"><button class="btn accent">Download PNG</button><button class="btn">Pop-out diagram</button><button class="btn">Export to JAFDTC</button></div>
+        <div class="ocnote">Mission-card PNG. Altitudes MSL; sight 309 mils, DTOF 8.6 s, MTOF 3.9 s.</div>
+      </div>
+
+      <!-- POP-UP DIAGRAM -->
+      <div class="oc"><h4>POP-UP DIAGRAM</h4><span class="wbtn" id="faqPopupBtn" title="Pop-up diagram definitions" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;vertical-align:top;margin-left:4px;cursor:pointer">POP-UP DIAGRAM DEFINITIONS</span>
+        <svg class="card card-direct" viewBox="0 0 835 1061" xmlns="http://www.w3.org/2000/svg" aria-label="Direct pop-up pattern (plan view)">
+          <rect width="835" height="1061" fill="#fff"/>
+          <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#000" data-f="popTitle">15&#176; LAHD</text>
+          <!-- target -->
+          <polygon points="445.5,38 426,76 465,76" fill="#e11"/>
+          <text x="480" y="66" font-family="Arial" font-size="28" fill="#000"><tspan class="elev">0</tspan>' ELEV</text>
+          <!-- ground track: run-in, bend at ACTION, offset leg, pull-down turn, attack leg -->
+          <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M444,926 L444,610 C444,580 432,561 410,541 L256,398 C208,361 205,301 240,272 L360,141"/></g>
+          <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M390,112 L419,81"/><path d="M419,81 L390,92"/><path d="M419,81 L411,111"/></g>
+          <!-- weapon release -->
+          <g fill="#000"><circle cx="362" cy="127" r="6"/><circle cx="377" cy="124" r="6"/><circle cx="375" cy="140" r="6"/></g>
+          <!-- ACTION: tick across the run-in -->
+          <line x1="430" y1="605" x2="463" y2="605" stroke="#000" stroke-width="5"/>
+          <!-- PUP: double slash on the offset leg -->
+          <g stroke="#000" stroke-width="6">
+            <line x1="427.8" y1="524.4" x2="395.2" y2="559.6"/>
+            <line x1="431.9" y1="539.3" x2="410.1" y2="562.7"/></g>
+          <!-- pull-down point and rollout ticks -->
+          <g stroke="#000" stroke-width="6">
+            <line x1="255.7" y1="373.3" x2="231.3" y2="399.7"/>
+            <line x1="253.9" y1="282.6" x2="227.1" y2="258.4"/></g>
+          <!-- extended approach course -->
+          <line x1="445" y1="312" x2="445" y2="539" stroke="#000" stroke-width="3"/>
+          <!-- offset-angle leaders -->
+          <g stroke="#000" stroke-width="3" fill="none">
+            <path d="M397,391 L434,391"/><path d="M434,391 L425,387"/><path d="M434,391 L425,396"/>
+            <path d="M342,413 L313,440"/><path d="M313,440 L325,438"/><path d="M313,440 L318,429"/></g>
+          <g font-family="Arial" font-size="28" fill="#000">
+            <text x="208" y="190"><tspan data-f="attackHdg">021</tspan>&#176;</text>
+            <!-- turnDeg (pull-down turn angle) centered vertically on the turn curve and placed to its right -->
+            <text x="258" y="345" text-anchor="middle"><tspan data-f="turnDeg">40</tspan>&#176;</text>
+            <text x="213" y="452"><tspan data-f="offsetHdg">341</tspan>&#176;</text>
+            <!-- offsetDeg (offset angle at ACTION) centered in the white space between the two arrow leaders -->
+            <text x="370" y="412" text-anchor="middle"><tspan data-f="offsetDeg">19</tspan>&#176;</text>
+            <!-- PUP label — straight across to the LEFT of the double-slash PUP symbol (slash at x=395-432, y=524-562) -->
+            <text x="385" y="548" text-anchor="end" font-weight="bold">PUP</text>
+            <!-- ACTION label — placed to the LEFT of the ACTION tick, at the same y as the "2.4 NM" distance text -->
+            <text x="420" y="612" text-anchor="end" font-weight="bold">ACTION</text>
+            <text x="478" y="612"><tspan data-f="actionNm">3.6</tspan> NM</text>
+            <text x="478" y="648"><tspan data-f="runinHdg">360</tspan>&#176; / <tspan data-f="popTime">66.9</tspan> SEC</text>
+            <text x="498" y="956"><tspan data-f="ipNm">5.0</tspan> NM</text>
+            <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text>
+            <text x="512" y="190">PD : <tspan data-f="pd">1673</tspan>'</text>
+            <text x="512" y="256">APEX : <tspan data-f="apex">2073</tspan>'</text>
+            <text x="512" y="322">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4700</tspan>'</text></g>
+          <!-- IP -->
+          <rect x="421" y="926" width="46" height="42" fill="none" stroke="#000" stroke-width="5"/>
+          <circle cx="444" cy="944" r="6" fill="#000"/>
+          <!-- run-in groundspeed -->
+          <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M444,1046 L444,984"/><path d="M444,976 L431,1004"/><path d="M444,976 L457,1004"/></g>
+          <text x="30" y="1032" font-family="Arial" font-size="28" font-weight="bold" fill="#000">DIRECT</text>
+        </svg>
+        <svg class="card card-indirect" viewBox="0 0 835 1061" xmlns="http://www.w3.org/2000/svg" aria-label="Indirect pop-up pattern (plan view)" style="display:none">
+          <rect width="835" height="1061" fill="#fff"/>
+          <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#000" data-f="popTitle">10&#176; LAHD</text>
+          <!-- target: filled red triangle, apex up -->
+          <polygon points="441,42 422,78 460,78" fill="#e11"/>
+          <text x="478" y="66" font-family="Arial" font-size="28" fill="#000"><tspan class="elev">0</tspan>' ELEV</text>
+          <!-- ground track: single continuous flowing curve from IP up to the pop-up curve top -->
+          <!-- Straight section slope 0.206 from IP to leftmost at (303, 261); then pop-up curve -->
+          <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M444,926 L303,261 C299,236 303,212 316,192 C325,175 340,162 352,149"/></g>
+          <!-- open arrowhead: shaft + two barbs, tip at (412, 85) -->
+          <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M384,115 L412,85"/><path d="M412,85 L384,95"/><path d="M412,85 L411,118"/></g>
+          <!-- three release dots in a triangle, in the gap below arrowhead -->
+          <g fill="#000">
+            <circle cx="357" cy="131" r="6"/>
+            <circle cx="372" cy="127" r="6"/>
+            <circle cx="370" cy="143" r="6"/></g>
+          <!-- 30 degrees single tick crossing the leg at top of straight section -->
+          <line x1="288" y1="214" x2="321" y2="228" stroke="#000" stroke-width="6"/>
+          <text x="334" y="226" font-family="Arial" font-size="28" fill="#000"><tspan data-f="turnDeg">30</tspan>&#176;</text>
+          <!-- PUP double slash: 90 degrees to leg, centered on leg, upper longer than lower -->
+          <g stroke="#000" stroke-width="6">
+            <line x1="386.0" y1="531.8" x2="337.1" y2="542.2"/>
+            <line x1="380.4" y1="548.7" x2="349.1" y2="555.3"/></g>
+          <!-- PUP label — to the LEFT of the double-slash PUP symbol (slash at x=337-386, y=531-555) -->
+          <text x="330" y="552" text-anchor="end" font-family="Arial" font-size="28" font-weight="bold" fill="#000">PUP</text>
+          <!-- IP square -->
+          <rect x="421" y="926" width="46" height="42" fill="none" stroke="#000" stroke-width="5"/>
+          <circle cx="444" cy="947" r="6" fill="#000"/>
+          <!-- run-in groundspeed arrow, tilted along the leg direction -->
+          <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M458,1045 L446,984"/><path d="M444,976 L437,1006"/><path d="M444,976 L462,1001"/></g>
+          <text x="30" y="1032" font-family="Arial" font-size="28" font-weight="bold" fill="#000">INDIRECT</text>
+          <g font-family="Arial" font-size="28" fill="#000">
+            <text x="498" y="196">PD : <tspan data-f="pd">830</tspan>'</text>
+            <text x="498" y="262">APEX : <tspan data-f="apex">1130</tspan>'</text>
+            <text x="498" y="328">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4000</tspan>'</text>
+            <text x="498" y="914"><tspan data-f="runinHdg">360</tspan>&#176;</text>
+            <text x="498" y="950"><tspan data-f="ipNm">5.0</tspan> NM</text>
+            <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text></g>
+        </svg>
+        <div class="exp"><button class="btn accent">Download PNG</button><button class="btn">Pop-out diagram</button><button class="btn">Export to JAFDTC</button></div>
+        <div class="ocnote">Box-pattern run-in; apex / pickle re-derive with Target Elev.</div>
+      </div>
+
+      <!-- SIDE PROFILE (indirect pop) -->
+      <div class="oc" id="sideProfileOc" style="display:none"><h4>SIDE PROFILE</h4>
+        <svg class="card card-side" viewBox="0 0 3600 1240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Pop-up side profile (indirect)">
+          <!-- ============================================================================= -->
+          <!-- Base diagram image: the unlabeled side profile supplied by the user. All the  -->
+          <!-- trajectory geometry (climb, crest, dive, pull-out), tick marks, angle arrows, -->
+          <!-- three bomb dots, dashed bomb path, target triangle and hatched ground are     -->
+          <!-- drawn in this image. SVG only overlays the dynamic data labels on top.        -->
+          <!-- ============================================================================= -->
+          <image href="side_profile_base.png" xlink:href="side_profile_base.png" x="0" y="0" width="3600" height="1240" preserveAspectRatio="none"/>
+
+          <!-- White-out the baked-in title/subtitle AND the small artifact at (521,160-167) in the base image.
+               Rect sized to cover all baked content in the upper-left; border is redrawn last so the corner stays clean. -->
+          <rect x="10" y="10" width="760" height="210" fill="#fff"/>
+          <text x="30" y="75" font-family="Arial" font-size="56" font-weight="bold" fill="#000"><tspan data-f="popTitle">15° LAHD</tspan></text>
+          <text x="30" y="125" font-family="Arial" font-size="30" fill="#444">Side Profile — <tspan id="sidePopKind">Indirect Pop</tspan></text>
+
+          <!-- ============================================================================= -->
+          <!-- TRAJECTORY GEOMETRY (traced from user reference). All coordinates in viewBox. -->
+          <!-- Run-in level y=555; Climb PUP(1055,555) -> PDP(1350,180) straight.             -->
+          <!-- Top arc through Apex(1425,150). Dive Apex(1440,170) -> RA(2050,565) straight.  -->
+          <!-- Pull-out from RA curves to right edge. Target on ground at (2120,720).         -->
+          <!-- ============================================================================= -->
+          <!-- ============================================================================= -->
+          <!-- Overlay labels only. All positions are in the 3600x1240 image's own pixel grid -->
+          <!-- so they land on top of the matching tick/feature in side_profile_base.png.     -->
+          <!-- ============================================================================= -->
+
+          <!-- ============================================================================= -->
+          <!-- Label positions derived from pixel-level analysis of the base image.           -->
+          <!-- Measured tick/feature positions in the 3600x1240 base:                         -->
+          <!--   Run-in line y=860  Ground line y=998                                         -->
+          <!--   ACTION tick x=757  PUP tick x=1144                                           -->
+          <!--   Apex tick x=1754 y=245  PDP tick ≈(1684, 275)                                -->
+          <!--   Climb angle arrow ≈(1340, 780)  Dive angle arrow ≈(2000, 335)                -->
+          <!--   Three dots ≈(2420, 760)  RA tick ≈(2520, 830)                                -->
+          <!--   MRA tick ≈(2756, 898)  Target triangle at (2610, 998)                        -->
+          <!-- ============================================================================= -->
+
+          <!-- Run-in annotations: ABOVE the run-in line (line at y=860) -->
+          <g font-family="Arial" font-size="30" fill="#000" xml:space="preserve">
+            <text x="60" y="755">Run-n Alt: <tspan font-weight="bold" data-f="runinAgl">300</tspan> AGL</text>
+            <text x="60" y="790">Run-in Spd: <tspan font-weight="bold" data-f="popGs">302</tspan> KT</text>
+            <text x="60" y="825">Run-In Hdg: <tspan font-weight="bold" data-f="runinHdg">360</tspan>°</text>
+          </g>
+
+          <!-- INDIRECT-mode overlays (hidden for DIRECT): cover the ACTION tick only.
+               The dashed horizontal past PUP is preserved for both modes. -->
+          <g class="side-indirect-only" style="display:none">
+            <!-- Hide ACTION tick -->
+            <rect x="738" y="828" width="38" height="68" fill="#fff"/>
+            <!-- Restore run-in line through the gap. Base-image run-in line spans y=856-863 (8px tall),
+                 so match with stroke-width=8 centered at y=860 (covers y=856-864) and square caps so the
+                 ends butt flush against the surviving line on either side. -->
+            <line x1="730" y1="860" x2="785" y2="860" stroke="#000" stroke-width="8" stroke-linecap="square"/>
+          </g>
+
+          <!-- Waypoint data blocks. Font-size 32 with 44px line spacing so lines never overlap, regardless of renderer. All data centered under the bold header. -->
+          <g font-family="Arial" font-size="32" fill="#000" xml:space="preserve">
+            <!-- ACTION block — hidden in INDIRECT mode -->
+            <g class="side-action-label">
+              <text x="757" y="680" text-anchor="middle" font-weight="bold">ACTION (<tspan data-f="offsetDeg">15</tspan>°)</text>
+              <text x="757" y="724" text-anchor="middle"><tspan data-f="actionInplaneNm">2.3</tspan> nm</text>
+              <text x="757" y="768" text-anchor="middle"><tspan data-f="actionAgl">300</tspan> AGL</text>
+              <text x="757" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="actionMsl">300</tspan> MSL)</text>
+            </g>
+            <!-- PUP — moved LEFT to x=1050 so the text block clears the climb line even for longer numbers. -->
+            <text x="1050" y="680" text-anchor="middle" font-weight="bold">PUP</text>
+            <text x="1050" y="724" text-anchor="middle"><tspan data-f="pupInplaneNm">1.8</tspan> nm</text>
+            <text x="1050" y="768" text-anchor="middle"><tspan data-f="pupAgl">300</tspan> AGL</text>
+            <text x="1050" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="pupMsl">300</tspan> MSL)</text>
+
+            <!-- PDP — moved DOWN closer to the PDP tick, upper-left side. Centered under PDP header. -->
+            <text x="1550" y="130" text-anchor="middle" font-weight="bold">PDP</text>
+            <text x="1550" y="174" text-anchor="middle"><tspan data-f="pdpNm">1.0</tspan> nm</text>
+            <text x="1550" y="218" text-anchor="middle"><tspan data-f="pd">1690</tspan> AGL</text>
+            <text x="1550" y="262" text-anchor="middle" fill="#c00">(<tspan data-f="pdMsl">1690</tspan> MSL)</text>
+
+            <!-- APEX — moved UP (and kept slightly LEFT of tick center at x=1760) so the red (MSL) line clears the crest line. -->
+            <text x="1760" y="80" text-anchor="middle" font-weight="bold">APEX</text>
+            <text x="1760" y="124" text-anchor="middle"><tspan data-f="apexNm">0.8</tspan> nm</text>
+            <text x="1760" y="168" text-anchor="middle"><tspan data-f="apex">1934</tspan> AGL</text>
+            <text x="1760" y="212" text-anchor="middle" fill="#c00">(<tspan data-f="apexMsl">1634</tspan> MSL)</text>
+
+            <!-- 20° — vertically centered in the white space BETWEEN the climb-angle arrow's two arrowheads.
+                 Climb arrow: top arrowhead ≈ y=720, bottom arrowhead ≈ y=830; shaft midpoint ≈ y=780. -->
+            <text x="1300" y="795" font-weight="bold"><tspan data-f="climbDeg">20</tspan>°</text>
+
+            <!-- 15° LAHD — vertically centered in the white space BETWEEN the dive-angle arrow's two arrowheads.
+                 Dive arrow: top arrowhead ≈ y=275, bottom arrowhead ≈ y=395; shaft midpoint ≈ y=335. -->
+            <text x="1900" y="350" font-weight="bold"><tspan data-f="popTitle">15° LAHD</tspan></text>
+
+            <!-- RA — moved LEFT to clear the dive line; centered under RA header. -->
+            <text x="2300" y="740" text-anchor="middle" font-weight="bold">RA</text>
+            <text x="2300" y="784" text-anchor="middle"><tspan data-f="relNm">0.38</tspan> nm</text>
+            <text x="2300" y="828" text-anchor="middle"><tspan data-f="relAgl">1400</tspan> AGL</text>
+            <text x="2300" y="872" text-anchor="middle" fill="#c00">(<tspan data-f="pickleMsl">1400</tspan> MSL)</text>
+
+            <!-- MRA — moved UP and LEFT so the full block clears the pull-out curve. Centered under MRA. -->
+            <text x="2640" y="680" text-anchor="middle" font-weight="bold">MRA</text>
+            <text x="2640" y="724" text-anchor="middle"><tspan data-f="mraNm">0.2</tspan> nm</text>
+            <text x="2640" y="768" text-anchor="middle"><tspan data-f="minAlt">800</tspan> AGL</text>
+            <text x="2640" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="recMsl">800</tspan> MSL)</text>
+
+            <!-- Target — SINGLE LINE ABOVE the ground line so the ground line stays visible. White backing only covers the label footprint, not the ground line. -->
+            <rect x="2660" y="935" width="430" height="42" fill="#fff"/>
+            <text x="2672" y="965" font-weight="bold">TARGET: <tspan class="elev" fill="#c00">0</tspan><tspan fill="#c00"> MSL</tspan></text>
+          </g>
+
+          <!-- Redraw the outer border on top of everything so the top-left corner stays continuous after the title white-out. -->
+          <rect x="6" y="6" width="3588" height="1228" fill="none" stroke="#000" stroke-width="4"/>
+        </svg>
+        <div class="exp"><button class="btn accent" id="sideDlBtn">Download PNG</button><button class="btn" id="sidePopBtn">Pop-out diagram</button></div>
+        <div class="ocnote">Flattened side view of the indirect pop; altitudes AGL and MSL update live with Target Elev.</div>
+      </div>
+    </div><!-- /side -->
+  </div><!-- /body -->
+
+  <div class="foot">DART — Delivery Analysis & Reference Tool · layout mirrors DAPS · altitudes recompute live from Target Elevation · mils/DTOF/drag from DCS-calibrated engine</div>
+</div>
+
+<!-- Saved-profiles review (export to JAFDTC) -->
+<div class="ovl" id="aboutOvl">
+  <div class="modal" style="width:min(560px,94vw)">
+    <div class="mtitle"><span class="mk">About DART</span><span class="wbtn" id="aboutClose">✕</span></div>
+    <div class="mbody" style="font-size:12px;line-height:1.55">
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:10px">
+        <img src="dart_icon_128.png" alt="DART" style="width:64px;height:64px;flex-shrink:0;image-rendering:crisp-edges">
+        <div>
+          <div style="font-size:18px;font-weight:bold;color:#0a1aa0">DART v1.0</div>
+          <div style="color:#333;margin-top:2px">Delivery Analysis &amp; Reference Tool, version 1.0 of 03‑Dec‑26 (442 vWG build)</div>
+        </div>
+      </div>
+      <p style="margin:0 0 10px 0">Thank you Noodle for DAPS, his original Excel tool that DART stemmed from, the authors of the 476TTP 3-3.A-10C (<a href="https://www.476vfightergroup.com" target="_blank" rel="noopener" style="color:#0a1aa0">www.476vfightergroup.com</a>), and the 76 vFS Battle Book. DART is a standalone weapons planning tool for DCS World initially focusing only on the A-10C with the goal of adding additional modules.</p>
+      <p style="margin:0 0 10px 0">Plan delivery parameters, pop-up information, and export data to JAFDTC to include in the DSMS tab.</p>
+      <p style="margin:0 0 10px 0">DART is free software released under GPLv3 (see <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener" style="color:#0a1aa0">gnu.org</a> for more information) — plan, share, and enjoy.</p>
+    </div>
+    <div class="mfoot"><span style="flex:1"></span><button class="btn accent" id="aboutOk">OK</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="faqZSledOvl">
+  <div class="modal" style="width:min(1000px,96vw);max-height:92vh">
+    <div class="mtitle"><span class="mk">Z-Sled Diagram Definitions</span><span class="wbtn" id="faqZSledClose">✕</span></div>
+    <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
+      <div style="text-align:center;margin-bottom:12px">
+        <img src="zsled_ref.png" alt="Weapon Z-Sled reference" style="max-width:100%;height:auto;border:1px solid #000">
+      </div>
+      <div class="warn" style="margin-bottom:10px">Numbered to match the diagram above. Definitions follow <b>476 TTP 3-3.A-10C</b> (28 Aug 2022) §5.1 and the <b>76 vFS Battle Book</b>. For the TTP's own text see the manual at <a href="https://www.476vfightergroup.com" target="_blank" rel="noopener" style="color:#0a1aa0">www.476vfightergroup.com</a>.</div>
+
+      <ol style="margin:0 0 0 24px;padding:0;line-height:1.55">
+        <li style="margin-bottom:5px"><b>DSMS Profile Name/Delivery Type</b> — DSMS profile identifier (e.g. <b>A 15HD2</b>). First 1–3 characters denote the weapon (e.g. <b>82</b> = MK-82LD, <b>A</b> = MK-82AIR, <b>B2</b> = BDU-33, <b>50</b> = BDU-50LD). Next two characters are the dive angle. The following two characters identify the delivery type (LD, HD, DB, HA, HB, etc.). Last character is the release quantity. Add <b>N</b> for night and <b>H</b> for HARS. An <b>X</b> after the dive angle marks a DSU-33 airburst fuze.</li>
+        <li style="margin-bottom:5px"><b>Weapon Type</b> — the munition model (e.g. MK-82AIR, MK-82LD, BDU-33, BDU-50LD, GAU-8, Hydra-70, APKWS).</li>
+        <li style="margin-bottom:5px"><b>Base Altitude</b> — altitude AGL at which the attack begins (apex of a pop, or starting altitude for a straight-in).</li>
+        <li style="margin-bottom:5px"><b>Base Distance</b> — range from the target at the start of the attack.</li>
+        <li style="margin-bottom:5px"><b>Aim Off Distance (AOD)</b> — distance beyond the target along the no-wind projected flight path (where the aircraft would hit the ground if the pilot did not recover).</li>
+        <li style="margin-bottom:5px"><b>Initial HUD Placement (IHP)</b> — angle at track altitude between the Zero Sight Line and the target, in mils. Total mils = IHP + IPP.</li>
+        <li style="margin-bottom:5px"><b>Initial Aim Off Angle (IAA)</b> — angle between the Aim-Off Point and the target at track altitude.</li>
+        <li style="margin-bottom:5px"><b>Safe Escape Maneuver (SEM)</b> — escape maneuver that should prevent fragging yourself. <b>CLM</b> (Climbing): after release, 4.0 G (min) in 2 sec; as the nose approaches the horizon, apply military power; maintain G to a 20° climb, then relax until a 30° flight path angle. <b>TLT</b> (Turning Level Turn): after release, select military power and obtain 4 G's (min) in 2 sec wings-level; as the flight path approaches the horizon, perform a 2–4 G loaded roll into a level turn; maintain 4 G's for at least 60° of turn from release heading.</li>
+        <li style="margin-bottom:5px"><b>Target Elevation</b> — MSL elevation of the target. Edit this green field and every MSL altitude re-derives live.</li>
+        <li style="margin-bottom:5px"><b>Minimum Time of Fall (MTOF)</b> — minimum time it will take after release for the munitions to strike the target. Frag-clearance derived.</li>
+        <li style="margin-bottom:5px"><b>Desired Time of Fall (DTOF)</b> — desired time after release for the munitions to strike the target.</li>
+        <li style="margin-bottom:5px"><b>Release Quantity and Interval (QTY/INT)</b> — number of munitions released and the spacing (feet or time).</li>
+        <li style="margin-bottom:5px"><b>Initial Pipper Placement and MILS (MILS/IPP)</b> — angle from the target to the total solution at track altitude, in mils. 1 mil = 1 ft at 1000 ft; 1° ≈ 17.45 mils.</li>
+        <li style="margin-bottom:5px"><b>Base Airspeed (IAS)</b> — indicated airspeed at the base (apex of a pop, or roll-in airspeed for a straight-in).</li>
+        <li style="margin-bottom:5px"><b>Track Altitude</b> — altitude after rolling in and stabilizing on the planned dive.</li>
+        <li style="margin-bottom:5px"><b>Release Altitude</b> — altitude AGL at which weapons delivery is accomplished.</li>
+        <li style="margin-bottom:5px"><b>Release Airspeed (IAS)</b> — indicated airspeed at which weapons delivery is accomplished.</li>
+        <li style="margin-bottom:5px"><b>Abort Altitude</b> — altitude at which the attack run should be aborted / called off.</li>
+        <li style="margin-bottom:5px"><b>DSMS Minimum Altitude Setting (MIN ALT / MALT)</b> — hard-deck setting entered in the DSMS Minimum Altitude field. Lowest altitude safely cleared by the Safe Escape Maneuver.</li>
+        <li style="margin-bottom:5px"><b>DSMS Fuze Setting (FUZE)</b> — N (Nose), T (Tail), N/T (Nose/Tail). Shown as <b>N/A</b> for guns, rockets and APKWS.</li>
+        <li style="margin-bottom:5px"><b>Head/Tail Wind Adjustment (H/T)</b> — target placement offset in mils of pitch per knot of head (HW+) or tail (TW−) wind.</li>
+        <li style="margin-bottom:5px"><b>Crosswind Adjustment (XW)</b> — lateral target placement offset. Feet-per-knot for bombs (CCRP aim-off), mils-per-knot for guns/rockets (CCIP sight depression).</li>
+      </ol>
+    </div>
+    <div class="mfoot"><span style="flex:1"></span><button class="btn accent" id="faqZSledOk">Close</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="faqPopupOvl">
+  <div class="modal" style="width:min(1000px,96vw);max-height:92vh">
+    <div class="mtitle"><span class="mk">Pop-up Diagram Definitions</span><span class="wbtn" id="faqPopupClose">✕</span></div>
+    <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
+      <div style="text-align:center;margin-bottom:12px">
+        <img src="popup_ref.png" alt="Pop-up Diagram reference" style="max-width:100%;height:auto;border:1px solid #000">
+      </div>
+      <div class="warn" style="margin-bottom:10px">Numbered to match the diagram above. Definitions follow <b>476 TTP 3-3.A-10C</b> (28 Aug 2022) §5.1 and the <b>76 vFS Battle Book</b>. For the TTP's own text see the manual at <a href="https://www.476vfightergroup.com" target="_blank" rel="noopener" style="color:#0a1aa0">www.476vfightergroup.com</a>.</div>
+
+      <ol style="margin:0 0 0 24px;padding:0;line-height:1.55">
+        <li style="margin-bottom:5px"><b>DSMS Profile Name/Delivery Type</b> — DSMS profile identifier (e.g. <b>15° LAHD</b>). First 1–3 characters denote the weapon, next two are the dive angle, next two identify the delivery type (LD, HD, DB, HA, HB, LAHD, etc.), last is the release quantity. Add <b>N</b> for night and <b>H</b> for HARS. An <b>X</b> after the dive angle marks a DSU-33 airburst fuze.</li>
+        <li style="margin-bottom:5px"><b>Munition Release</b> — pickle point at the end of the pullover arc, established on the dive line with weapons delivery accomplished (end of the arc marked by the three dots on the trajectory).</li>
+        <li style="margin-bottom:5px"><b>Attach Heading</b> — final attack heading flown over the target after the PUP pullover.</li>
+        <li style="margin-bottom:5px"><b>Tracking</b> — the active run-in leg flown from the IP toward the target.</li>
+        <li style="margin-bottom:5px"><b>APEX / Final Turn Degrees</b> — total heading change through the pullover; <code>turn = 2 × γc</code> in the DAPS v0.942 model (γc = dive + 5° per TTP 5.7.6.1).</li>
+        <li style="margin-bottom:5px"><b>Pull Down Point (PDP)</b> — top of the climb, where the nose comes down to establish the planned dive angle.</li>
+        <li style="margin-bottom:5px"><b>Angle Offset</b> — angle between the run-in heading and the offset heading after the ACTION turn (indirect pop).</li>
+        <li style="margin-bottom:5px"><b>Offset Heading</b> — heading flown after the ACTION turn, inbound to the PUP (indirect pop).</li>
+        <li style="margin-bottom:5px"><b>Pull Up Point (PUP)</b> — point where the climb is initiated. Pull throttle to MAX and begin a 3-G wings-level pull.</li>
+        <li style="margin-bottom:5px"><b>Action Point (Turn Point)</b> — point on the run-in where the offset turn is initiated (indirect pop). For direct pop, the commit point.</li>
+        <li style="margin-bottom:5px"><b>Initial Point (IP)</b> — starting point for the run-in to the target.</li>
+        <li style="margin-bottom:5px"><b>Base Airspeed (IAS)</b> — indicated airspeed over the IP, carried into the run-in (also reported as the ground-speed figure beneath the IP symbol).</li>
+        <li style="margin-bottom:5px"><b>IP Distance from Target</b> — range IP → target, in NM.</li>
+        <li style="margin-bottom:5px"><b>Approach Course / Timing</b> — the run-in heading plus the time from the ACTION point to pickle (in seconds).</li>
+        <li style="margin-bottom:5px"><b>Action Point Distance from Target</b> — range ACTION → target, in NM (measured along the run-in).</li>
+        <li style="margin-bottom:5px"><b>Release Altitude</b> — altitude AGL at pickle (PICKLE value in the data block).</li>
+        <li style="margin-bottom:5px"><b>APEX Altitude</b> — altitude at the top of the pullover arc (highest point of the pop trajectory).</li>
+        <li style="margin-bottom:5px"><b>Pull Down Point (PDP) Altitude</b> — altitude at the PDP, where the dive is established (PD value in the data block).</li>
+        <li style="margin-bottom:5px"><b>Target Elevation</b> — MSL elevation of the target.</li>
+      </ol>
+    </div>
+    <div class="mfoot"><span style="flex:1"></span><button class="btn accent" id="faqPopupOk">Close</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="savedOvl">
+  <div class="modal">
+    <div class="mtitle"><span class="mk">Saved Profiles — Export to JAFDTC</span>
+      <span class="wbtn" id="savedClose">✕</span></div>
+    <div class="mbody">
+      <div class="warn"><b>On JAFDTC import</b> these load into the jet's <b>DSMS tab</b> and
+        <b>replace the existing profiles for each munition listed below</b>. Munitions not
+        listed here are left untouched, and non-DSMS settings — including <b>laser codes</b>
+        where applicable — are never modified.</div>
+      <div id="savedList"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn danger" id="savedDeleteAll">Delete All</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="savedCancel">Close</button>
+      <button class="btn accent">Export to JAFDTC</button>
+    </div>
+  </div>
+</div>
+<script>
+window.WDP_FRAG={"MK82LD":[[1,0,275,5.57],[1,0,300,5.36],[1,0,325,5.07],[1,0,350,4.93],[1,0,375,4.84],[1,0,400,4.73],[1,0,420,4.68],[1,5,275,5.39],[1,5,300,5.13],[1,5,325,5.03],[1,5,350,4.93],[1,5,375,4.87],[1,5,400,4.8],[1,5,420,4.78],[1,10,275,5.2],[1,10,300,5.12],[1,10,325,5.05],[1,10,350,4.97],[1,10,375,4.93],[1,10,400,4.87],[1,10,420,4.85],[1,15,275,5.16],[1,15,300,5.16],[1,15,325,5.13],[1,15,350,5.03],[1,15,375,4.97],[1,15,400,4.9],[1,15,420,4.92],[1,20,275,5.31],[1,20,300,5.23],[1,20,325,5.17],[1,20,350,5.09],[1,20,375,4.99],[1,20,400,4.93],[1,20,420,4.94],[1,25,275,5.3],[1,25,300,5.22],[1,25,325,5.2],[1,25,350,5.13],[1,25,375,5.04],[1,25,400,4.97],[1,25,420,4.95],[1,30,275,5.3],[1,30,300,5.26],[1,30,325,5.19],[1,30,350,5.13],[1,30,375,5.06],[1,30,400,5.01],[1,30,420,4.98],[1,35,275,5.3],[1,35,300,5.27],[1,35,325,5.19],[1,35,350,5.13],[1,35,375,5.06],[1,35,400,5.02],[1,35,420,5],[1,40,275,5.33],[1,40,300,5.26],[1,40,325,5.18],[1,40,350,5.11],[1,40,375,5.05],[1,40,400,5.02],[1,40,420,5.02],[1,45,275,5.34],[1,45,300,5.26],[1,45,325,5.18],[1,45,350,5.12],[1,45,375,5.07],[1,45,400,5.03],[1,45,420,5.04],[1,50,275,5.35],[1,50,300,5.27],[1,50,325,5.17],[1,50,350,5.12],[1,50,375,5.07],[1,50,400,5.05],[1,50,420,5.08],[1,55,275,5.38],[1,55,300,5.28],[1,55,325,5.19],[1,55,350,5.14],[1,55,375,5.27],[1,55,400,5.72],[1,55,420,5.51],[1,60,275,5.4],[1,60,300,5.28],[1,60,325,5.41],[1,60,350,5.57],[1,60,375,6.12],[1,60,400,6.19],[1,60,420,6.36],[1,65,275,5.44],[1,65,300,5.65],[1,65,325,5.84],[1,65,350,6.01],[1,65,375,6.57],[1,65,400,6.66],[1,65,420,6.85],[2,0,275,6.03],[2,0,300,5.83],[2,0,325,5.51],[2,0,350,5.44],[2,0,375,5.35],[2,0,400,5.25],[2,0,420,5.14],[2,5,275,5.61],[2,5,300,5.35],[2,5,325,5.21],[2,5,350,5.11],[2,5,375,5.09],[2,5,400,5.01],[2,5,420,4.99],[2,10,275,5.49],[2,10,300,5.41],[2,10,325,5.33],[2,10,350,5.22],[2,10,375,5.17],[2,10,400,5.14],[2,10,420,5.11],[2,15,275,5.54],[2,15,300,5.53],[2,15,325,5.46],[2,15,350,5.35],[2,15,375,5.28],[2,15,400,5.23],[2,15,420,5.21],[2,20,275,6.05],[2,20,300,5.96],[2,20,325,5.91],[2,20,350,5.83],[2,20,375,5.73],[2,20,400,5.65],[2,20,420,5.65],[2,25,275,6.12],[2,25,300,6.06],[2,25,325,6],[2,25,350,5.95],[2,25,375,5.85],[2,25,400,5.76],[2,25,420,5.73],[2,30,275,6.21],[2,30,300,6.14],[2,30,325,6.08],[2,30,350,6.02],[2,30,375,5.97],[2,30,400,5.88],[2,30,420,5.84],[2,35,275,6.28],[2,35,300,6.23],[2,35,325,6.15],[2,35,350,6.09],[2,35,375,6.04],[2,35,400,6],[2,35,420,5.95],[2,40,275,6.38],[2,40,300,6.31],[2,40,325,6.25],[2,40,350,6.19],[2,40,375,6.13],[2,40,400,6.1],[2,40,420,6.1],[2,45,275,6.49],[2,45,300,6.42],[2,45,325,6.34],[2,45,350,6.29],[2,45,375,6.23],[2,45,400,6.46],[2,45,420,6.24],[2,50,275,6.62],[2,50,300,6.55],[2,50,325,6.47],[2,50,350,6.4],[2,50,375,6.36],[2,50,400,6.59],[2,50,420,6.68],[2,55,275,6.79],[2,55,300,6.7],[2,55,325,6.62],[2,55,350,6.66],[2,55,375,7.09],[2,55,400,7.11],[2,55,420,7.24],[2,60,275,6.98],[2,60,300,7.03],[2,60,325,7.13],[2,60,350,7.63],[2,60,375,7.66],[2,60,400,7.7],[2,60,420,7.84],[2,65,275,7.53],[2,65,300,7.63],[2,65,325,7.73],[2,65,350,8.25],[2,65,375,8.28],[2,65,400,8.32],[2,65,420,8.47],[3,0,275,6.03],[3,0,300,5.83],[3,0,325,5.51],[3,0,350,5.44],[3,0,375,5.35],[3,0,400,5.25],[3,0,420,5.14],[3,5,275,5.61],[3,5,300,5.35],[3,5,325,5.21],[3,5,350,5.11],[3,5,375,5.09],[3,5,400,5.01],[3,5,420,4.99],[3,10,275,5.49],[3,10,300,5.41],[3,10,325,5.33],[3,10,350,5.22],[3,10,375,5.17],[3,10,400,5.14],[3,10,420,5.11],[3,15,275,5.54],[3,15,300,5.53],[3,15,325,5.46],[3,15,350,5.35],[3,15,375,5.28],[3,15,400,5.23],[3,15,420,5.21],[3,20,275,6.05],[3,20,300,5.96],[3,20,325,5.91],[3,20,350,5.83],[3,20,375,5.73],[3,20,400,5.65],[3,20,420,5.65],[3,25,275,6.12],[3,25,300,6.06],[3,25,325,6],[3,25,350,5.95],[3,25,375,5.85],[3,25,400,5.76],[3,25,420,5.73],[3,30,275,6.21],[3,30,300,6.14],[3,30,325,6.08],[3,30,350,6.02],[3,30,375,5.97],[3,30,400,5.88],[3,30,420,5.84],[3,35,275,6.28],[3,35,300,6.23],[3,35,325,6.15],[3,35,350,6.09],[3,35,375,6.04],[3,35,400,6],[3,35,420,5.95],[3,40,275,6.38],[3,40,300,6.31],[3,40,325,6.25],[3,40,350,6.19],[3,40,375,6.13],[3,40,400,6.1],[3,40,420,6.1],[3,45,275,6.49],[3,45,300,6.42],[3,45,325,6.34],[3,45,350,6.29],[3,45,375,6.23],[3,45,400,6.46],[3,45,420,6.24],[3,50,275,6.62],[3,50,300,6.55],[3,50,325,6.47],[3,50,350,6.4],[3,50,375,6.36],[3,50,400,6.59],[3,50,420,6.68],[3,55,275,6.79],[3,55,300,6.7],[3,55,325,6.62],[3,55,350,6.66],[3,55,375,7.09],[3,55,400,7.11],[3,55,420,7.24],[3,60,275,6.98],[3,60,300,7.03],[3,60,325,7.13],[3,60,350,7.63],[3,60,375,7.66],[3,60,400,7.7],[3,60,420,7.84],[3,65,275,7.53],[3,65,300,7.63],[3,65,325,7.73],[3,65,350,8.25],[3,65,375,8.28],[3,65,400,8.32],[3,65,420,8.47],[4,0,275,6.27],[4,0,300,6.08],[4,0,325,5.78],[4,0,350,5.65],[4,0,375,5.57],[4,0,400,5.46],[4,0,420,5.36],[4,5,275,5.94],[4,5,300,5.65],[4,5,325,5.55],[4,5,350,5.41],[4,5,375,5.38],[4,5,400,5.3],[4,5,420,5.28],[4,10,275,5.92],[4,10,300,5.8],[4,10,325,5.71],[4,10,350,5.59],[4,10,375,5.53],[4,10,400,5.5],[4,10,420,5.49],[4,15,275,6.12],[4,15,300,6],[4,15,325,5.92],[4,15,350,5.8],[4,15,375,5.72],[4,15,400,5.66],[4,15,420,5.65],[4,20,275,6.56],[4,20,300,6.49],[4,20,325,6.44],[4,20,350,6.34],[4,20,375,6.23],[4,20,400,6.13],[4,20,420,6.12],[4,25,275,6.7],[4,25,300,6.64],[4,25,325,6.58],[4,25,350,6.52],[4,25,375,6.43],[4,25,400,6.31],[4,25,420,6.29],[4,30,275,6.85],[4,30,300,6.8],[4,30,325,6.73],[4,30,350,6.67],[4,30,375,6.62],[4,30,400,6.54],[4,30,420,6.48],[4,35,275,7.02],[4,35,300,6.96],[4,35,325,6.9],[4,35,350,6.84],[4,35,375,6.79],[4,35,400,6.75],[4,35,420,6.71],[4,40,275,7.22],[4,40,300,7.16],[4,40,325,7.09],[4,40,350,7.03],[4,40,375,6.98],[4,40,400,7.21],[4,40,420,6.97],[4,45,275,7.46],[4,45,300,7.39],[4,45,325,7.32],[4,45,350,7.26],[4,45,375,7.49],[4,45,400,7.46],[4,45,420,7.45],[4,50,275,7.74],[4,50,300,7.66],[4,50,325,7.58],[4,50,350,7.52],[4,50,375,7.76],[4,50,400,7.74],[4,50,420,7.8],[4,55,275,8.06],[4,55,300,7.97],[4,55,325,7.93],[4,55,350,8.36],[4,55,375,8.36],[4,55,400,8.36],[4,55,420,8.46],[4,60,275,8.53],[4,60,300,8.58],[4,60,325,9.07],[4,60,350,9.06],[4,60,375,9.06],[4,60,400,9.07],[4,60,420,9.18],[4,65,275,9.33],[4,65,300,9.87],[4,65,325,9.87],[4,65,350,9.85],[4,65,375,9.84],[4,65,400,10.29],[6,0,275,6.27],[6,0,300,6.08],[6,0,325,5.78],[6,0,350,5.65],[6,0,375,5.57],[6,0,400,5.46],[6,0,420,5.36],[6,5,275,5.94],[6,5,300,5.65],[6,5,325,5.55],[6,5,350,5.41],[6,5,375,5.38],[6,5,400,5.3],[6,5,420,5.28],[6,10,275,5.92],[6,10,300,5.8],[6,10,325,5.71],[6,10,350,5.59],[6,10,375,5.53],[6,10,400,5.5],[6,10,420,5.49],[6,15,275,6.12],[6,15,300,6],[6,15,325,5.92],[6,15,350,5.8],[6,15,375,5.72],[6,15,400,5.66],[6,15,420,5.65],[6,20,275,6.56],[6,20,300,6.49],[6,20,325,6.44],[6,20,350,6.34],[6,20,375,6.23],[6,20,400,6.13],[6,20,420,6.12],[6,25,275,6.7],[6,25,300,6.64],[6,25,325,6.58],[6,25,350,6.52],[6,25,375,6.43],[6,25,400,6.31],[6,25,420,6.29],[6,30,275,6.85],[6,30,300,6.8],[6,30,325,6.73],[6,30,350,6.67],[6,30,375,6.62],[6,30,400,6.54],[6,30,420,6.48],[6,35,275,7.02],[6,35,300,6.96],[6,35,325,6.9],[6,35,350,6.84],[6,35,375,6.79],[6,35,400,6.75],[6,35,420,6.71],[6,40,275,7.22],[6,40,300,7.16],[6,40,325,7.09],[6,40,350,7.03],[6,40,375,6.98],[6,40,400,7.21],[6,40,420,7.16],[6,45,275,7.46],[6,45,300,7.39],[6,45,325,7.32],[6,45,350,7.26],[6,45,375,7.49],[6,45,400,7.46],[6,45,420,7.45],[6,50,275,7.74],[6,50,300,7.66],[6,50,325,7.58],[6,50,350,7.52],[6,50,375,7.76],[6,50,400,7.74],[6,50,420,7.8],[6,55,275,8.06],[6,55,300,7.97],[6,55,325,7.93],[6,55,350,8.36],[6,55,375,8.36],[6,55,400,8.36],[6,55,420,8.46],[6,60,275,8.53],[6,60,300,8.58],[6,60,325,9.07],[6,60,350,9.06],[6,60,375,9.06],[6,60,400,9.07],[6,60,420,9.18],[6,65,275,9.33],[6,65,300,9.87],[6,65,325,9.87],[6,65,350,9.85],[6,65,375,9.84],[6,65,400,10.29]],"MK82AIR":[[1,0,275,4.7],[1,0,300,4.19],[1,0,325,3.71],[1,5,275,4.69],[1,5,300,4.2],[1,5,325,3.48],[1,10,275,5.09],[1,10,300,4.23],[1,15,275,4.66],[1,15,300,4.2],[1,20,275,4.65],[1,20,300,3.82],[1,20,400,3.61],[1,20,420,3.86],[2,0,275,4.88],[2,0,300,4.28],[2,5,275,4.92],[2,5,300,4.37],[2,5,325,3.59],[2,10,275,5.09],[2,10,300,4.5],[2,15,275,5.13],[2,15,300,4.08],[2,15,375,3.75],[2,15,400,3.92],[2,15,420,4.04],[2,20,275,5.18],[2,20,300,4.09],[2,20,325,4.08],[2,20,350,4.34],[2,20,375,4.61],[2,20,400,4.89],[2,20,420,5.08],[3,0,275,4.88],[3,0,300,4.28],[3,5,275,4.92],[3,5,300,4.37],[3,10,275,5.09],[3,10,300,4.5],[3,15,275,5.13],[3,15,300,4.08],[3,15,400,3.92],[3,15,420,4.04],[3,20,275,5.18],[3,20,325,4.08],[3,20,350,4.34],[3,20,375,4.61],[3,20,400,4.89],[3,20,420,5.08],[4,0,275,4.88],[4,0,300,4.28],[4,5,275,5.07],[4,5,300,4.52],[4,10,275,5.41],[4,10,300,4.9],[4,15,275,5.58],[4,15,300,4.62],[4,15,325,4.17],[4,15,350,4.2],[4,15,375,4.36],[4,15,400,4.52],[4,15,420,4.7],[4,20,275,5.8],[4,20,300,4.74],[4,20,325,4.93],[4,20,350,5.14],[4,20,375,5.35],[4,20,400,5.62],[4,20,420,5.8],[6,0,275,4.88],[6,0,300,4.28],[6,5,275,5.07],[6,5,300,4.52],[6,10,275,5.41],[6,10,300,4.9],[6,15,275,5.58],[6,15,300,4.62],[6,15,400,4.52],[6,15,420,4.7],[6,20,275,5.8],[6,20,325,4.93],[6,20,350,5.14],[6,20,375,5.35],[6,20,400,5.62],[6,20,420,5.8]]};
+// ====================== WDP physics engine (ported from engine.py / popup.py) ======================
+(function(root){
+'use strict';
+var G=32.174, KT=1.687810, MIL=17.45, R_AIR=1716.49, NM=6076.12, RHO0=0.0023769;
+
+// ---- atmosphere ----
+function Atmos(dT){this.dT=dT;}
+Atmos.forSurfaceTemp=function(elev,tempC){return new Atmos(tempC-(15.0-0.0019812*elev));};
+Atmos.prototype.T=function(h){return 288.15-0.0019812*h+this.dT;};
+Atmos.prototype.p=function(h){return 2116.22*Math.pow(1-6.87559e-6*h,5.25588);};
+Atmos.prototype.rho=function(h){return this.p(h)/(R_AIR*this.T(h)*1.8);};
+Atmos.prototype.a=function(h){return 49.0223*Math.sqrt(this.T(h)*1.8);};
+Atmos.prototype.tas=function(kcas,h){var a0=1116.45,p0=2116.22,vc=kcas*KT;
+  var qc=p0*(Math.pow(1+0.2*Math.pow(vc/a0,2),3.5)-1);
+  var M=Math.sqrt(5*(Math.pow(qc/this.p(h)+1,2/7)-1));return M*this.a(h);};
+Atmos.prototype.densityAlt=function(h){var rho=this.rho(h),lo=-5000,hi=60000,isa=new Atmos(0);
+  for(var i=0;i<60;i++){var mid=(lo+hi)/2;if(isa.rho(mid)>rho)lo=mid;else hi=mid;}return (lo+hi)/2;};
+
+// ---- weapon drag ----
+var MK82_CD=[[0.0,0.138],[0.60,0.138],[0.70,0.139],[0.75,0.144],[0.80,0.164],[0.85,0.192],[0.90,0.214],[0.95,0.25],[1.05,0.30]];
+var BDU33_CD=[[0.0,0.141],[0.70,0.142],[0.85,0.16]];
+var MK84_CD=[[0,0.160],[0.50,0.160],[0.60,0.162],[0.62,0.163],[0.66,0.170],[0.70,0.191],[0.74,0.209],[0.78,0.235],[0.82,0.264],[0.86,0.300],[0.90,0.332],[0.94,0.362],[1.00,0.42],[1.10,0.47],[1.20,0.48]];
+var MK82AIR_CD=[[0.0,13.67],[0.60,13.67],[0.80,13.67]];
+var CBU_CD=[[0.0,0.189],[0.55,0.189],[0.80,0.189],[0.85,0.196],[0.90,0.210],[0.95,0.245],[1.05,0.29]];
+function W(name,mass,cal,cdt,o){o=o||{};return {name:name,mass:mass,cal:cal,cd:cdt,scale:o.scale||1.0,
+  eject:o.eject||0.0,hd:!!o.hd,deploy:o.deploy||0.0,predeploy:o.predeploy||0.0,func:o.func||0.0,burst:o.burst||0.0};}
+var WEAPONS={
+ 'MK-82LD':  W('MK-82LD',228,0.273,MK82_CD),
+ 'BDU-50LD': W('BDU-50LD',228,0.273,MK82_CD),
+ 'BDU-33':   W('BDU-33',11.3,0.1,BDU33_CD),
+ 'MK-84LD':  W('MK-84LD',894,0.4572,MK84_CD),
+ 'GBU-12':   W('GBU-12',277,0.279,MK82_CD,{scale:1.3}),
+ 'GBU-10':   W('GBU-10',959,0.457,MK84_CD,{scale:1.3}),
+ 'BDU-50LGB':W('BDU-50LGB',277,0.279,MK82_CD,{scale:1.3}),
+ 'MK-82AIR': W('MK-82AIR',242,0.273,MK82AIR_CD,{hd:true,deploy:0.1,predeploy:0.138}),
+ 'BDU-50HD': W('BDU-50HD',242,0.273,MK82AIR_CD,{hd:true,deploy:0.1,predeploy:0.138}),
+ 'CBU-87':   W('CBU-87',420,0.406,CBU_CD,{func:1800}),
+ 'CBU-97':   W('CBU-97',420,0.406,CBU_CD,{func:1200})
+};
+function cd(w,M){var t=w.cd;if(M<=t[0][0])return t[0][1]*w.scale;
+  for(var i=0;i<t.length-1;i++){if(M<=t[i+1][0])return (t[i][1]+(t[i+1][1]-t[i][1])*(M-t[i][0])/(t[i+1][0]-t[i][0]))*w.scale;}
+  return t[t.length-1][1]*w.scale;}
+function cdAt(w,M,t){if(w.deploy>0&&t<w.deploy)return w.predeploy;return cd(w,M);}
+function massSlug(w){return w.mass*2.20462/G;}
+function areaFt2(w){return Math.PI*Math.pow(w.cal*3.28084,2)/4;}
+
+// ---- ballistic drop (RK4) ----
+function drop(w,atm,hRel,tgt,tas,dive,wind,dt){
+  wind=wind||[0,0,0];dt=dt||0.01;
+  var g=dive*Math.PI/180,ux=Math.cos(g),uz=-Math.sin(g),nx=-Math.sin(g),nz=-Math.cos(g);
+  var vx=tas*ux+w.eject*nx+wind[0],vy=wind[1],vz=tas*uz+w.eject*nz;
+  var x=0,y=0,z=hRel,t=0,m=massSlug(w),A=areaFt2(w);
+  function acc(z,vx,vy,vz,tc){var rx=vx-wind[0],ry=vy-wind[1],rz=vz;var V=Math.sqrt(rx*rx+ry*ry+rz*rz);
+    var M=V/atm.a(z);var k=0.5*atm.rho(z)*V*cdAt(w,M,tc)*A/m;return [-k*rx,-k*ry,-k*rz-G];}
+  function f(s,tc){var a=acc(s[2],s[3],s[4],s[5],t+tc);return [s[3],s[4],s[5],a[0],a[1],a[2]];}
+  for(var it=0;it<200000;it++){
+    var s=[x,y,z,vx,vy,vz];
+    var k1=f(s,0);
+    var k2=f(s.map(function(a,i){return a+dt/2*k1[i];}),dt/2);
+    var k3=f(s.map(function(a,i){return a+dt/2*k2[i];}),dt/2);
+    var k4=f(s.map(function(a,i){return a+dt*k3[i];}),dt);
+    var n=s.map(function(a,i){return a+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);});
+    if(n[2]<=tgt){var fr=(s[2]-tgt)/(s[2]-n[2]);return {tof:t+fr*dt,x:s[0]+fr*(n[0]-s[0]),y:s[1]+fr*(n[1]-s[1])};}
+    x=n[0];y=n[1];z=n[2];vx=n[3];vy=n[4];vz=n[5];t+=dt;
+  }
+  return {tof:t,x:x,y:y};
+}
+
+// ---- aircraft AoA (DCS fit) ----
+function aoaMils(kias,alt,nz,gw,ref){gw=gw||36000;ref=ref||36000;return 8.2+43.0*nz*(gw/ref)/Math.pow(kias/300.0,2);}
+
+// ---- interp ----
+function interp(xs,ys,x){var X=xs,Y=ys;if(X[0]>X[X.length-1]){X=X.slice().reverse();Y=Y.slice().reverse();}
+  if(x<=X[0])return Y[0];for(var i=0;i<X.length-1;i++){if(x<=X[i+1])return Y[i]+(Y[i+1]-Y[i])*(x-X[i])/(X[i+1]-X[i]);}return Y[Y.length-1];}
+
+// ---- altitude lost in recovery ----
+var ALK=[275,300,325,350,375,400,420];
+var ALD=[0,5,10,15,20,25,30,35,40,45,50,55,60];
+var ALF=[[0,43,123,227,355,507,684,885,1112,1363,1640,1942,2267],
+[0,49,140,259,406,582,787,1021,1286,1581,1906,2261,2645],
+[0,55,157,291,459,659,894,1164,1468,1809,2185,2596,3041],
+[0,62,175,325,513,740,1006,1312,1658,2045,2472,2940,3447],
+[0,68,193,360,569,823,1121,1463,1852,2286,2766,3292,3866],
+[0,75,212,397,628,907,1237,1618,2050,2535,3073,3666,4314],
+[0,80,227,426,676,979,1335,1748,2219,2747,3335,3984,4692]];
+function altitudeLost(kias,dive){var rows=ALF.map(function(r){return interp(ALD,r,dive);});return interp(ALK,rows,kias);}
+
+// ---- frag MTOF ----
+var FRAG_MAP={MK82LD:['MK82LD',1.00],GBU12:['MK82LD',1.00],MK82AIR:['MK82AIR',1.00],
+  BDU50HD:['MK82AIR',1.00],MK84LD:['MK82LD',1.28],GBU10:['MK82LD',1.28]};
+var FRAG=root.WDP_FRAG||{};   // {MK82LD:[[qty,dive,kias,mtof],...], MK82AIR:[...]}
+function fragMtof(code,qty,dive,kias){
+  var fm=FRAG_MAP[code];if(!fm)return null;var base=fm[0],scale=fm[1];var rows=FRAG[base];if(!rows||!rows.length)return null;
+  var qs=Array.from(new Set(rows.map(function(r){return r[0];}))).sort(function(a,b){return a-b;});
+  var q=qs[0];var bestKey=[qs[0]<qty?1:0,Math.abs(qs[0]-qty)];
+  qs.forEach(function(x){var key=[x<qty?1:0,Math.abs(x-qty)];if(key[0]<bestKey[0]||(key[0]===bestKey[0]&&key[1]<bestKey[1])){bestKey=key;q=x;}});
+  var t=rows.filter(function(r){return r[0]===q;});
+  var dives=Array.from(new Set(t.map(function(r){return r[1];}))).sort(function(a,b){return a-b;});
+  function at(dv){var pts=t.filter(function(r){return r[1]===dv;}).map(function(r){return [r[2],r[3]];}).sort(function(a,b){return a[0]-b[0];});
+    return pts.length?interp(pts.map(function(p){return p[0];}),pts.map(function(p){return p[1];}),kias):null;}
+  var vals=dives.map(function(d){return [d,at(d)];}).filter(function(v){return v[1]!==null;});
+  if(!vals.length)return null;
+  var bm=interp(vals.map(function(v){return v[0];}),vals.map(function(v){return v[1];}),dive);
+  return bm!==null?bm*scale:null;
+}
+
+// ---- Z-sled attack-leg solve ----
+function solveSledInner(inp,ac){
+  var tgt=inp.tgt_elev, tempC=(inp.temp_c!=null)?inp.temp_c:(15.0-0.0019812*tgt);
+  var atm=Atmos.forSurfaceTemp(tgt,tempC);
+  var w=WEAPONS[inp.code0]||WEAPONS['MK-82LD'], g=inp.dive, gr=g*Math.PI/180;
+  if(inp.burst>0){var wb={};for(var kk in w)wb[kk]=w[kk];wb.burst=inp.burst;w=wb;}
+  var funcPlane=tgt, hRel=tgt+inp.rel_agl, tas=atm.tas(inp.rel_kias,hRel);
+  var r=drop(w,atm,hRel,funcPlane,tas,g);
+  var halfStick=(inp.qty-1)*inp.spacing/2, br=r.x+halfStick;
+  var dtofLast=r.tof, interval=0.0;
+  if(inp.qty>1&&inp.spacing>0){
+    function impactAfter(dtRel){var sWire=tas*dtRel,h2=hRel-sWire*Math.sin(gr),r2=drop(w,atm,h2,funcPlane,tas,g);return [sWire*Math.cos(gr)+r2.x-r.x,r2.tof];}
+    var lo=0,hi=1;for(var i=0;i<40;i++){var mid=(lo+hi)/2;if(impactAfter(mid)[0]<inp.spacing)lo=mid;else hi=mid;}
+    interval=(lo+hi)/2;dtofLast=impactAfter(interval*(inp.qty-1)/2)[1];
+  }
+  if(w.func>0){dtofLast=drop(w,atm,hRel,tgt+w.func,tas,g).tof;}
+  var tanG=Math.tan(gr), aod=inp.rel_agl/tanG-br, los=Math.atan2(inp.rel_agl,br)*180/Math.PI, nz=Math.cos(gr);
+  var aoaRel=aoaMils(inp.rel_kias,hRel,nz,ac.gw,ac.ref), mils=(los-g)*MIL+aoaRel;
+  var hiRec=inp.min_alt>=4500, tt=(inp.track_time!=null)?inp.track_time:(hiRec?5.0:3.0);
+  var steps=100,s=0,hh=hRel;
+  for(var i2=0;i2<steps;i2++){var f=1-(i2+0.5)/steps;var kias=inp.trk_kias+(inp.rel_kias-inp.trk_kias)*f;var v=atm.tas(kias,hh);var ds=v*tt/steps;s+=ds;hh+=ds*Math.sin(gr);}
+  var trkAgl=inp.rel_agl+s*Math.sin(gr), dTrk=trkAgl/tanG-aod, itp=Math.atan2(trkAgl,dTrk)*180/Math.PI, iaa=itp-g;
+  var aoaTrk=aoaMils(inp.trk_kias,tgt+trkAgl,nz,ac.gw,ac.ref), ihp=iaa*MIL+aoaRel, ipp=mils-ihp;
+  var k=(hiRec||g>=60)?70:(g===45?60:50), baseAgl=trkAgl+k*g, baseDist=baseAgl/tanG-aod;
+  var hw=10*KT, rh=drop(w,atm,hRel,funcPlane,tas,g,[-hw,0,0]), brH=rh.x+halfStick;
+  var losH=Math.atan2(inp.rel_agl,brH)*180/Math.PI, ht=Math.abs((losH-los)*MIL)/10;
+  var rx=drop(w,atm,hRel,funcPlane,tas,g,[0,10*KT,0]), sr=Math.hypot(inp.rel_agl,br), xwFt=Math.abs(rx.y)/10, xw=xwFt/sr*1000;
+  var altLost=altitudeLost(inp.rel_kias,g), mtof=fragMtof(inp.code,inp.qty,g,inp.rel_kias), fragMra=null;
+  if(mtof){var lo2=0,hi2=20000;for(var j=0;j<30;j++){var mid2=(lo2+hi2)/2;if(drop(w,atm,tgt+mid2,funcPlane,tas,g,null,0.02).tof<mtof)lo2=mid2;else hi2=mid2;}fragMra=(lo2+hi2)/2;}
+  var floor=inp.min_alt+altLost, abortAgl, abortReason;
+  if(fragMra!=null&&fragMra>=floor){abortAgl=fragMra;abortReason='FRAG';}else{abortAgl=floor;abortReason='MIN ALT';}
+  abortAgl=Math.ceil((abortAgl+tgt)/100)*100-tgt;
+  var mtofAbort=drop(w,atm,tgt+abortAgl,funcPlane,tas,g,null,0.02).tof;
+  var burstTof=null;if(w.burst>0)burstTof=drop(w,atm,hRel,tgt+w.burst,tas,g).tof;
+  return {abort_msl:abortAgl+tgt,base_msl:baseAgl+tgt,trk_msl:trkAgl+tgt,rel_msl:inp.rel_agl+tgt,malt_msl:inp.min_alt+tgt,
+    abort_agl:abortAgl,abort_reason:abortReason,alt_lost:altLost,mtof_table:mtof,mtof:mtofAbort,frag_mra:fragMra,
+    rel_below_abort:inp.rel_agl<abortAgl,temp_c:tempC,rel_agl:inp.rel_agl,burst_tof:burstTof,tgt_elev:tgt,
+    dtof:dtofLast,tof_first:r.tof,interval_s:interval,mils:mils,br:br,aod:aod,trk:trkAgl,itp:itp,iaa:iaa,
+    ihp:ihp,ipp:ipp,xw_ft:xwFt,slant:sr,aoa_trk:aoaTrk,base:baseAgl,base_dist:baseDist,ht:ht,xw:xw,
+    aoa_rel:aoaRel,tas_kt:tas/KT,da:atm.densityAlt(tgt)};
+}
+function solveSled(inp,ac){
+  ac=ac||{gw:36000,ref:36000};
+  if(inp.rel_agl==null){var relAgl=3000;
+    for(var i=0;i<5;i++){var probe=solveSledInner(Object.assign({},inp,{rel_agl:relAgl}),ac);
+      var nw=Math.ceil((probe.abort_msl+10*inp.dive)/100)*100-inp.tgt_elev;if(Math.abs(nw-relAgl)<1){relAgl=nw;break;}relAgl=nw;}
+    inp=Object.assign({},inp,{rel_agl:relAgl});}
+  return solveSledInner(inp,ac);
+}
+
+// ---- pop-up pattern solver ----
+function isaDensity(h){return RHO0*Math.pow(1-6.8756e-6*h,4.2561);}
+function march(V0,segs,rho,p){
+  var V=V0,Vmin=V0,m=p.weight/G,T=p.thrust*Math.pow(rho/RHO0,0.7),tTot=0,segT=[];
+  segs.forEach(function(sg){var L=sg[0],g0=sg[1],g1=sg[2],n=sg[3];if(L<=0){segT.push(0);return;}
+    var steps=24,ds=L/steps,st=0;
+    for(var i=0;i<steps;i++){var frac=(i+0.5)/steps,gam=(g0+(g1-g0)*frac)*Math.PI/180,q=0.5*rho*V*V,CL=n*p.weight/(q*p.wing),Cd=p.cd0+p.k*CL*CL,D=q*p.wing*Cd,dVdt=(T-D)/m-G*Math.sin(gam),dt=ds/Math.max(V,1);V=Math.max(V+dVdt*dt,150);Vmin=Math.min(Vmin,V);st+=dt;}
+    tTot+=st;segT.push(st);});
+  return {t:tTot,V:V,Vmin:Vmin,segT:segT};
+}
+function solvePopup(o,ac){
+  // o: {dive,kias,run_in_agl,tgt_elev,rel_agl,br,pop_type, [weight,thrust,wing,cd0,k,n_pop,gamma_c,track_time,commit_nm,ip_range_nm,offset_deg,base_kias,code]}
+  var dive=o.dive,d=dive*Math.PI/180;
+  var gammaC=(o.gamma_c!=null)?o.gamma_c:dive+5.0, gc=gammaC*Math.PI/180;
+  var indirect=/^indir/i.test(o.pop_type||'direct');
+  var offset=(o.offset_deg!=null)?o.offset_deg:(indirect?45:15), off=offset*Math.PI/180;
+  var atm=Atmos.forSurfaceTemp(o.tgt_elev,15-0.0019812*o.tgt_elev);
+  var nPop=o.n_pop||3.0, trackTime=(o.track_time!=null)?o.track_time:3.0, commitNm=(o.commit_nm!=null)?o.commit_nm:1.0, ipRangeNm=(o.ip_range_nm!=null)?o.ip_range_nm:5.0;
+  var relAgl=o.rel_agl, br=o.br;
+  if(relAgl==null||br==null){
+    var r=solveSled({code:o.code||'BDU33',code0:o.weapon||'BDU-33',dive:dive,rel_agl:null,rel_kias:o.kias,trk_kias:o.kias,base_kias:o.base_kias||o.kias,qty:1,spacing:0,tgt_elev:o.tgt_elev,min_alt:Math.max(o.run_in_agl,800)},ac);
+    if(relAgl==null)relAgl=r.rel_agl;if(br==null)br=r.br;
+  }
+  var V0=atm.tas(o.kias,o.tgt_elev+o.run_in_agl), rTurn=V0*V0/(G*(nPop-1.0));
+  var trackDist=trackTime*V0, hRollout=relAgl+trackDist*Math.sin(d), hApex=hRollout+rTurn*(1-Math.cos(d));
+  var hPd=hApex-rTurn*(1-Math.cos(gc)), hEop=o.run_in_agl+rTurn*(1-Math.cos(gc)), climbLen=Math.max((hPd-hEop)/Math.sin(gc),0);
+  var dxRelease=br, dxTrack=trackDist*Math.cos(d), dxPulldown=rTurn*(Math.sin(gc)+Math.sin(d)), dxClimb=climbLen*Math.cos(gc), dxPullup=rTurn*Math.sin(gc);
+  var pupInplane=dxRelease+dxTrack+dxPulldown+dxClimb+dxPullup, pupRng, turnLen, lateral;
+  if(indirect){pupRng=pupInplane/Math.cos(off);turnLen=rTurn*off;lateral=pupInplane*Math.tan(off);}
+  else{pupRng=pupInplane;turnLen=0;lateral=pupInplane*Math.tan(off);}
+  var actionRng=pupRng+commitNm*NM;
+  var rho=isaDensity(o.tgt_elev+hApex/2.0);
+  var p={weight:o.weight||33000,thrust:o.thrust||10000,wing:o.wing||506,cd0:o.cd0||0.032,k:o.k||0.061};
+  var segs=[[gc*rTurn,0,gammaC,nPop],[turnLen,gammaC,gammaC,nPop],[climbLen,gammaC,gammaC,Math.cos(gc)],[(gc+d)*rTurn,gammaC,-dive,nPop],[trackDist,-dive,-dive,Math.cos(d)]];
+  var mr=march(V0,segs,rho,p);
+  // --- plan-view heading triangle (DAPS v0.942 model) ---------------------
+  // Vertex A = pull-down point, interior angle 180 - turn.  Side b = PDP->target
+  // ground run; side c = ACTION->PDP ground run.  The offset angle falls out at
+  // vertex B (the ACTION point); side a is the ACTION->target ground range.
+  // turn = 2 x climb angle, climb = dive + 5 per 476TTP 3-3 5.7.6.1.
+  var turnDeg=2.0*gammaC, Ar=(180.0-turnDeg)*Math.PI/180;
+  var bSide=dxRelease+dxTrack+dxPulldown, cSide=dxClimb+dxPullup+commitNm*NM;
+  var offSolved=Math.atan2(bSide*Math.sin(Ar),cSide-bSide*Math.cos(Ar))*180/Math.PI;
+  if(offSolved<0)offSolved+=180;
+  var aSide=Math.sqrt(Math.max(bSide*bSide+cSide*cSide-2*bSide*cSide*Math.cos(Ar),0));
+  var ipRng=Math.max(ipRangeNm*NM,aSide), ipToAp=Math.max(ipRng-aSide,0);
+  var tDrive=ipToAp/V0, tIngress=Math.max((ipRng-actionRng)/V0,0), tCommit=commitNm*NM/V0, tTot=tDrive+mr.t;
+  // --- side-profile distances (NM from target along the attack-plane projection) --
+  // These feed DART's side-profile diagram card; they project the pop onto the plane
+  // containing the dive leg (so RELEASE / APEX / PUP sit on a single horizontal axis).
+  var relNm = br / NM;
+  var rolloutNm = (br + dxTrack) / NM;
+  var apexNm = (br + dxTrack + rTurn*Math.sin(d)) / NM;        // apex is between rollout and PDP on the pullover arc
+  var pdpNm = (br + dxTrack + dxPulldown) / NM;                 // end of pullover = top of straight climb (PDP)
+  var climbStartNm = pdpNm + dxClimb / NM;                      // start of straight climb (hEop)
+  var pupInplaneNm = pupInplane / NM;                           // PUP distance projected onto the attack plane
+  var actionInplaneNm = pupInplaneNm + commitNm;
+  var hEop = o.run_in_agl + rTurn*(1-Math.cos(gc));
+  return {V0_ktas:V0/KT,V_rel_ktas:mr.V/KT,V_min_ktas:mr.Vmin/KT,r_turn:rTurn,gamma_c:gammaC,offset_deg:offset,pop_type:o.pop_type,
+    turn_deg:turnDeg,offset_solved_deg:offSolved,a_ft:aSide,b_ft:bSide,c_ft:cSide,
+    ip_to_ap_nm:ipToAp/NM,t_drive:tDrive,
+    pup_nm:pupRng/NM,action_nm:actionRng/NM,ip_nm:ipRng/NM,lateral_offset_nm:lateral/NM,
+    pd_agl:hPd,apex_agl:hApex,pickle_agl:relAgl,rollout_agl:hRollout,climb_len:climbLen,track_dist:trackDist,
+    rel_nm:relNm,rollout_nm:rolloutNm,apex_nm:apexNm,pdp_nm:pdpNm,climb_start_nm:climbStartNm,
+    pup_inplane_nm:pupInplaneNm,action_inplane_nm:actionInplaneNm,hEop_agl:hEop,
+    run_in_agl:o.run_in_agl,
+    t_pop:mr.t,t_ingress:tIngress,t_commit:tCommit,t_ip_to_pickle:tTot};
+}
+root.WDP={Atmos:Atmos,drop:drop,solveSled:solveSled,solvePopup:solvePopup,WEAPONS:WEAPONS,fragMtof:fragMtof,altitudeLost:altitudeLost};
+})(typeof window!=='undefined'?window:global);
+// ---- GAU-8 strafe + Hydra-70 rocket solvers (ported from strafe.py / rocket.py) ----
+(function(root){
+'use strict';
+var WDP=root.WDP; var Atmos=WDP.Atmos;
+var MIL=17.45, FT=3.28084;
+// aoaMils replicated (DCS fit) — same as engine
+function aoaMils(kias,alt,nz,gw,ref){gw=gw||36000;ref=ref||36000;return 8.2+43.0*nz*(gw/ref)/Math.pow(kias/300.0,2);}
+// --- strafe ---
+var GAU8_V0=1080.0,GAU8_M=0.36,GAU8_A=Math.PI/4*0.030*0.030,GUN_MOUNT_MILS=31.0;
+var GAU8_CD=[[0.0,0.40],[0.80,0.40],[0.95,0.43],[1.00,0.44],[1.30,0.58],[1.80,0.52],[2.40,0.42],[2.55,0.35],[2.70,0.32],[2.85,0.30],[3.00,0.285],[3.20,0.266],[3.40,0.248],[3.60,0.237]];
+function gau8cd(M){var t=GAU8_CD;if(M<=t[0][0])return t[0][1];for(var i=0;i<t.length-1;i++){if(M<=t[i+1][0])return t[i][1]+(t[i+1][1]-t[i][1])*(M-t[i][0])/(t[i+1][0]-t[i][0]);}return t[t.length-1][1];}
+function isaMetric(h_m){var T=288.15-0.0065*h_m;var p=101325.0*Math.pow(T/288.15,5.25588);return [p/(287.05*T),Math.sqrt(1.4*287.05*T)];}
+function solveStrafe(dive,kias,altFt,slantFt,ac){
+  ac=ac||{gw:36000,ref:36000};var atm=new Atmos(0.0);
+  var Vac=atm.tas(kias,altFt)/FT, nz=Math.cos(dive*Math.PI/180);
+  var aoa=aoaMils(kias,altFt,nz,ac.gw,ac.ref)/MIL;
+  var d=dive*Math.PI/180, bore=(dive-aoa)*Math.PI/180;
+  var fp=[Math.cos(d),-Math.sin(d)], bd=[Math.cos(bore),-Math.sin(bore)];
+  var vx=Vac*fp[0]+GAU8_V0*bd[0], vy=Vac*fp[1]+GAU8_V0*bd[1];
+  var x=0,y=0,t=0,dt=0.0005,Rr=slantFt/FT,h=altFt/FT;
+  while(true){var V=Math.hypot(vx,vy),im=isaMetric(h+y),rho=im[0],a=im[1];
+    var k=0.5*rho*V*gau8cd(V/a)*GAU8_A/GAU8_M;vx+=(-k*vx)*dt;vy+=(-k*vy-9.80665)*dt;x+=vx*dt;y+=vy*dt;t+=dt;
+    if(Math.hypot(x,y)>=Rr||t>12)break;}
+  var ang=Math.acos(Math.max(-1,Math.min(1,(x*bd[0]+y*bd[1])/Math.hypot(x,y))));
+  return {dtof:t,mils:GUN_MOUNT_MILS+ang*1000.0};
+}
+// --- rocket ---
+var RK_FUEL=3.175,RK_WORK=1.1,RK_MDOT=3.175/1.1,RK_THRUST=3.175*210.0*9.80665/1.1,RK_AREA=Math.PI*0.07*0.07/4,G0=9.80665,FTm=0.3048;
+var HYDRA_CD=[[0.00,0.33],[0.60,0.33],[0.80,0.40],[0.90,0.60],[0.95,0.95],[1.00,1.20],[1.10,1.38],[1.20,1.35],[1.40,1.25],[1.60,1.137],[1.70,1.085],[1.80,1.003],[1.90,0.932],[2.00,0.869],[2.10,0.816],[2.20,0.766],[2.30,0.723],[2.40,0.686],[2.50,0.655],[2.60,0.627],[2.70,0.601],[2.80,0.573],[2.85,0.566],[3.00,0.545],[3.20,0.520]];
+var RK_MASS={M151:10.4,MK5:9.2,AGR20A:15.0};
+function hydracd(M){var t=HYDRA_CD;if(M<=t[0][0])return t[0][1];if(M>=t[t.length-1][0])return t[t.length-1][1];for(var i=0;i<t.length-1;i++){if(M<=t[i+1][0])return t[i][1]+(t[i+1][1]-t[i][1])*(M-t[i][0])/(t[i+1][0]-t[i][0]);}return t[t.length-1][1];}
+function rocketFly(mass,relM,tgtM,tasMs,fireDeg,atm,dt){
+  dt=dt||0.002;var g=fireDeg*Math.PI/180,vx=tasMs*Math.cos(g),vz=-tasMs*Math.sin(g),x=0,z=relM,t=0;
+  function deriv(s,tc){var z=s[1],vx=s[2],vz=s[3];var V=Math.hypot(vx,vz);var hFt=z/FTm;var M=V/(atm.a(hFt)*FTm);var rho=atm.rho(hFt)/(FTm*FTm*FTm)*14.5939;var m=tc<RK_WORK?mass-RK_MDOT*tc:mass-RK_FUEL;var q=0.5*rho*V*V*RK_AREA*hydracd(M);var ax=V>0?-q/m*(vx/V):0;var az=(V>0?-q/m*(vz/V):0)-G0;if(tc<RK_WORK&&V>0){ax+=RK_THRUST/m*(vx/V);az+=RK_THRUST/m*(vz/V);}return [vx,vz,ax,az];}
+  while(true){var s=[x,z,vx,vz];var k1=deriv(s,t);var k2=deriv(s.map(function(a,i){return a+dt/2*k1[i];}),t+dt/2);var k3=deriv(s.map(function(a,i){return a+dt/2*k2[i];}),t+dt/2);var k4=deriv(s.map(function(a,i){return a+dt*k3[i];}),t+dt);var n=s.map(function(a,i){return a+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);});
+    if(n[1]<=tgtM){var fr=(s[1]!==n[1])?(s[1]-tgtM)/(s[1]-n[1]):0;return {tof:t+fr*dt,x:s[0]+fr*(n[0]-s[0]),vimp:Math.hypot(vx,vz)};}
+    x=n[0];z=n[1];vx=n[2];vz=n[3];t+=dt;if(t>30)return {tof:t,x:x,vimp:Math.hypot(vx,vz)};}
+}
+function solveRocket(dive,kias,relAglFt,tgtElevFt,ac,warhead){
+  warhead=warhead||'M151';ac=ac||{gw:36000,ref:36000};
+  var relMslFt=tgtElevFt+relAglFt, atm=Atmos.forSurfaceTemp(tgtElevFt,15.0);
+  var tasMs=atm.tas(kias,relMslFt)*FTm, aoa=aoaMils(kias,relMslFt,1.0,ac.gw,ac.ref);
+  var r=rocketFly(RK_MASS[warhead],relMslFt*FTm,tgtElevFt*FTm,tasMs,dive+0.8,atm);/* +0.8 deg launch droop, DCS-calibrated 01 Dec 2026 */
+  var h=relAglFt*FTm, X=r.x, losBelow=Math.atan2(h,X)*1000.0, dropTvv=losBelow-dive*Math.PI/180*1000.0;
+  return {dtof:r.tof,mils:dropTvv+aoa,x:X};
+}
+WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
+})(typeof window!=='undefined'?window:global);
+
+</script>
+<script>
+  // ---- Munitions (everything worked on) -> category + weapon-config description ----
+  var MUN=[
+    {c:'GAU-8/A',   cat:'guns',   d:'30MM GUN (PGU-13/14)'},
+    {c:'ROCKET',    cat:'rockets',d:'2.75" UNGUIDED ROCKET (HYDRA-70)'},
+    {c:'APKWS',     cat:'rockets',d:'AGR-20A LASER-GUIDED ROCKET'},
+    {c:'MK-82LD',   cat:'bombs',  d:'500 LB GP — LOW DRAG'},
+    {c:'MK-82AIR',  cat:'bombs',  d:'500 LB GP — HIGH DRAG'},
+    {c:'MK-84LD',   cat:'bombs',  d:'2000 LB GP — LOW DRAG'},
+    {c:'CBU-87',    cat:'bombs',  d:'CEM CLUSTER', cbu:{hof:'G',hofFt:1800,spin:3,spinRpm:1000,timer:'S',timerS:'2.23',mode:'RS/2'}},
+    {c:'CBU-97',    cat:'bombs',  d:'SFW CLUSTER', cbu:{hof:'E',hofFt:1200,spin:1,spinRpm:0,timer:'S',timerS:'2.23',mode:'RS/2'}},
+    {c:'GBU-12',    cat:'bombs',  d:'500 LB PAVEWAY II LGB'},
+    {c:'GBU-10',    cat:'bombs',  d:'2000 LB PAVEWAY II LGB'},
+    {c:'BDU-33',    cat:'bombs',  d:'PRACTICE BOMB'},
+    {c:'BDU-50LD',  cat:'bombs',  d:'INERT LOW-DRAG PRACTICE'},
+    {c:'BDU-50HD',  cat:'bombs',  d:'INERT HIGH-DRAG PRACTICE'},
+    {c:'BDU-50LGB', cat:'bombs',  d:'INERT LGB PRACTICE'}
+  ];
+  // ---- delivery TYPE options per munition category ----
+  var CAT_TYPES={
+    guns:  ['LAS','TTS','HAS','LRS'],
+    bombs: ['VLD','LAHD','LALD','DB','HADB','HARB','LAT','MAT'],
+    rockets:['LAR','HAR','LATR','HATR','HARR','LR']
+  };
+  // ---- delivery TYPE -> desc, dive-angle (or floor) menu, unit, label, default ----
+  var TYPES={
+    LAS: {d:'LOW ANGLE STRAFE',  a:[5,10,15],  u:'DEG', l:'DIVE ANGLE', s:10},
+    TTS: {d:'TWO-TARGET STRAFE', a:[5,10,15],  u:'DEG', l:'DIVE ANGLE', s:10},
+    HAS: {d:'HIGH ANGLE STRAFE', a:[20,30,45], u:'DEG', l:'DIVE ANGLE', s:30},
+    LRS: {d:'LONG RANGE STRAFE', a:[5,10,15],  u:'DEG', l:'DIVE ANGLE', s:10},
+    LAR: {d:'LOW ANGLE ROCKET',  a:[5,10,15],    u:'DEG', l:'DIVE ANGLE', s:15},
+    HAR: {d:'HIGH ANGLE ROCKET', a:[20,30,45], u:'DEG', l:'DIVE ANGLE', s:30},
+    LATR:{d:'LOW ALT TACTICAL ROCKET', a:[10,15,20], u:'DEG', l:'DIVE ANGLE', s:15},
+    HATR:{d:'HIGH ALT TACTICAL ROCKET',a:[10,15,20], u:'DEG', l:'DIVE ANGLE', s:15},
+    HARR:{d:'HIGH ALT RELEASE ROCKET', a:[30,45,60], u:'DEG', l:'DIVE ANGLE', s:45},
+    LR:  {d:'LOFT ROCKET',       a:['LVL','15','30','45'], u:'CLIMB', l:'LOFT', s:'30'},
+    VLD: {d:'VISUAL LEVEL DELIVERY', a:['LVL'], u:'', l:'DIVE ANGLE', s:'LVL'},
+    LAHD:{d:'LOW ANGLE HIGH DRAG',a:[5,10,15,20], u:'DEG', l:'DIVE ANGLE', s:10},
+    LALD:{d:'LOW ANGLE LOW DRAG', a:[5,10,15,20], u:'DEG', l:'DIVE ANGLE', s:15},
+    DB:  {d:'DIVE BOMB',          a:[30,45,60], u:'DEG', l:'DIVE ANGLE', s:45},
+    HADB:{d:'HIGH ALTITUDE DIVE BOMB',   a:[30,45,60], u:'DEG', l:'DIVE ANGLE', s:45},
+    HARB:{d:'HIGH ALTITUDE RELEASE BOMB',a:[45,60],    u:'DEG', l:'DIVE ANGLE', s:45},
+    LAT: {d:'LOW ALTITUDE TOSS',   a:['5K'],            u:'FLOOR', l:'FLOOR', s:'5K'},
+    MAT: {d:'MEDIUM ALTITUDE TOSS',a:['10K','15K','20K'], u:'FLOOR', l:'FLOOR', s:'15K'}
+  };
+
+  var munSel=document.getElementById('munSel'),
+      wcType=document.getElementById('wcType'), wcDesc=document.getElementById('wcDesc'),
+      hofFg=document.getElementById('hofFg'), spinFg=document.getElementById('spinFg'),
+      timerFg=document.getElementById('timerFg'), modeFg=document.getElementById('modeFg'),
+      hofSel=document.getElementById('hofSel'), hofFt=document.getElementById('hofFt'),
+      spinSel=document.getElementById('spinSel'), spinRpm=document.getElementById('spinRpm'),
+      timerSel=document.getElementById('timerSel'), timerSec=document.getElementById('timerSec'),
+      modeVal=document.getElementById('modeVal'),
+      nFuzeSel=document.getElementById('nFuzeSel'), nArm=document.getElementById('nArm'), nFdly=document.getElementById('nFdly'),
+      tFuzeSel=document.getElementById('tFuzeSel'), tArm=document.getElementById('tArm'), tFdly=document.getElementById('tFdly'),
+      nFuzeFg=document.getElementById('nFuzeFg'), nArmFg=document.getElementById('nArmFg'), nFdlyFg=document.getElementById('nFdlyFg'),
+      tFuzeFg=document.getElementById('tFuzeFg'), tArmFg=document.getElementById('tArmFg'), tFdlyFg=document.getElementById('tFdlyFg'),
+      laserFg=document.getElementById('laserFg'), laserInp=document.getElementById('laserInp'), plugFg=document.getElementById('plugFg'),
+      airSel=document.getElementById('airSel'), runinSel=document.getElementById('runinSel'),
+      runinFg=document.getElementById('runinFg'), entrySel=document.getElementById('entrySel'),
+      runHdg=document.getElementById('runHdg'), offDirSel=document.getElementById('offDirSel'),
+      runHdgFg=document.getElementById('runHdgFg'), offDirFg=document.getElementById('offDirFg'),
+      semSel=document.getElementById('semSel'), semDesc=document.getElementById('semDesc'),
+      sledRtse=document.getElementById('sledRtse'),
+      typeSel=document.getElementById('typeSel'), diveSel=document.getElementById('diveSel'),
+      angUnit=document.getElementById('angUnit'), angLbl=document.getElementById('angLbl'),
+      typeDesc=document.getElementById('typeDesc');
+
+  // dropdown option lists + CBU fuze value maps (known values exact; others placeholder)
+  function fill(sel,arr,def){sel.innerHTML='';arr.forEach(function(v){var o=document.createElement('option');o.value=o.textContent=v;if(''+v===''+def)o.selected=true;sel.appendChild(o);});}
+  var HOF_FT={A:300,B:500,C:700,D:900,E:1200,F:1500,G:1800,H:2200,J:2600,K:3000},
+      SPIN_RPM={1:0,2:500,3:1000,4:1500,5:2000,6:2500}, TIMER_SEC={S:'2.23'};
+  fill(hofSel,['A','B','C','D','E','F','G','H','J','K'],'G');
+  fill(spinSel,[1,2,3,4,5,6],3); fill(timerSel,['S'],'S');
+  fill(airSel,[275,300,325,350,375,400,420],325);
+  fill(runinSel,[100,200,300,400,500],300);
+  hofSel.addEventListener('change',function(){hofFt.textContent=HOF_FT[hofSel.value];});
+  spinSel.addEventListener('change',function(){spinRpm.textContent=SPIN_RPM[spinSel.value];});
+  timerSel.addEventListener('change',function(){timerSec.textContent=TIMER_SEC[timerSel.value]||'';});
+  // Run-in Alt only for pop-up entries
+  // Pop entries + run-in alt hidden when dive >= 30; pop-up diagram also hidden
+  var popDiagram=document.querySelectorAll('.oc')[1]; // second .oc is the POP-UP DIAGRAM
+  function syncEntry(){
+    var dv=parseFloat(diveSel.value), steep=isFinite(dv)&&dv>=30;
+    var pop=/POP/.test(entrySel.value);
+    runinFg.style.display=pop&&!steep?'':'none';
+    runHdgFg.style.display=pop&&!steep?'':'none';
+    offDirFg.style.display=pop&&!steep?'':'none';
+    // hide/show pop entry options
+    Array.from(entrySel.options).forEach(function(o){
+      if(/POP/.test(o.value)) o.style.display=steep?'none':'';
+    });
+    if(steep&&/POP/.test(entrySel.value)){entrySel.value='BOX PATTERN';}
+    if(popDiagram) popDiagram.style.display=steep?'none':'';
+    var indirect=/INDIRECT/.test(entrySel.value);
+    var popActive=/POP/.test(entrySel.value) && !steep;
+    var dCard=document.querySelector('.card-direct'), iCard=document.querySelector('.card-indirect');
+    if(dCard) dCard.style.display=indirect?'none':'';
+    if(iCard) iCard.style.display=indirect?'':'none';
+    // Side profile panel: shown for any pop-up entry (direct or indirect); hidden for box/straight/level.
+    // In DIRECT mode the ACTION point + the dashed climb-angle reference past PUP are shown.
+    // In INDIRECT mode the ACTION label and base-image bits for it are hidden by the .side-indirect-only overlay.
+    var sidePanel=document.getElementById('sideProfileOc');
+    if(sidePanel){
+      sidePanel.style.display=popActive?'':'none';
+      sidePanel.querySelectorAll('.side-action-label').forEach(function(el){el.style.display=indirect?'none':'';});
+      sidePanel.querySelectorAll('.side-indirect-only').forEach(function(el){el.style.display=indirect?'':'none';});
+      var kind=document.getElementById('sidePopKind');
+      if(kind) kind.textContent=indirect?'Indirect Pop':'Direct Pop';
+    }
+    var mirror=(offDirSel && (offDirSel.value==='RIGHT'||offDirSel.value==='R'));
+    if(dCard) dCard.classList.toggle('mirror', mirror);
+    if(iCard) iCard.classList.toggle('mirror', mirror);
+  }
+  entrySel.addEventListener('change',syncEntry); if(offDirSel){offDirSel.addEventListener('change',syncEntry);} syncEntry();
+  diveSel.addEventListener('change',function(){setSEMdefault(); syncEntry();});
+
+  // SEM default: >=30 deg dive -> CLM, <30 deg (incl. LALD) -> TLT. Manual override ok.
+  var SEM_DESC={CLM:'CLIMBING',TLT:'TURNING LEVEL TURN',TRN:'TURNING'};
+  function applySEM(){ semDesc.textContent=SEM_DESC[semSel.value]||''; if(sledRtse) sledRtse.textContent=semSel.value; }
+  function setSEMdefault(){ var d=parseInt(diveSel.value,10); semSel.value=(!isNaN(d)&&d>=30)?'CLM':'TLT'; applySEM(); }
+  semSel.addEventListener('change',applySEM);
+  diveSel.addEventListener('change',setSEMdefault);
+
+  // TRAINING RULES abort reason only when FLOOR OVRD is checked with an AGL entry
+  var floorChk=document.getElementById('floorChk'), floorVal=document.getElementById('floorVal'),
+      abortReason=document.getElementById('abortReason'), sledReason=document.getElementById('sledReason');
+  function syncFloor(){
+    var on=floorChk.checked && floorVal.value!=='' && parseFloat(floorVal.value)>0;
+    var r=on?'TRAINING RULES':'MIN ALT';
+    abortReason.textContent=r; if(sledReason) sledReason.textContent=r;
+  }
+  floorChk.addEventListener('change',syncFloor); floorVal.addEventListener('input',syncFloor); syncFloor();
+
+  MUN.forEach(function(m){var o=document.createElement('option');o.value=o.textContent=m.c;munSel.appendChild(o);});
+  munSel.value='MK-82AIR';
+
+  // Per-munition fuze config (from DCS mission-editor fuze dialogs). Editable.
+  var GP_NOSE=['M904E4','DSU-33','Plugged'], GP_TAIL=['M905','FMU-139','FMU-152','Plugged'], LGB_TAIL=['FMU-139','FMU-152'];
+  var FUZE={
+    'MK-82LD':  {kind:'gp', nf:'M904E4', na:4, nfd:0, tf:'M905', ta:4, tfd:0},
+    'MK-82AIR': {kind:'gp', nf:'M904E4', na:4, nfd:0, tf:'M905', ta:4, tfd:0},
+    'MK-84LD':  {kind:'gp', nf:'M904E4', na:4, nfd:0, tf:'M905', ta:4, tfd:0},
+    'BDU-50LD': {kind:'gp', nf:'M904E4', na:4, nfd:0, tf:'M905', ta:4, tfd:0},
+    'BDU-50HD': {kind:'gp', nf:'M904E4', na:4, nfd:0, tf:'M905', ta:4, tfd:0},
+    // BDU-33 intentionally absent: no fuze options in DCS -> all fuze fields hidden
+    'GBU-12':   {kind:'lgb', tf:'FMU-139', ta:4, tfd:0, laser:1688},
+    'GBU-10':   {kind:'lgb', tf:'FMU-139', ta:4, tfd:0, laser:1688},
+    'BDU-50LGB':{kind:'lgb', tf:'FMU-139', ta:4, tfd:0, laser:1688},
+    'CBU-87':   {kind:'cbu'}, 'CBU-97': {kind:'cbu'}
+  };
+  function fillOpts(sel,arr,val){sel.innerHTML='';arr.forEach(function(v){var o=document.createElement('option');o.value=o.textContent=v;sel.appendChild(o);});sel.value=val;}
+  function show(el,b){if(el)el.style.display=b?'':'none';}
+  // Nose/tail arm+func delays show only when that well holds a real fuze; a "Plugged"
+  // nose well instead exposes the aerodynamic nose PLUG dropdown (Long/Short Conical, MXU-735).
+  function syncWells(){
+    var noseOn=nFuzeFg.style.display!=='none', tailOn=tFuzeFg.style.display!=='none';
+    var np=noseOn && nFuzeSel.value==='Plugged', tp=tailOn && tFuzeSel.value==='Plugged';
+    show(plugFg,np);
+    show(nArmFg,noseOn&&!np); show(nFdlyFg,noseOn&&!np);
+    show(tArmFg,tailOn&&!tp); show(tFdlyFg,tailOn&&!tp);
+  }
+  function setFuze(m){
+    var f=FUZE[m.c], kind=f?f.kind:'none', gp=kind==='gp', lgb=kind==='lgb', cbu=kind==='cbu';
+    if(gp){fillOpts(nFuzeSel,GP_NOSE,f.nf); nArm.value=f.na; nFdly.value=f.nfd;}
+    if(gp||lgb){fillOpts(tFuzeSel, lgb?LGB_TAIL:GP_TAIL, f.tf); tArm.value=f.ta; tFdly.value=f.tfd;}
+    if(lgb){laserInp.value=f.laser;}
+    show(nFuzeFg,gp);
+    show(tFuzeFg,gp||lgb);
+    show(laserFg,lgb);
+    show(hofFg,cbu); show(spinFg,cbu); show(timerFg,cbu); show(modeFg,cbu);
+    if(cbu&&m.cbu){hofSel.value=m.cbu.hof;hofFt.textContent=m.cbu.hofFt;spinSel.value=m.cbu.spin;spinRpm.textContent=m.cbu.spinRpm;timerSel.value=m.cbu.timer;timerSec.textContent=m.cbu.timerS;modeVal.textContent=m.cbu.mode;}
+    syncWells();
+  }
+
+  function syncType(){
+    var t=TYPES[typeSel.value]; if(!t) return;
+    typeDesc.textContent=t.d; angUnit.textContent=t.u; angLbl.textContent=t.l;
+    diveSel.innerHTML='';
+    t.a.forEach(function(v){var o=document.createElement('option');o.textContent=v;if(''+v===''+t.s)o.selected=true;diveSel.appendChild(o);});
+    setSEMdefault();
+  }
+  var sledName=document.getElementById('sledName'), sledProfile=document.getElementById('sledProfile'), sledTitleBg=document.getElementById('sledTitleBg');
+  function syncMunition(){
+    var m=MUN.find(function(x){return x.c===munSel.value;})||MUN[0];
+    wcType.textContent=m.c; wcDesc.textContent=m.d; setFuze(m);
+    // Z-sled title: training rounds (BDU) get a light-blue name band
+    var isBDU=m.c.indexOf('BDU')===0;
+    if(sledName) sledName.textContent=munLabel(m);
+    if(sledTitleBg) sledTitleBg.setAttribute('fill', isBDU?'#cfe8ff':'#ffffff');
+    // delivery TYPE list by category
+    var prev=typeSel.value, opts=CAT_TYPES[m.cat];
+    typeSel.innerHTML='';
+    opts.forEach(function(code){var o=document.createElement('option');o.value=o.textContent=code;typeSel.appendChild(o);});
+    typeSel.value=opts.indexOf(prev)>=0?prev:(m.cat==='bombs'?'LALD':opts[0]);
+    syncType();
+  }
+  munSel.addEventListener('change',syncMunition);
+  typeSel.addEventListener('change',syncType);
+  // DSU-33 nose fuze = airburst: DSMS inserts an 'X' after the dive-angle token
+  // (e.g. A 15HD2 -> A 15XHD2). Full burst-height/DTOF re-solve happens in the solver build.
+  var sledFuzeVal=document.getElementById('sledFuzeVal');
+  // airburst (DSU-33) fuze flag on the sled; the profile name (incl. its airburst X) is built by recompute.
+  function updateBurstLabel(burst){ if(sledFuzeVal) sledFuzeVal.textContent=burst?'N(A)':'NT'; }
+  nFuzeSel.addEventListener('change',syncWells);
+  tFuzeSel.addEventListener('change',syncWells);
+  syncMunition();
+
+  // ---- saved profiles review (export set for JAFDTC) ----
+  var SAVED_SEED=[
+    {mun:'BDU-33',  profiles:[['B2 15LD1','15° LALD · 1'],['B2 15LD2','15° LALD · 2'],['B2 20LD1','20° LALD · 1']]},
+    {mun:'MK-82LD', profiles:[['82 30DB1','30° DB · 1'],['82 45DB1','45° DB · 1']]},
+    {mun:'CBU-87',  profiles:[['87E45HA1','45° HADB · HOF E · 1']]},
+    {mun:'GBU-12',  profiles:[['12 30HA1','30° HADB · 1']]},
+    {mun:'GAU-8/A', profiles:[['GN 10LAS','10° Low Angle Strafe'],['GN 30HAS','30° High Angle Strafe']]}
+  ];
+  var SAVED;
+  function loadSaved(){
+    try{
+      var raw=localStorage.getItem('DART_SAVED');
+      if(raw){ var v=JSON.parse(raw); if(Array.isArray(v)) return v; }
+    }catch(e){}
+    return JSON.parse(JSON.stringify(SAVED_SEED));   // deep copy of seed
+  }
+  function persistSaved(){
+    try{ localStorage.setItem('DART_SAVED', JSON.stringify(SAVED)); }catch(e){}
+  }
+  SAVED=loadSaved();
+  var savedBtn=document.getElementById('savedBtn'), savedOvl=document.getElementById('savedOvl'),
+      savedList=document.getElementById('savedList'), savedCount=document.getElementById('savedCount'),
+      savedDeleteAll=document.getElementById('savedDeleteAll');
+  function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function buildSaved(){
+    var n=0, html='';
+    SAVED.forEach(function(g, gi){
+      html+='<div class="mgrp"><div class="mh">'+escHtml(g.mun)+'</div>';
+      g.profiles.forEach(function(p, pi){
+        n++;
+        html+='<div class="prow"><span class="pn">'+escHtml(p[0])+'</span><span class="pd">'+escHtml(p[1])+'</span>'+
+              '<button class="pdel" type="button" data-g="'+gi+'" data-p="'+pi+'" title="Delete '+escHtml(p[0])+'">Delete</button></div>';
+      });
+      html+='</div>';
+    });
+    if(n===0) html='<div style="color:#555;font-size:12px;padding:8px 4px">No saved profiles.</div>';
+    savedList.innerHTML=html; savedCount.textContent=n;
+    if(savedDeleteAll) savedDeleteAll.disabled = (n===0);
+  }
+  buildSaved();
+  // Per-row delete (event-delegated so it survives re-renders)
+  savedList.addEventListener('click', function(e){
+    var btn=e.target.closest ? e.target.closest('.pdel') : (e.target.className==='pdel'?e.target:null);
+    if(!btn) return;
+    var gi=parseInt(btn.getAttribute('data-g'),10), pi=parseInt(btn.getAttribute('data-p'),10);
+    var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
+    var name=g.profiles[pi][0];
+    if(!confirm('Delete saved profile "'+name+'"?')) return;
+    g.profiles.splice(pi,1);
+    if(g.profiles.length===0) SAVED.splice(gi,1);
+    persistSaved(); buildSaved();
+  });
+  savedDeleteAll.addEventListener('click', function(){
+    if(SAVED.length===0) return;
+    if(!confirm('Delete ALL saved profiles? This cannot be undone.')) return;
+    SAVED=[]; persistSaved(); buildSaved();
+  });
+  function showSaved(v){ savedOvl.classList.toggle('on', v); }
+  savedBtn.addEventListener('click',function(){showSaved(true);});
+  document.getElementById('savedClose').addEventListener('click',function(){showSaved(false);});
+  document.getElementById('savedCancel').addEventListener('click',function(){showSaved(false);});
+  savedOvl.addEventListener('click',function(e){ if(e.target===savedOvl) showSaved(false); });
+  // ABOUT and FAQ modals
+  function wireOvl(id, btnId, closeIds){
+    var ov=document.getElementById(id);
+    function toggle(v){ ov.classList.toggle('on',v); }
+    document.getElementById(btnId).addEventListener('click',function(){toggle(true);});
+    closeIds.forEach(function(cid){ var c=document.getElementById(cid); if(c) c.addEventListener('click',function(){toggle(false);}); });
+    ov.addEventListener('click',function(e){ if(e.target===ov) toggle(false); });
+  }
+  wireOvl('aboutOvl','aboutBtn',['aboutClose','aboutOk']);
+  wireOvl('faqZSledOvl','faqZSledBtn',['faqZSledClose','faqZSledOk']);
+  wireOvl('faqPopupOvl','faqPopupBtn',['faqPopupClose','faqPopupOk']);
+
+  // ====================== PNG export / JAFDTC export ======================
+  function profileSlug(){
+    var pn=(document.querySelector('[data-f="profName"]')||{textContent:'profile'}).textContent;
+    return 'DART_'+(munSel.value||'MUN').replace(/[^A-Za-z0-9]+/g,'')+'_'+pn.replace(/[^A-Za-z0-9]+/g,'_');
+  }
+  var _dlPromise=null;
+  function getDownloads(){
+    if(_dlPromise) return _dlPromise;
+    _dlPromise = (window.claude && claude.use) ? claude.use('downloads') : Promise.resolve(null);
+    return _dlPromise;
+  }
+  function triggerDownload(blob, filename){
+    getDownloads().then(function(dl){
+      if(!dl){ alert('Downloads not available in this view.'); return; }
+      dl.save({filename:filename, data:blob}).catch(function(err){
+        if(err && err.code==='declined') return;
+        if(err && err.code==='too_large') alert('File too large to save ('+(blob.size||0)+' bytes).');
+        else if(err && err.code) alert('Save failed: '+err.code+(err.message?': '+err.message:''));
+        else alert('Save failed.');
+      });
+    });
+  }
+  function svgToPng(svgEl, filename, scale){
+    if(!svgEl){ alert('Diagram not available'); return; }
+    scale=scale||2;
+    var clone=svgEl.cloneNode(true);
+    clone.removeAttribute('style');
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+    if(svgEl.classList && svgEl.classList.contains('mirror')){
+      var mstyle=document.createElementNS('http://www.w3.org/2000/svg','style');
+      mstyle.textContent='svg{transform:scaleX(-1);transform-origin:center}text{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}';
+      clone.insertBefore(mstyle, clone.firstChild);
+    }
+    var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
+    var w=vb[2], h=vb[3];
+    clone.setAttribute('width',w); clone.setAttribute('height',h);
+
+    // Inline any <image> references as base64 data URLs. Without this step the browser
+    // renders an SVG blob with no access to the artifact's own files, so the background
+    // image (e.g. the side-profile base) silently disappears from the downloaded PNG.
+    var images=Array.prototype.slice.call(clone.querySelectorAll('image'));
+    var pending=images.map(function(ie){
+      var href=ie.getAttribute('href')||ie.getAttribute('xlink:href');
+      if(!href || href.indexOf('data:')===0) return Promise.resolve();
+      return new Promise(function(resolve){
+        var t=new Image(); t.crossOrigin='anonymous';
+        t.onload=function(){
+          try{
+            var cv=document.createElement('canvas');
+            cv.width=t.naturalWidth; cv.height=t.naturalHeight;
+            cv.getContext('2d').drawImage(t,0,0);
+            var dataUrl=cv.toDataURL('image/png');
+            ie.setAttribute('href',dataUrl);
+            ie.setAttribute('xlink:href',dataUrl);
+          }catch(e){ /* ignore */ }
+          resolve();
+        };
+        t.onerror=function(){ resolve(); };
+        t.src=href;
+      });
+    });
+
+    Promise.all(pending).then(function(){
+      var ser=new XMLSerializer().serializeToString(clone);
+      var sblob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+ser],{type:'image/svg+xml;charset=utf-8'});
+      var url=URL.createObjectURL(sblob);
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
+        var ctx=c.getContext('2d');
+        ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(b){ if(!b){alert('PNG encode failed');return;} triggerDownload(b,filename); }, 'image/png');
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); alert('Could not render SVG to PNG — some embedded assets may not have loaded.'); };
+      img.src=url;
+    });
+  }
+  function activePopCard(){
+    var d=document.querySelector('.card-direct'), i=document.querySelector('.card-indirect');
+    if(i && i.style.display!=='none') return i;
+    if(d && d.style.display!=='none') return d;
+    return d||i;
+  }
+  function zSledCard(){
+    var all=document.querySelectorAll('svg.card');
+    for(var k=0;k<all.length;k++){ var al=all[k].getAttribute('aria-label')||''; if(al.indexOf('Z-sled')===0) return all[k]; }
+    return all[0];
+  }
+  function downloadZSledPng(){ svgToPng(zSledCard(), profileSlug()+'_zsled.png'); }
+  function downloadPopPng(){
+    var c=activePopCard(); if(!c){ alert('No pop-up diagram for this entry'); return; }
+    svgToPng(c, profileSlug()+'_pop.png');
+  }
+  function sideProfileCard(){ return document.querySelector('.card-side'); }
+  function downloadSidePng(){
+    var c=sideProfileCard(); if(!c || c.closest('[style*="display:none"]') || getComputedStyle(c).display==='none'){ alert('Side profile only available for pop-up entries'); return; }
+    svgToPng(c, profileSlug()+'_side.png');
+  }
+  // side-profile buttons (download + pop-out)
+  document.addEventListener('DOMContentLoaded', function(){
+    var dl=document.getElementById('sideDlBtn'); if(dl) dl.addEventListener('click', downloadSidePng);
+    var po=document.getElementById('sidePopBtn'); if(po) po.addEventListener('click', function(){popoutDiagram(sideProfileCard());});
+  });
+  // Also wire immediately in case DOMContentLoaded already fired
+  (function(){
+    var dl=document.getElementById('sideDlBtn'); if(dl && !dl.__wired){dl.__wired=true; dl.addEventListener('click', downloadSidePng);}
+    var po=document.getElementById('sidePopBtn'); if(po && !po.__wired){po.__wired=true; po.addEventListener('click', function(){popoutDiagram(sideProfileCard());});}
+  })();
+  function popoutDiagram(svgEl){
+    if(!svgEl){ alert('Diagram not available'); return; }
+    var clone=svgEl.cloneNode(true); clone.removeAttribute('style');
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
+    clone.setAttribute('width',vb[2]); clone.setAttribute('height',vb[3]);
+    var ser=new XMLSerializer().serializeToString(clone);
+    var html='<!doctype html><html><head><meta charset="utf-8"><title>'+(svgEl.getAttribute('aria-label')||'DART diagram')+'</title><style>html,body{margin:0;background:#fff;height:100%}svg{width:100%;height:100vh;display:block}</style></head><body>'+ser+'</body></html>';
+    var w=window.open('about:blank','_blank','width=900,height=1100'); if(!w){ alert('Popup blocked — allow popups to use Pop-out'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
+
+  // ---- JAFDTC export (442 vWG fork schema) --------------------------------
+  // Matches the DSMS section of a .jafdtc config file. Exports to the fork's
+  // CustomProfiles dict, keyed "<munitionId>|<DSMS profile name>", with every
+  // MunitionSettings field present (empty string when DART does not set it).
+  //
+  // Munition IDs confirmed from a JAFDTC v1.5.3 example export (DSMS_EXPORT_EXAMPLE.jafdtc)
+  // and the user's own Snoopy_76vFS.jafdtc config. CustomProfile keys use "<id>|<profileName>".
+  var JAFDTC_MUN_ID={
+    // Only the munitions DART actually supports. JAFDTC v1.5.3's enum also has
+    // IDs 3,4 (CBU-103/105), 7,8,9 (GBU-31/38/54), 10-13 (M151/M282/AGM-65/L)
+    // and 21 (GAU-8 gun) which DART does not use — see README "Weapon calibration".
+    'CBU-87':1, 'CBU-97':2,
+    'GBU-10':5, 'GBU-12':6,
+    'MK-82LD':14, 'MK-82AIR':15, 'MK-84LD':16,
+    'BDU-33':17, 'BDU-50LD':18, 'BDU-50HD':19, 'BDU-50LGB':20
+  };
+  var JAFDTC_SEM={CLM:'1', TLT:'3', TRN:'2'};
+  var JAFDTC_HOF={A:'0',B:'1',C:'2',D:'3',E:'4',F:'5',G:'6',H:'7',J:'8',K:'9'};
+  var JAFDTC_RPM={'1':'0','2':'1','3':'2','4':'3','5':'4','6':'5'};
+  function jafdtcFuzeOption(nf, tf){
+    // JAFDTC v1.5.3 FuzeOptions enum: NoseTail=0 (jet default), Nose=1, Tail=2.
+    // Plugged wells disable that end, so a Plugged-nose means Tail-only, and vice versa.
+    // Both plugged is physically meaningless (bomb would not arm) so fall back to NoseTail.
+    var np=(nf==='Plugged'), tp=(tf==='Plugged');
+    if(np && tp) return '0';
+    if(np) return '2';   // Nose plugged -> Tail only
+    if(tp) return '1';   // Tail plugged -> Nose only
+    return '0';          // both wells live -> NoseTail
+  }
+  function jafdtcDeliveryMode(m){
+    // '' means use munition default (CCIP for CCIP-capable, CCRP otherwise)
+    if(m.cat==='bombs' && (m.c.indexOf('GBU')===0 || m.c==='BDU-50LGB')) return '1';
+    return '';
+  }
+  function tofBucket(m, type){
+    // Which of DesTOF / HDTOF / LDTOF the fork uses for this munition
+    if(m.c.indexOf('GBU')===0 || m.c==='BDU-50LGB') return 'DesTOF';
+    if(type==='LAHD' || m.c==='MK-82AIR' || m.c==='BDU-50HD') return 'HDTOF';
+    if(type==='LALD' || type==='DB' || type==='HADB' || type==='HARB') return 'LDTOF';
+    return 'DesTOF';
+  }
+
+  function buildJafdtcCustomProfile(){
+    var L=window.DART_LAST;
+    if(!L||!L.m) return null;
+    var o=L.o, m=L.m, qty=L.qty||1;
+    // Every field in the v1.5.3 MunitionSettings shape, with the jet defaults observed in
+    // DSMS_EXPORT_EXAMPLE.jafdtc: HOFOption="6" (HOF_1800), RPMOption="3" (RPM_1500), FuzeOption="0" (NoseTail).
+    // Earlier DART releases used "-1" here, which JAFDTC treats as "no selection" and silently shows
+    // the profile with empty fields — that was the "can't tell what profile you added" symptom.
+    var p={
+      AutoLase:'False', LaseSeconds:'0', DeliveryMode:jafdtcDeliveryMode(m),
+      EscapeManeuver:JAFDTC_SEM[semSel.value]||'1',
+      ReleaseMode: (qty>1?'2':'0'),
+      RippleQty: String(qty),
+      RippleFt: String((typeof o.intv==='number'?o.intv:parseInt(o.intv,10))||75),
+      HOFOption:'6', RPMOption:'3', FuzeOption:'0',
+      ImpactAzimuth:'', ImpactAngle:'',
+      DesTOF:'', MinAlt:'', MinTOF:'', HDTOF:'', LDTOF:''
+    };
+    // CBU HOF/RPM come off the WEAPON CONFIG dropdowns on this run.
+    if(m.c==='CBU-87' || m.c==='CBU-97'){
+      p.HOFOption = JAFDTC_HOF[hofSel.value] || '6';
+      p.RPMOption = JAFDTC_RPM[spinSel.value] || '3';
+    } else if(m.cat==='bombs' && nFuzeFg.style.display!=='none'){
+      p.FuzeOption = jafdtcFuzeOption(nFuzeSel.value, tFuzeSel.value);
+    }
+    // LGB families: auto-lase + lase seconds
+    if(m.c.indexOf('GBU')===0 || m.c==='BDU-50LGB'){
+      p.AutoLase='True'; p.LaseSeconds='12';
+    }
+    // MinAlt: fork only populates when non-default (800 for bombs)
+    var minA = parseInt(o.minAlt,10);
+    if(isFinite(minA) && minA !== 800) p.MinAlt = String(minA);
+    // Time of fall → DesTOF / HDTOF / LDTOF by munition type
+    var dtof = parseFloat(o.dtof);
+    if(isFinite(dtof) && dtof>0){
+      p[tofBucket(m, typeSel.value)] = dtof.toFixed(1);
+    }
+    // MinTOF from DART's mtof when available
+    var mtof = parseFloat(o.mtof);
+    if(isFinite(mtof) && mtof>0) p.MinTOF = mtof.toFixed(1);
+    return p;
+  }
+
+  function uuid4(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    // RFC 4122 v4 fallback
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+      var r=Math.random()*16|0, v=(c=='x')?r:(r&0x3|0x8); return v.toString(16);
+    });
+  }
+  // Default MunitionSettings shape JAFDTC v1.5.3 emits for every munition slot. DART seeds every known
+  // slot with these jet-defaults (strings, as v1.5.3 serializes them). A custom profile for a slot is
+  // stored separately in CustomProfiles — these entries are what the DSMS/Inventory page shows.
+  function jafdtcDefaultMunitionSettings(){
+    return {
+      AutoLase:'False', LaseSeconds:'0', DeliveryMode:'',
+      EscapeManeuver:'1', ReleaseMode:'0', RippleQty:'1', RippleFt:'75',
+      HOFOption:'6', RPMOption:'3', FuzeOption:'0',
+      ImpactAzimuth:'', ImpactAngle:'',
+      DesTOF:'', MinAlt:'', MinTOF:'', HDTOF:'', LDTOF:''
+    };
+  }
+  function buildJafdtcExport(profileList){
+    // Build a full A10CConfiguration JSON so JAFDTC v1.5.3 FactoryJSON can import it via
+    // File → Import (ReadUnmanagedConfigurationFile). Non-DSMS systems are left out so JAFDTC's
+    // AfterLoadFromJSON fills them with defaults. DSMS.MunitionSettings is populated with every
+    // known munition ID (defaults) so the INV page lays out cleanly; DART's custom profiles go
+    // in DSMS.CustomProfiles keyed "<id>|<profileName>".
+    var custom={}, skipped=[];
+    profileList.forEach(function(entry){
+      var id = JAFDTC_MUN_ID[entry.munition];
+      if(!id){ skipped.push(entry.munition); return; }
+      custom[id+'|'+entry.profileName] = entry.profile;
+    });
+    if(skipped.length){
+      alert('Munition'+(skipped.length>1?'s':'')+' not exportable to JAFDTC — skipped: '+skipped.join(', ')+
+            '\n\nGuns, unguided rockets and APKWS have no DSMS profile fields JAFDTC can update.');
+    }
+    // Seed every known munition slot (IDs 1–21) with v1.5.3 defaults.
+    var munSettings={};
+    for(var i=1;i<=21;i++){ munSettings[String(i)] = jafdtcDefaultMunitionSettings(); }
+    var names = profileList.map(function(e){return e.profileName;}).join(', ');
+    return {
+      DSMS: {
+        LaserCode: '',
+        MunitionSettings: munSettings,
+        ProfileOrder: null,
+        CustomProfiles: custom
+      },
+      Version: 'A10C-1.0',
+      Airframe: 1,
+      UID: uuid4(),
+      Filename: null,
+      IsFavorite: false,
+      LinkedSysMap: {},
+      LastSystemEdited: 0,
+      LastMapSetup: null,
+      Name: 'DART '+names
+    };
+  }
+
+  function buildCurrentEntry(){
+    var L=window.DART_LAST; if(!L||!L.m) return null;
+    var p=buildJafdtcCustomProfile(); if(!p) return null;
+    return { munition:L.m.c, profileName:L.o.profName, profile:p };
+  }
+
+  function exportCurrentToJafdtc(){
+    var e=buildCurrentEntry();
+    if(!e){ alert('Change any field once to let DART solve a profile before exporting.'); return; }
+    var payload=buildJafdtcExport([e]);
+    if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;  // alert already shown
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    triggerDownload(blob, profileSlug()+'.jafdtc.json');
+  }
+  function exportSavedToJafdtc(){
+    var e=buildCurrentEntry();
+    if(!e){ alert('Change any field once to let DART solve a profile before exporting.'); return; }
+    var payload=buildJafdtcExport([e]);
+    if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    triggerDownload(blob, 'DART_profiles.jafdtc.json');
+  }
+
+  // Wire every button that carries the known labels, so toolbar and card-panel copies both work
+  document.querySelectorAll('button.btn').forEach(function(b){
+    var t=(b.textContent||'').trim();
+    if(t==='Download Z-Sled PNG') b.addEventListener('click', downloadZSledPng);
+    else if(t==='Download Pop-up PNG') b.addEventListener('click', downloadPopPng);
+    else if(t==='Export to JAFDTC') b.addEventListener('click', function(){ 
+      if(b.closest('.modal')) exportSavedToJafdtc(); else exportCurrentToJafdtc();
+    });
+  });
+  // The two in-card panels have a generic "Download PNG" button; wire by proximity
+  var dPanels=document.querySelectorAll('.oc');
+  dPanels.forEach(function(oc){
+    var h=oc.querySelector('h4'); var kind=h?(h.textContent||'').trim():'';
+    oc.querySelectorAll('button.btn').forEach(function(b){
+      var t=(b.textContent||'').trim();
+      if(t==='Download PNG'){
+        if(kind.indexOf('Z-SLED')===0) b.addEventListener('click', downloadZSledPng);
+        else if(kind.indexOf('POP-UP')===0) b.addEventListener('click', downloadPopPng);
+      } else if(t==='Pop-out diagram'){
+        if(kind.indexOf('Z-SLED')===0) b.addEventListener('click', function(){popoutDiagram(zSledCard());});
+        else if(kind.indexOf('POP-UP')===0) b.addEventListener('click', function(){popoutDiagram(activePopCard());});
+      }
+    });
+  });
+
+  // ---- live solve: wire the DCS-calibrated engine (engine.py/popup.py port) into the sled ----
+  var el=document.getElementById('tgtElev'), qtySel=document.getElementById('qtySel');
+  var FRAG_CODE={'MK-82LD':'MK82LD','MK-82AIR':'MK82AIR','MK-84LD':'MK84LD','GBU-12':'GBU12','GBU-10':'GBU10'};
+  // CCIP gun/rocket min-recovery (MALT) defaults, ft AGL (76 vFS Z-diagrams); floor override wins
+  var MALT_DEF={LAS:75,TTS:75,LRS:300,HAS:1000,LAR:100,HAR:1000,LATR:1000,HATR:4500,HARR:10000};
+  // planned firing SLANT range per CCIP delivery (ft) -> sets release alt = slant*sin(dive), matched to the book sleds
+  var SLANT_DEF={LAS:3000,TTS:3000,LRS:9000,HAS:7000,LAR:4000,HAR:7000,LATR:7000,HATR:9000,HARR:12000};
+  var NMc=6076.12, AC={gw:36000,ref:36000};
+  // ---- DSMS profile naming (76 vFS convention) ----
+  var WPREFIX={'MK-82LD':'82','MK-82AIR':'A','MK-84LD':'84','BDU-33':'B2','BDU-50LD':'50','BDU-50HD':'50A','BDU-50LGB':'50L','GBU-12':'12','GBU-10':'10'};
+  var DCODE={LALD:'LD',LAHD:'HD',DB:'DB',HADB:'HA',HARB:'HB',VLD:'VL',LAT:'TK',MAT:'TK'};
+  function munLabel(m){ return m.c==='GAU-8/A'?'GUN':(m.c==='ROCKET'?'ROCKET':(m.c==='APKWS'?'APKWS':m.c)); }
+  function profileName(m,dv,type,qty,airburst,hofLetter){
+    var ds=isFinite(dv)?('0'+Math.round(Math.abs(dv))).slice(-2):'LV';
+    if(m.cat==='guns') return 'GN '+(isFinite(dv)?Math.round(dv):'')+type;                 // GN 30HAS
+    if(m.cat==='rockets') return (m.c==='APKWS'?'AGR':'RX')+' '+(isFinite(dv)?Math.round(dv):'')+type; // RX 30HAR / AGR 30HAR
+    var pre=(m.c==='CBU-87'||m.c==='CBU-97')?((m.c==='CBU-87'?'87':'97')+(hofLetter||'')):(WPREFIX[m.c]||m.c);
+    if(airburst) pre+='X';                                                                  // airburst X after weapon prefix (82X45DB2)
+    return pre+(pre.length>=3?'':' ')+ds+(DCODE[type]||type)+(qty||'');                     // 82 30DB6 / A 15HD2 / 87G45HA1
+  }
+  // planned ripple spacing (ft) by munition family and quantity (76 vFS planning card). Unlisted -> 70.
+  function rippleSpacing(mun,qty){
+    if(qty<=1) return 0;
+    if(mun==='MK-82LD'||mun==='BDU-50LD'||mun==='MK-82AIR'||mun==='BDU-50HD') return (qty===4||qty===6)?50:70;      // Sgl-2/3 @70, Sgl-4/6 @50
+    if(mun==='MK-84LD'||mun==='GBU-10'||mun==='GBU-12'||mun==='BDU-50LGB') return (qty===2)?100:70;                  // Sgl-2 @100
+    if(mun==='CBU-87') return (qty===2)?60:(qty===4)?30:70;                                                          // Sgl-2 @60, Sgl-4 @30
+    if(mun==='CBU-97') return 75;                                                                                     // different submunitions -> 75
+    return 70;
+  }
+  function hdg3(x){var v=Math.round(x)%360; if(v<0)v+=360; if(v===0)v=360; return ('00'+v).slice(-3);}
+  var BOMB_KEYS=['baseMsl','baseKft','baseDist','baseDistNm','baseKias','trkMsl','trkKft','aod','aodKft','ihp','ipp','itp','iaa','relMsl','relKft','relKias','recMsl','stick','dtof','altLost','abortMsl','abortKft','mtof','ht','xwFt','mils','pd','apex','pickleMsl','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
+    // side-profile fields
+    'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'];
+  function setF(o){document.querySelectorAll('[data-f]').forEach(function(n){var k=n.getAttribute('data-f');if(o[k]!==undefined)n.textContent=o[k];});}
+  function recompute(){
+    var e=parseFloat(el.value)||0;
+    document.querySelectorAll('.elev').forEach(function(n){n.textContent=Math.round(e);});
+    document.querySelectorAll('.elev2').forEach(function(n){n.textContent=Math.round(e);});
+    var m=MUN.find(function(x){return x.c===munSel.value;})||MUN[0];
+    var dv=parseFloat(diveSel.value), relKias=parseFloat(airSel.value)||325, qty=parseInt(qtySel.value,10)||1;
+    // base (roll-in) speed derived from release speed; the accel down the track/dive scales with dive
+    // angle (gravity component ~ sin(dive)): ~50 kt at 15 deg, more when steep. Floored at 250.
+    var baseKias=isFinite(dv)?Math.max(relKias-Math.min(130,Math.max(20,Math.round(190*Math.sin(Math.abs(dv)*Math.PI/180)))),250):relKias;
+    var floorOn=floorChk.checked && floorVal.value!=='' && parseFloat(floorVal.value)>0;
+    var minAlt=floorOn?parseFloat(floorVal.value):800;
+    var spacing=rippleSpacing(m.c,qty);
+    // DSMS profile name (incl. airburst X) + munition label; profile on the Z-sled top line, munition below
+    var airburst=(m.cat==='bombs' && nFuzeSel.value==='DSU-33' && nFuzeFg.style.display!=='none');
+    var pname=profileName(m,dv,typeSel.value,qty,airburst,hofSel?hofSel.value:'');
+    if(sledProfile) sledProfile.textContent=pname; if(sledName) sledName.textContent=munLabel(m);
+    var o={qty:qty, intv:spacing, minAlt:Math.round(minAlt), trackTime:(minAlt>=4500?5:3),
+           profName:pname, popTitle:(isFinite(dv)?dv:'')+'° '+typeSel.value};
+    var type=typeSel.value, isGun=m.cat==='guns', isRkt=m.cat==='rockets', isBomb=m.cat==='bombs';
+    // level/toss/loft and non-numeric angles have no ballistic solver here yet -> dashes
+    if(!isFinite(dv) || dv<3 || type==='LR' || (!isBomb&&!isGun&&!isRkt)){
+      o.xwUnits=(isGun||isRkt)?'MILS/KT':'FT/KT';
+      BOMB_KEYS.forEach(function(k){if(o[k]===undefined)o[k]='—';});
+      setF(o); updateBurstLabel(false); abortReason.textContent='—'; if(sledReason)sledReason.textContent='—'; return;
+    }
+    // ---- CCIP guns / rockets: DTOF + sight MILS are solved; AOD/IHP/IAA/IPP are N/A (no IP geometry) ----
+    if(isGun||isRkt){
+      var NA='N/A', mrad=dv*Math.PI/180;
+      var malt=floorOn?minAlt:(MALT_DEF[type]||1000);
+      var aLost=WDP.altitudeLost(relKias,dv);
+      var abortAgl=Math.ceil((malt+aLost+e)/100)*100-e;
+      // release = planned firing slant projected to altitude, but never below the recovery floor
+      var relAgl=Math.ceil(Math.max((SLANT_DEF[type]||5000)*Math.sin(mrad), abortAgl+100)/100)*100;
+      var atm=WDP.Atmos.forSurfaceTemp(e,15.0-0.0019812*e), tas=atm.tas(baseKias,e+relAgl);
+      var tt=malt>=4500?5:3, trkAgl=relAgl+tas*tt*Math.sin(mrad);
+      var kk=(malt>=4500||dv>=60)?70:(dv===45?60:50), baseAgl=trkAgl+kk*dv;
+      var sol=isGun ? WDP.solveStrafe(dv,relKias,e+relAgl,relAgl/Math.sin(mrad),AC)
+                    : WDP.solveRocket(dv,relKias,relAgl,e,AC,'M151');
+      // BASE DIST: horizontal distance from BASE point to target. For low-angle straight-ins (LRS/LAS/TTS/LAR) this is
+      // where the aircraft begins the dive; for pop deliveries (HAS/HAR/HATR/HARR) BASE is the apex of the pop and the
+      // same geometry applies from apex down the planned dive. Matches 76 vFS Battle Book Z-diagram "BASE/PUP NM" and
+      // the small BASE DIST number on the sled (e.g. GN 5LRS 0.9 kft -> 1.7 NM; RX 30HAR 5.8 kft -> 1.7 NM).
+      var baseDistFt=baseAgl/Math.tan(mrad);
+      o.baseMsl=Math.round(baseAgl+e); o.baseKft=((baseAgl+e)/1000).toFixed(1);
+      o.baseDist=Math.round(baseDistFt); o.baseDistNm=(baseDistFt/NMc).toFixed(1); o.baseKias=Math.round(baseKias);
+      o.trkMsl=Math.round(trkAgl+e); o.trkKft=((trkAgl+e)/1000).toFixed(1); o.aod=NA; o.aodKft=NA;
+      o.ihp=NA; o.ipp=NA; o.itp=NA; o.iaa=NA;
+      o.relMsl=Math.round(relAgl+e); o.relKft=((relAgl+e)/1000).toFixed(1); o.relKias=Math.round(relKias);
+      o.recMsl=Math.round(malt+e); o.minAlt=Math.round(malt); o.trackTime=tt;
+      o.stick=NA; o.dtof=sol.dtof.toFixed(1); o.altLost=Math.round(aLost);
+      o.abortMsl=Math.round(abortAgl+e); o.abortKft=((abortAgl+e)/1000).toFixed(1);
+      // H/T (HW+/TW−, MILS/KT sight depression) and XW (crosswind, MILS/KT sight depression) corrections.
+      // Values per 476 TTP 5.11.3: guns use 0.5 mils/kt for ≥30° HW/TW and ~0.1 for shallow; crosswinds
+      // ≈0.5 mils/kt across most slants. Rockets fly slower so corrections are slightly larger. These match the
+      // 76 vFS Battle Book Z-diagrams (e.g. GN 5LRS H/T 0.1 XW 0.8; GN 45HAS H/T 0.5; RX 30HAR H/T 0.5 XW 0.7).
+      var htMils=isGun ? (dv<20?0.1:(dv<30?0.3:(dv<45?0.4:0.5)))
+                       : (dv<10?0.1:(dv<20?0.3:(dv<30?0.4:(dv<45?0.5:0.6))));
+      var slantM=(relAgl/Math.sin(mrad))*0.3048;
+      var xwMils=Math.round((514.44*sol.dtof/slantM)*10)/10;
+      o.mtof=NA; o.ht=htMils.toFixed(1); o.xwFt=xwMils.toFixed(1); o.xwUnits='MILS/KT';
+      o.mils=Math.round(sol.mils); o.qty=NA; o.intv=NA;
+      ['pd','apex','pickleMsl','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
+       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]=NA;});
+      setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:false,entry:entrySel.value,sled:null,pop:null};
+      // Guns, rockets and APKWS carry no fuze (self-contained warhead/projectile) -> N/A on the Z-sled.
+      if(sledFuzeVal) sledFuzeVal.textContent='N/A';
+      abortReason.textContent=floorOn?'TRAINING RULES':'MIN ALT'; if(sledReason)sledReason.textContent=abortReason.textContent; return;
+    }
+    // DSU-33 nose fuze on a GP bomb = proximity airburst: ground CCIP sight is unchanged,
+    // but the weapon functions ~20 ft above the target, so the time-of-fall to function is shorter.
+    var HOB=20; updateBurstLabel(airburst);
+    var R=WDP.solveSled({code:FRAG_CODE[m.c]||'',code0:m.c,dive:dv,rel_agl:null,rel_kias:relKias,trk_kias:baseKias,base_kias:baseKias,qty:qty,spacing:spacing,tgt_elev:e,min_alt:minAlt,burst:airburst?HOB:0},AC);
+    o.baseMsl=Math.round(R.base_msl); o.baseKft=(R.base_msl/1000).toFixed(1); o.baseDist=Math.round(R.base_dist); o.baseDistNm=(R.base_dist/NMc).toFixed(1); o.baseKias=Math.round(baseKias);
+    o.trkMsl=Math.round(R.trk_msl); o.trkKft=(R.trk_msl/1000).toFixed(1); o.aod=Math.round(R.aod); o.aodKft=(R.aod/1000).toFixed(1);
+    o.ihp=Math.round(R.ihp); o.ipp=Math.round(R.ipp); o.itp=R.itp.toFixed(1); o.iaa=R.iaa.toFixed(1);
+    o.relMsl=Math.round(R.rel_msl); o.relKft=(R.rel_msl/1000).toFixed(1); o.relKias=Math.round(relKias); o.recMsl=Math.round(R.malt_msl);
+    // airburst functions HOB above ground -> shorten the DTOF by the burst time-saving (single-bomb basis), applied to the ripple DTOF
+    o.stick=Math.round((qty-1)*spacing); o.dtof=((airburst&&R.burst_tof!=null)?(R.dtof-(R.tof_first-R.burst_tof)):R.dtof).toFixed(1); o.altLost=Math.round(R.alt_lost);
+    o.abortMsl=Math.round(R.abort_msl); o.abortKft=(R.abort_msl/1000).toFixed(1);
+    o.mtof=(R.mtof_table!=null?R.mtof_table.toFixed(1):'—'); o.ht=R.ht.toFixed(1); o.xwFt=R.xw_ft.toFixed(1); o.xwUnits='FT/KT'; o.mils=Math.round(R.mils);
+    var isPop=/POP/.test(entrySel.value), indirect=/INDIRECT/.test(entrySel.value);
+    if(isPop){
+      var runIn=parseFloat(runinSel.value)||300;
+      // ingress to the pop-up / action point is flown at the base (roll-in) speed, not the release speed
+      var P=WDP.solvePopup({dive:dv,kias:baseKias,run_in_agl:runIn,tgt_elev:e,rel_agl:R.rel_agl,br:R.br,pop_type:indirect?'indirect':'direct'},AC);
+      o.climbDeg=Math.round(P.gamma_c); o.turnDeg=Math.round(P.turn_deg); o.offsetDeg=Math.round(P.offset_solved_deg);
+      var rh=((parseFloat(runHdg.value)||360)%360+360)%360, isL=(offDirSel.value!=='RIGHT' && offDirSel.value!=='R');
+      var oh=((rh+(isL?-1:1)*P.offset_solved_deg)%360+360)%360;
+      var ah=((oh+(isL?1:-1)*P.turn_deg)%360+360)%360;
+      o.runinHdg=hdg3(rh); o.offsetHdg=hdg3(oh); o.attackHdg=hdg3(ah);
+      o.actionNm=P.ip_to_ap_nm.toFixed(1); o.popTime=P.t_drive.toFixed(1);
+      o.pd=Math.round(P.pd_agl); o.apex=Math.round(P.apex_agl); o.pickleMsl=Math.round(P.pickle_agl+e);
+      o.ipNm=P.ip_nm.toFixed(1); o.popGs=Math.round(P.V0_ktas);
+      // ---- Side-profile fields -----------------------------------------------------------------
+      // Altitudes (AGL + MSL) at each waypoint of the pop trajectory, plus horizontal distances
+      // from the target along the attack-plane projection. The side-profile diagram card binds
+      // these via data-f attributes. Everything is rounded to whole feet / 0.1 NM.
+      o.runinAgl=Math.round(runIn);
+      o.actionAgl=Math.round(runIn); o.actionMsl=Math.round(runIn+e);
+      o.pupAgl=Math.round(runIn);   o.pupMsl=Math.round(runIn+e);
+      o.pdMsl=Math.round(P.pd_agl+e);
+      o.apexMsl=Math.round(P.apex_agl+e);
+      o.relAgl=Math.round(P.pickle_agl);
+      o.actionInplaneNm=P.action_inplane_nm.toFixed(1);
+      o.pupInplaneNm=P.pup_inplane_nm.toFixed(1);
+      o.pdpNm=P.pdp_nm.toFixed(1);
+      o.apexNm=P.apex_nm.toFixed(1);
+      o.relNm=P.rel_nm.toFixed(2);
+      // MRA sits 0.3-0.5 NM past the target along the attack line (estimated from TTP). Use a
+      // simple geometric approximation: horizontal distance covered during the SEM pull-out.
+      var tasRel=WDP.Atmos.forSurfaceTemp(e,15-0.0019812*e).tas(relKias,R.rel_msl);
+      var pulloutHoriz=(tasRel*1.68781*2.0)*Math.cos(dv*Math.PI/180);  // 2 sec @ release TAS, ground projection (ft)
+      o.mraNm=(Math.max(0, pulloutHoriz/6076.12 - 0.1)).toFixed(1);
+    } else {
+      o.pickleMsl=Math.round(R.rel_msl);
+      ['pd','apex','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
+       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]='—';});
+    }
+    setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:airburst,entry:entrySel.value,sled:R,pop:(typeof P!=='undefined'?P:null)};
+    abortReason.textContent=floorOn?'TRAINING RULES':R.abort_reason;
+    if(sledReason)sledReason.textContent=abortReason.textContent;
+  }
+  [munSel,typeSel,diveSel,airSel,runinSel,qtySel,entrySel,floorChk,nFuzeSel,tFuzeSel,offDirSel,runHdg].forEach(function(x){x.addEventListener('change',recompute);});
+  if(runHdg) runHdg.addEventListener('input',recompute);
+  floorVal.addEventListener('input',recompute);
+  el.addEventListener('input',recompute);
+
+  // initial profile: MK-82AIR, A 15HD2 (15 deg LAHD, 2-bomb)
+  typeSel.value='LAHD'; syncType(); diveSel.value='15'; setSEMdefault(); syncEntry(); airSel.value='350';
+  recompute();
+</script>
+</body>
+</html>
