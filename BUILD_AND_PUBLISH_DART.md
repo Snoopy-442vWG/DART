@@ -34,22 +34,26 @@ time; nothing here can break your working copy as long as you follow the
 > If Visual Studio 2022 is already on your PC from building JAFDTC, you
 > already have all of the above except maybe the Installer Projects extension.
 
-### Grab the source
+### Clone the source from GitHub
 
-1. **Make a backup.** Save `DART_Source.zip` somewhere safe (for example to
-   your Desktop) before unzipping it.
-2. **Unzip it.** Right-click `DART_Source.zip` → **Extract All…** → pick a
-   folder, e.g. `C:\Users\YOURNAME\Source\DART`. When Windows finishes you
-   should see this layout:
+1. Open **GitHub Desktop**. Menu **File → Clone repository…**.
+2. Click the **GitHub.com** tab, find **Snoopy-442vWG/DART**, click it.
+3. Under **Local path** pick an empty folder, e.g.
+   `C:\Users\YOURNAME\Documents\GitHub\DART`. Click **Clone**.
+4. Once the clone finishes, in GitHub Desktop click **Current branch**
+   (top middle) → tick **442-vWG-1.0.0**. This is the release branch —
+   the `v1.0.0` tag targets it, so you build from it.
+
+Your clone folder should contain this layout:
 
    ```
-   DART_Source\
+   DART\
      DART.sln                       (the Visual Studio solution)
      README.md
      CHANGELOG.md
-     VERSION.txt                    (what's currently "live" on GitHub)
      LICENSE                        (full GNU GPLv3 text — ships as-is)
      BUILD_AND_PUBLISH_DART.md      (this guide)
+     .gitignore                     (excludes bin/, obj/, .vs/, *.msi, etc.)
      DART\
        DART.csproj                  (the .NET project file)
        App.xaml, App.xaml.cs
@@ -64,7 +68,11 @@ time; nothing here can break your working copy as long as you follow the
          zsled_ref.png              (Z-sled reference diagram in the FAQ)
          popup_ref.png              (pop-up reference diagram in the FAQ)
          side_profile_base.png      (base image under the SIDE PROFILE card)
+     docs\ , prototype\ , tools\    (research and TTP notes — not built into the app)
    ```
+
+> `VERSION.txt` is not in the clone yet — you create it and commit it
+> **last**, after the release goes live on GitHub (Part 3B below).
 
 ### License
 
@@ -104,12 +112,22 @@ shows the **GPL-3.0** badge on the repo page.
 ### 1D. Try it from Visual Studio
 
 1. Press **Ctrl+F5** (menu **Debug → Start Without Debugging**).
-2. A window opens titled **DART — Delivery Analysis and Reference Tool** and
-   the tool loads.
-3. Click through a couple of munitions and make sure the Z-sled and pop-up
-   diagrams render. Open the **ABOUT** button (top-right under the window
-   controls) and the two **…DIAGRAM DEFINITIONS** buttons next to Z-SLED and
-   POP-UP DIAGRAM. Close the window when done.
+2. A window opens titled **DART — Delivery Analysis and Reference Tool**
+   and the tool loads.
+3. Click through a couple of munitions and make sure the Z-sled and
+   pop-up diagrams render. Spot-check these buttons:
+   - **ABOUT** (right side of the toolbar, under the window close button)
+     — opens the About dialog; confirm it shows **GPLv3**.
+   - **DEFINITION** (above the PROFILE NAME field in DELIVERY PARAMETERS)
+     — opens the profile-naming-convention modal.
+   - **Z-SLED DIAGRAM DEFINITIONS** and **POP-UP DIAGRAM DEFINITIONS**
+     (next to the Z-SLED and POP-UP DIAGRAM headers) — each opens its
+     reference-image modal.
+4. Pick **CBU-87** from the MUNITION dropdown. PROFILE NAME should start
+   `87G…` (default HOF G, 1800 ft, SPIN 3, 1000 RPM). Change the
+   **HOF** dropdown in WEAPON CONFIGURATION to **E** — the profile name
+   must update to `87E…` live. Pick **CBU-97** — profile defaults to
+   `97E…` (HOF E, 1200 ft, SPIN 1, 0 RPM). Close the window when done.
 
 > **If the window is blank or shows a WebView2 error:** install the
 > Microsoft Edge WebView2 Runtime from
@@ -175,10 +193,9 @@ window titled **File System (DART Installer)** showing **Application Folder**,
    - **Author** → `442 vWG by Snoopy`
    - **Manufacturer** → `442 vWG by Snoopy` (no `/` in the name)
    - **Manufacturer URL** → `https://github.com/Snoopy-442vWG/DART`
-     (change to your fork's URL)
    - **ProductName** → `DART`
    - **Title** → `DART Installer`
-   - **Version** → match `VERSION.txt` and `DART.csproj` (start at `1.0.0`)
+   - **Version** → match `DART.csproj` (`1.0.0` for this first release)
    - When Visual Studio asks about **ProductCode** / **PackageCode**,
      click **Yes**.
 4. Leave **InstallAllUsers** at `False` (per-user install; no admin needed).
@@ -213,77 +230,23 @@ window titled **File System (DART Installer)** showing **Application Folder**,
 
 ---
 
-## PART 3 — Put DART on GitHub (first time only)
+## PART 3 — Publish the GitHub release
 
-If you already have a `Snoopy-442vWG/DART` repository from an earlier try,
-skip to **3E**. GitHub Desktop should already be installed from your JAFDTC
-work.
+The repository (`Snoopy-442vWG/DART`), the `442-vWG-1.0.0` branch, and all the
+source are already on GitHub. Your `.msi` from Part 2 is the only new
+artifact that needs to get published.
 
-### 3A. Create an empty repository on GitHub
+### 3A. Draft the release and attach the installer
 
-1. In your browser go to <https://github.com/new>.
-2. **Repository name**: `DART`.
-3. **Owner**: your `Snoopy-442vWG` organization (or your personal account).
-4. **Description**:
-   `DART — Delivery Analysis & Reference Tool — DCS A-10C II weapons delivery planning`
-5. Pick **Public**.
-6. Do NOT tick **Add a README** / **Add .gitignore** / **Choose a license** —
-   we already have those files (and GitHub will detect `LICENSE` as GPL-3.0
-   automatically).
-7. Click **Create repository**.
-
-### 3B. Clone it to your computer
-
-1. Open **GitHub Desktop**. Menu **File → Clone repository…**.
-2. Click the **GitHub.com** tab, find **Snoopy-442vWG/DART**, click it.
-3. Under **Local path** pick a new empty folder, e.g.
-   `C:\Users\YOURNAME\Documents\GitHub\DART`. Click **Clone**.
-
-### 3C. Create the release branch
-
-1. In GitHub Desktop click **Current branch** (top middle) → **New branch**.
-2. Name: **442-vWG-1.0.0** (same convention as JAFDTC). Click **Create branch**.
-
-### 3D. Copy the source into the clone
-
-1. Open the extracted source folder (the one that contains `DART.sln`).
-2. Select everything inside it with **Ctrl+A**, copy with **Ctrl+C**.
-3. Open the GitHub clone folder
-   (GitHub Desktop: **Repository → Show in Explorer**).
-4. Paste with **Ctrl+V**. When Windows asks, click
-   **Replace the files in the destination**.
-5. **Do NOT copy any `bin`, `obj`, `.vs` folders or the built `.msi`.** If
-   GitHub Desktop shows them in the Changes list in the next step, untick
-   their checkboxes. (The `.gitignore` shipped with the source already
-   excludes them.)
-
-### 3E. Commit the code (without VERSION.txt)
-
-1. Go to GitHub Desktop. The left side lists **Changed files** (code, project
-   files, Resources folder with `index.html`, icons, reference images, this
-   guide, `LICENSE`, `README.md`, `CHANGELOG.md`).
-2. Click a few files to see what changed. Make sure **no** files from folders
-   named **bin**, **obj**, **.vs** and no **.msi** are in the list.
-3. Make sure **Current branch** (top) says **442-vWG-1.0.0**.
-4. If **VERSION.txt** is in the list, **untick its checkbox for now** — it
-   goes up last, after the installer is on GitHub (Part 3G).
-5. Bottom left, in **Summary** type: `DART 1.0.0: initial release`.
-6. Click the blue **Commit to 442-vWG-1.0.0** button, then **Publish branch**
-   (or **Push origin** on later versions).
-
-### 3F. Create the release that holds the installer
-
-This is what the "Download" button downloads, so it has to exist before
-VERSION.txt.
-
-1. Open `https://github.com/Snoopy-442vWG/DART`. Click **Releases** (right
+1. Open <https://github.com/Snoopy-442vWG/DART>. Click **Releases** (right
    side) → **Draft a new release** (or **Create a new release**).
-2. **Choose a tag**: type **v1.0.0** exactly (lowercase **v**, then **1.0.0**).
-   Click **Create new tag: v1.0.0 on publish**.
+2. **Choose a tag**: type **v1.0.0** exactly (lowercase **v**, then
+   **1.0.0**). Click **Create new tag: v1.0.0 on publish**.
 3. **Target**: choose **442-vWG-1.0.0**.
 4. **Release title**: `DART 1.0.0`.
-5. **Description**: open `CHANGELOG.md` in Notepad, copy everything, paste it
-   in. (The CHANGELOG's Packaging section already states the GPLv3 license.)
+5. **Description**: open `CHANGELOG.md` from your clone in Notepad, copy
+   everything, paste it in. (The CHANGELOG's Packaging section already
+   states the GPLv3 license.)
 6. Drag **DART Installer.msi** (from Part 2F) into the box that says
    "Attach binaries by dropping them here". Wait for the upload bar to
    finish. **Do not rename the file.** (GitHub shows it as
@@ -294,16 +257,20 @@ VERSION.txt.
    **DART.Installer.msi**, copy the link address; it should be
    `https://github.com/Snoopy-442vWG/DART/releases/download/v1.0.0/DART.Installer.msi`.
 
-### 3G. Upload VERSION.txt LAST
+### 3B. Create and commit VERSION.txt LAST
 
 DART does not have an auto-update check yet (we can add one later like
-JAFDTC's), but keeping `VERSION.txt` on the branch makes it easy to tell at a
-glance what is live.
+JAFDTC's), but keeping `VERSION.txt` on the branch makes it easy to tell at
+a glance what is live.
 
-1. Make sure **Current branch** says **442-vWG-1.0.0**.
-2. In Changes, tick **VERSION.txt**.
-3. In **Summary** type: `Version 1.0.0`.
-4. Click the blue **Commit to 442-vWG-1.0.0**, then **Push origin**.
+1. In your clone folder, open Notepad, type `v1.0.0`, and **Save As**
+   `VERSION.txt` at the top of the clone (next to `DART.sln`). Set
+   "Save as type" to **All Files** so Notepad doesn't add `.txt.txt`.
+2. Back in GitHub Desktop, confirm **Current branch** says
+   **442-vWG-1.0.0**.
+3. In Changes, tick **VERSION.txt** (it will show as a new file).
+4. In **Summary** type: `Version 1.0.0`.
+5. Click the blue **Commit to 442-vWG-1.0.0**, then **Push origin**.
 
 ---
 
