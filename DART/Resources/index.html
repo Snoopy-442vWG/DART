@@ -982,7 +982,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     {c:'MK-82AIR',  cat:'bombs',  d:'500 LB GP — HIGH DRAG'},
     {c:'MK-84LD',   cat:'bombs',  d:'2000 LB GP — LOW DRAG'},
     {c:'CBU-87',    cat:'bombs',  d:'CEM CLUSTER', cbu:{hof:'G',hofFt:1800,spin:3,spinRpm:1000,timer:'S',timerS:'2.23',mode:'RS/2'}},
-    {c:'CBU-97',    cat:'bombs',  d:'SFW CLUSTER', cbu:{hof:'E',hofFt:1200,spin:1,spinRpm:0,timer:'S',timerS:'2.23',mode:'RS/2'}},
+    {c:'CBU-97',    cat:'bombs',  d:'SFW CLUSTER', cbu:{hof:'G',hofFt:1800,spin:1,spinRpm:0,timer:'S',timerS:'2.23',mode:'RS/2'}},
     {c:'GBU-12',    cat:'bombs',  d:'500 LB PAVEWAY II LGB'},
     {c:'GBU-10',    cat:'bombs',  d:'2000 LB PAVEWAY II LGB'},
     {c:'BDU-33',    cat:'bombs',  d:'PRACTICE BOMB'},
@@ -1049,7 +1049,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   fill(spinSel,[1,2,3,4,5,6],3); fill(timerSel,['S'],'S');
   fill(airSel,[275,300,325,350,375,400,420],325);
   fill(runinSel,[100,200,300,400,500],300);
-  hofSel.addEventListener('change',function(){hofFt.textContent=HOF_FT[hofSel.value];});
+  hofSel.addEventListener('change',function(){hofFt.textContent=HOF_FT[hofSel.value]; recompute();});
   spinSel.addEventListener('change',function(){spinRpm.textContent=SPIN_RPM[spinSel.value];});
   timerSel.addEventListener('change',function(){timerSec.textContent=TIMER_SEC[timerSel.value]||'';});
   // Run-in Alt only for pop-up entries
