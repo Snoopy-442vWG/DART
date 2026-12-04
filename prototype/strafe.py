@@ -1,4 +1,4 @@
-"""GAU-8 strafe ballistics for WDP.
+"""GAU-8 strafe ballistics for DART.
 
 Bullet: DCS GAU8_30_AP -- muzzle 1080 m/s, mass 0.36 kg, caliber 30 mm. Drag uses
 the DCS shell cx law {Cd0_sub, Cd0_peak, steep_before, Cd0_super, steep_after} =

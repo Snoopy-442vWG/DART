@@ -1,5 +1,6 @@
 --[[ ==================================================================================================================
-  WDP drop logger -- records weapon releases and impacts to dcs.log for calibrating WDP.
+  DART drop logger -- records weapon releases and impacts to dcs.log for calibrating DART.
+  (DART was called WDP; the file name and the "WDP," log prefix are kept so existing missions and logs still work.)
 
   HOW TO USE
     1. Mission Editor: add a trigger  ONCE  /  TIME MORE (1)  /  DO SCRIPT FILE  ->  wdp_droplog.lua
@@ -168,5 +169,5 @@ end
 
 world.addEventHandler(handler)
 writeHeaders()
-trigger.action.outText("WDP drop logger running -- releases/impacts are written to dcs.log", 10)
-env.info("WDP,START,WDP drop logger v2")
+trigger.action.outText("DART drop logger running -- releases/impacts are written to dcs.log", 10)
+env.info("WDP,START,DART drop logger v2")

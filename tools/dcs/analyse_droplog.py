@@ -1,4 +1,4 @@
-"""Analyse WDP drop-logger lines from dcs.log.
+"""Analyse DART drop-logger lines from dcs.log.
 
 usage: python analyse_droplog.py dcs.log
 
@@ -6,7 +6,7 @@ For each weapon it checks:
   drag      - fly the model from the first in-flight sample (0.5 s after release) to impact, compare
   ejection  - ejector velocity that best reproduces the bomb's position/velocity 0.5 s after release
   full      - fly the model from the jet's release state (velocity + ejection) to impact, compare
-  AoA       - logged angle of attack vs WDP's A-10 model
+  AoA       - logged angle of attack vs DART's A-10 model
 """
 import sys, os, math, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "prototype"))
@@ -139,7 +139,7 @@ def main(path):
                   f"{im['tof']:5.2f} {tof:5.2f} {im['range_m'] * FT:6.0f} {de[0]:10.1f} {miss:10.1f}")
         out[name] = dict(cd_scale=cd, eject=vej, drag_rms=rms)
     # ---- AoA vs model
-    print("\n=== AoA (logged) vs WDP model at nz = cos(dive), 36,000 lb reference")
+    print("\n=== AoA (logged) vs DART model at nz = cos(dive), 36,000 lb reference")
     ac = Aircraft(aoa_bias=20, aoa_scale=0.8)
     for s, r in sorted(rel.items()):
         T, P = r["temp_k"], r["press_pa"]

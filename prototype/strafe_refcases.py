@@ -16,7 +16,7 @@ DCS GAU-8 (dcs-lua-datamine 2.9.32, _G/.../shells/GAU8_30_*):
     -> subsonic 0.5, transonic peak 0.8, SUPERSONIC 0.08 (bullet flies supersonic most of the way).
   The exact ED analytic form is unpublished (tuned to match TOF + terminal
   velocity), so the bullet Cd(Mach) is MEASURED from a Tacview gun-burst trace,
-  not computed from these anchors. (The WDP drop logger cannot trace bullets --
+  not computed from these anchors. (The DART drop logger cannot trace bullets --
   gun rounds are not scriptable weapon objects; Tacview records them.)
 
 Delivery types (3-3 5.11.2): LAS low-angle strafe (<=15, hard targets, cease 3000 ft),
