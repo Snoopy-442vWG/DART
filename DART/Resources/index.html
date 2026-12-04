@@ -1299,13 +1299,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   // Munition IDs confirmed from a JAFDTC v1.5.3 example export (DSMS_EXPORT_EXAMPLE.jafdtc)
   // and the user's own Snoopy_76vFS.jafdtc config. CustomProfile keys use "<id>|<profileName>".
   var JAFDTC_MUN_ID={
-    'CBU-87':1, 'CBU-97':2, 'CBU-103':3, 'CBU-105':4,
-    'GBU-10':5, 'GBU-12':6, 'GBU-31':7, 'GBU-38':8, 'GBU-54':9,
-    'M151':10, 'M282':11, 'AGM-65':12, 'AGM-65L':13,
-    // v1.5.3 additions (unguided drops + practice munitions)
+    // Only the munitions DART actually supports. JAFDTC v1.5.3's enum also has
+    // IDs 3,4 (CBU-103/105), 7,8,9 (GBU-31/38/54), 10-13 (M151/M282/AGM-65/L)
+    // and 21 (GAU-8 gun) which DART does not use — see README "Weapon calibration".
+    'CBU-87':1, 'CBU-97':2,
+    'GBU-10':5, 'GBU-12':6,
     'MK-82LD':14, 'MK-82AIR':15, 'MK-84LD':16,
     'BDU-33':17, 'BDU-50LD':18, 'BDU-50HD':19, 'BDU-50LGB':20
-    // ID 21 is the GAU-8 gun slot in v1.5.3 but has no custom-profile use yet
   };
   var JAFDTC_SEM={CLM:'1', TLT:'3', TRN:'2'};
   var JAFDTC_HOF={A:'0',B:'1',C:'2',D:'3',E:'4',F:'5',G:'6',H:'7',J:'8',K:'9'};
@@ -1352,7 +1352,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
       DesTOF:'', MinAlt:'', MinTOF:'', HDTOF:'', LDTOF:''
     };
     // CBU HOF/RPM come off the WEAPON CONFIG dropdowns on this run.
-    if(m.c==='CBU-87' || m.c==='CBU-97' || m.c==='CBU-103' || m.c==='CBU-105'){
+    if(m.c==='CBU-87' || m.c==='CBU-97'){
       p.HOFOption = JAFDTC_HOF[hofSel.value] || '6';
       p.RPMOption = JAFDTC_RPM[spinSel.value] || '3';
     } else if(m.cat==='bombs' && nFuzeFg.style.display!=='none'){
