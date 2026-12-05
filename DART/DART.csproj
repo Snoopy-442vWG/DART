@@ -23,6 +23,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- DART.ico is embedded in the assembly as a WPF Resource so the Window
+         Icon="Resources/DART.ico" lookup in MainWindow.xaml finds it at runtime.
+         It is NOT auto-copied to the output folder from this build action, but
+         the installer in DART Installer\ picks it up straight from the source
+         tree for AddRemoveProgramsIcon, so nothing else needs to change. -->
+    <None Remove="Resources\DART.ico" />
+    <Resource Include="Resources\DART.ico" />
+
+    <!-- All other files under Resources\ ship as loose content next to the
+         DART.exe so the WebView2 host can load index.html and the images. -->
     <None Update="Resources\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
