@@ -672,6 +672,18 @@
   </div>
 </div>
 
+<!-- In-app dialog (replaces the native dart.local says alert/confirm) -->
+<div class="ovl" id="dartDlgOvl" style="z-index:100">
+  <div class="modal" style="width:min(460px,92vw)">
+    <div class="mtitle"><span class="mk" id="dartDlgTitle">DART</span></div>
+    <div class="mbody" id="dartDlgBody" style="font-size:13px;padding:14px 16px;line-height:1.5"></div>
+    <div class="mfoot"><span style="flex:1"></span>
+      <button class="btn" id="dartDlgCancel" style="display:none">Cancel</button>
+      <button class="btn accent" id="dartDlgOk">OK</button>
+    </div>
+  </div>
+</div>
+
 <div class="ovl" id="savedOvl">
   <div class="modal">
     <div class="mtitle"><span class="mk">Saved Profiles — Export to JAFDTC</span>
@@ -1179,13 +1191,9 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   syncMunition();
 
   // ---- saved profiles review (export set for JAFDTC) ----
-  var SAVED_SEED=[
-    {mun:'BDU-33',  profiles:[['B2 15LD1','15° LALD · 1'],['B2 15LD2','15° LALD · 2'],['B2 20LD1','20° LALD · 1']]},
-    {mun:'MK-82LD', profiles:[['82 30DB1','30° DB · 1'],['82 45DB1','45° DB · 1']]},
-    {mun:'CBU-87',  profiles:[['87E45HA1','45° HADB · HOF E · 1']]},
-    {mun:'GBU-12',  profiles:[['12 30HA1','30° HADB · 1']]},
-    {mun:'GAU-8/A', profiles:[['GN 10LAS','10° Low Angle Strafe'],['GN 30HAS','30° High Angle Strafe']]}
-  ];
+  // Fresh installs start with an empty list; users build it up with the
+  // Save Profile button in the WEAPON CONFIGURATION header.
+  var SAVED_SEED=[];
   var SAVED;
   function loadSaved(){
     try{
@@ -1225,15 +1233,17 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var gi=parseInt(btn.getAttribute('data-g'),10), pi=parseInt(btn.getAttribute('data-p'),10);
     var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
     var name=g.profiles[pi][0];
-    if(!confirm('Delete saved profile "'+name+'"?')) return;
-    g.profiles.splice(pi,1);
-    if(g.profiles.length===0) SAVED.splice(gi,1);
-    persistSaved(); buildSaved();
+    dartConfirm('Delete saved profile "'+name+'"?', 'Delete profile', function(){
+      g.profiles.splice(pi,1);
+      if(g.profiles.length===0) SAVED.splice(gi,1);
+      persistSaved(); buildSaved();
+    });
   });
   savedDeleteAll.addEventListener('click', function(){
     if(SAVED.length===0) return;
-    if(!confirm('Delete ALL saved profiles? This cannot be undone.')) return;
-    SAVED=[]; persistSaved(); buildSaved();
+    dartConfirm('Delete ALL saved profiles? This cannot be undone.', 'Delete all profiles', function(){
+      SAVED=[]; persistSaved(); buildSaved();
+    });
   });
   function showSaved(v){ savedOvl.classList.toggle('on', v); }
   savedBtn.addEventListener('click',function(){showSaved(true);});
@@ -1264,6 +1274,31 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     _dlPromise = (window.claude && claude.use) ? claude.use('downloads') : Promise.resolve(null);
     return _dlPromise;
   }
+  // Custom in-app alert / confirm — avoids WebView2's native "dart.local says"
+  // dialog chrome. Non-blocking (callback-style).
+  function dartDialog(opts){
+    var ovl=document.getElementById('dartDlgOvl');
+    var tt=document.getElementById('dartDlgTitle');
+    var bd=document.getElementById('dartDlgBody');
+    var ok=document.getElementById('dartDlgOk');
+    var cn=document.getElementById('dartDlgCancel');
+    if(!ovl||!ok){ // dialog markup missing — fall back to native so we don't silently swallow
+      if(opts.confirm){ if(window.confirm(opts.message||'')){ opts.onYes && opts.onYes(); } else { opts.onNo && opts.onNo(); } }
+      else { window.alert(opts.message||''); opts.onYes && opts.onYes(); }
+      return;
+    }
+    tt.textContent=opts.title||'DART';
+    bd.textContent=opts.message||'';
+    ok.textContent=opts.okLabel||'OK';
+    cn.style.display=opts.confirm?'':'none';
+    ovl.classList.add('on');
+    function close(){ ovl.classList.remove('on'); ok.onclick=null; cn.onclick=null; }
+    ok.onclick=function(){ close(); if(opts.onYes) opts.onYes(); };
+    cn.onclick=function(){ close(); if(opts.onNo) opts.onNo(); };
+  }
+  function dartAlert(message, title){ dartDialog({message:message, title:title||'DART', confirm:false}); }
+  function dartConfirm(message, title, onYes, onNo){ dartDialog({message:message, title:title||'Confirm', confirm:true, okLabel:'Yes', onYes:onYes, onNo:onNo}); }
+
   function showSaveToast(filename){
     var t=document.getElementById('saveToast');
     if(!t){ t=document.createElement('div'); t.id='saveToast'; t.className='save-toast'; document.body.appendChild(t); }
@@ -1281,9 +1316,9 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
           showSaveToast(filename);
         }).catch(function(err){
           if(err && err.code==='declined') return;
-          if(err && err.code==='too_large') alert('File too large to save ('+(blob.size||0)+' bytes).');
-          else if(err && err.code) alert('Save failed: '+err.code+(err.message?': '+err.message:''));
-          else alert('Save failed.');
+          if(err && err.code==='too_large') dartAlert('File too large to save ('+(blob.size||0)+' bytes).');
+          else if(err && err.code) dartAlert('Save failed: '+err.code+(err.message?': '+err.message:''));
+          else dartAlert('Save failed.');
         });
         return;
       }
@@ -1301,12 +1336,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
           try{ URL.revokeObjectURL(url); }catch(e){}
         }, 150);
       }catch(e){
-        alert('Save failed: '+(e && e.message ? e.message : e));
+        dartAlert('Save failed: '+(e && e.message ? e.message : e));
       }
     });
   }
   function svgToPng(svgEl, filename, scale){
-    if(!svgEl){ alert('Diagram not available'); return; }
+    if(!svgEl){ dartAlert('Diagram not available'); return; }
     scale=scale||2;
     var clone=svgEl.cloneNode(true);
     clone.removeAttribute('style');
@@ -1357,9 +1392,9 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
         ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
         ctx.drawImage(img,0,0,c.width,c.height);
         URL.revokeObjectURL(url);
-        c.toBlob(function(b){ if(!b){alert('PNG encode failed');return;} triggerDownload(b,filename); }, 'image/png');
+        c.toBlob(function(b){ if(!b){dartAlert('PNG encode failed');return;} triggerDownload(b,filename); }, 'image/png');
       };
-      img.onerror=function(){ URL.revokeObjectURL(url); alert('Could not render SVG to PNG — some embedded assets may not have loaded.'); };
+      img.onerror=function(){ URL.revokeObjectURL(url); dartAlert('Could not render SVG to PNG — some embedded assets may not have loaded.'); };
       img.src=url;
     });
   }
@@ -1376,12 +1411,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   }
   function downloadZSledPng(){ svgToPng(zSledCard(), profileSlug()+'_zsled.png'); }
   function downloadPopPng(){
-    var c=activePopCard(); if(!c){ alert('No pop-up diagram for this entry'); return; }
+    var c=activePopCard(); if(!c){ dartAlert('No pop-up diagram for this entry'); return; }
     svgToPng(c, profileSlug()+'_pop.png');
   }
   function sideProfileCard(){ return document.querySelector('.card-side'); }
   function downloadSidePng(){
-    var c=sideProfileCard(); if(!c || c.closest('[style*="display:none"]') || getComputedStyle(c).display==='none'){ alert('Side profile only available for pop-up entries'); return; }
+    var c=sideProfileCard(); if(!c || c.closest('[style*="display:none"]') || getComputedStyle(c).display==='none'){ dartAlert('Side profile only available for pop-up entries'); return; }
     svgToPng(c, profileSlug()+'_side.png');
   }
   // side-profile buttons (download + pop-out). Both the IIFE below and the
@@ -1397,7 +1432,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var po=document.getElementById('sidePopBtn'); if(po && !po.__wired){po.__wired=true; po.addEventListener('click', function(){popoutDiagram(sideProfileCard());});}
   })();
   function popoutDiagram(svgEl){
-    if(!svgEl){ alert('Diagram not available'); return; }
+    if(!svgEl){ dartAlert('Diagram not available'); return; }
     var clone=svgEl.cloneNode(true); clone.removeAttribute('style');
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
     var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
@@ -1428,7 +1463,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var winW=Math.min(maxW, Math.round(vbW*scale)+20),
         winH=Math.min(maxH, Math.round(vbH*scale)+80);
     var w=window.open('about:blank','_blank','width='+winW+',height='+winH);
-    if(!w){ alert('Popup blocked — allow popups to use Pop-out'); return; }
+    if(!w){ dartAlert('Popup blocked — allow popups to use Pop-out'); return; }
     w.document.open(); w.document.write(html); w.document.close();
     try{ w.document.title = winTitle; }catch(e){}
   }
@@ -1553,7 +1588,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
       custom[id+'|'+entry.profileName] = entry.profile;
     });
     if(skipped.length){
-      alert('Munition'+(skipped.length>1?'s':'')+' not exportable to JAFDTC — skipped: '+skipped.join(', ')+
+      dartAlert('Munition'+(skipped.length>1?'s':'')+' not exportable to JAFDTC — skipped: '+skipped.join(', ')+
             '\n\nGuns, unguided rockets and APKWS have no DSMS profile fields JAFDTC can update.');
     }
     // Seed every known munition slot (IDs 1–21) with v1.5.3 defaults.
@@ -1587,7 +1622,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
 
   function exportCurrentToJafdtc(){
     var e=buildCurrentEntry();
-    if(!e){ alert('Change any field once to let DART solve a profile before exporting.'); return; }
+    if(!e){ dartAlert('Change any field once to let DART solve a profile before exporting.'); return; }
     var payload=buildJafdtcExport([e]);
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;  // alert already shown
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -1627,7 +1662,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
         entries.push(buildSavedJafdtcEntry(g.mun, row[0]));
       });
     });
-    if(entries.length===0){ alert('No saved profiles to export.'); return; }
+    if(entries.length===0){ dartAlert('No saved profiles to export.'); return; }
     var payload=buildJafdtcExport(entries);   // skips GAU-8 / rocket / APKWS with warning
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -1651,10 +1686,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   // the munition, prompts to overwrite.
   function saveCurrentProfile(){
     var L=window.DART_LAST;
-    if(!L||!L.m||!L.o){ alert('Change any field once to let DART solve a profile before saving.'); return; }
+    if(!L||!L.m||!L.o){ dartAlert('Change any field once to let DART solve a profile before saving.'); return; }
     var mun=L.m.c;
     var name=((L.o.profName||'')+'').trim();
-    if(!name){ alert('Current profile has no name yet.'); return; }
+    if(!name){ dartAlert('Current profile has no name yet.'); return; }
     var dv=parseFloat(diveSel.value);
     var qty=parseInt(qtySel.value,10)||1;
     var typeCode=typeSel.value||'';
@@ -1669,15 +1704,16 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     if(!group){ group={mun:mun, profiles:[]}; SAVED.push(group); }
     var existing=-1;
     for(var j=0;j<group.profiles.length;j++){ if(group.profiles[j][0]===name){ existing=j; break; } }
+    function finish(){ persistSaved(); buildSaved(); showSaveToast('Saved profile: '+name); }
     if(existing>=0){
-      if(!confirm('"'+name+'" already exists under '+mun+'. Overwrite?')) return;
-      group.profiles[existing]=[name, desc];
+      dartConfirm('"'+name+'" already exists under '+mun+'. Overwrite?', 'Overwrite profile', function(){
+        group.profiles[existing]=[name, desc];
+        finish();
+      });
     } else {
       group.profiles.push([name, desc]);
+      finish();
     }
-    persistSaved();
-    buildSaved();
-    showSaveToast('Saved profile: '+name);
   }
   var _saveProfBtn=document.getElementById('saveProfileBtn');
   if(_saveProfBtn) _saveProfBtn.addEventListener('click', saveCurrentProfile);
