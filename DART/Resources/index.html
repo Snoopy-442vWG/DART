@@ -1546,7 +1546,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var custom={}, skipped=[];
     profileList.forEach(function(entry){
       var id = JAFDTC_MUN_ID[entry.munition];
-      if(!id){ skipped.push(entry.munition); return; }
+      if(!id){
+        if(skipped.indexOf(entry.munition)<0) skipped.push(entry.munition);
+        return;
+      }
       custom[id+'|'+entry.profileName] = entry.profile;
     });
     if(skipped.length){
@@ -1590,10 +1593,42 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     triggerDownload(blob, profileSlug()+'.jafdtc');
   }
+  // Build a JAFDTC CustomProfile entry for a Saved Profiles row. The saved
+  // list stores only the munition, profile name and description — not the full
+  // solved sled — so we populate the JAFDTC v1.5.3 jet defaults and parse the
+  // release quantity from the last digit of the profile name (e.g. "82 30DB2"
+  // → RippleQty 2). The pilot can refine any single profile in JAFDTC itself
+  // after import. For the current solve with live DTOF / MinAlt, use the
+  // toolbar / card Export to JAFDTC instead.
+  function buildSavedJafdtcEntry(mun, name){
+    var p={
+      AutoLase:'False', LaseSeconds:'0', DeliveryMode:'',
+      EscapeManeuver:'1',   // CLM
+      ReleaseMode:'0', RippleQty:'1', RippleFt:'75',
+      HOFOption:'6', RPMOption:'3', FuzeOption:'0',
+      ImpactAzimuth:'', ImpactAngle:'',
+      DesTOF:'', MinAlt:'', MinTOF:'', HDTOF:'', LDTOF:''
+    };
+    if(mun.indexOf('GBU')===0 || mun==='BDU-50LGB'){
+      p.DeliveryMode='1'; p.AutoLase='True'; p.LaseSeconds='12';
+    }
+    var qm=name.match(/(\d)\s*$/);
+    if(qm){
+      var qty=parseInt(qm[1],10);
+      p.RippleQty=String(qty);
+      if(qty>1) p.ReleaseMode='2';
+    }
+    return { munition:mun, profileName:name, profile:p };
+  }
   function exportSavedToJafdtc(){
-    var e=buildCurrentEntry();
-    if(!e){ alert('Change any field once to let DART solve a profile before exporting.'); return; }
-    var payload=buildJafdtcExport([e]);
+    var entries=[];
+    SAVED.forEach(function(g){
+      g.profiles.forEach(function(row){
+        entries.push(buildSavedJafdtcEntry(g.mun, row[0]));
+      });
+    });
+    if(entries.length===0){ alert('No saved profiles to export.'); return; }
+    var payload=buildJafdtcExport(entries);   // skips GAU-8 / rocket / APKWS with warning
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     triggerDownload(blob, 'DART_profiles.jafdtc');
