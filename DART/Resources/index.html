@@ -1268,13 +1268,31 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   }
   function triggerDownload(blob, filename){
     getDownloads().then(function(dl){
-      if(!dl){ alert('Downloads not available in this view.'); return; }
-      dl.save({filename:filename, data:blob}).catch(function(err){
-        if(err && err.code==='declined') return;
-        if(err && err.code==='too_large') alert('File too large to save ('+(blob.size||0)+' bytes).');
-        else if(err && err.code) alert('Save failed: '+err.code+(err.message?': '+err.message:''));
-        else alert('Save failed.');
-      });
+      // Running inside the claude.ai artifact sandbox? Use the Claude SDK.
+      if(dl){
+        dl.save({filename:filename, data:blob}).catch(function(err){
+          if(err && err.code==='declined') return;
+          if(err && err.code==='too_large') alert('File too large to save ('+(blob.size||0)+' bytes).');
+          else if(err && err.code) alert('Save failed: '+err.code+(err.message?': '+err.message:''));
+          else alert('Save failed.');
+        });
+        return;
+      }
+      // Standalone browser / WebView2 (the Windows DART app): use the HTML5
+      // anchor-download pattern — the host app lets WebView2 prompt for Save As.
+      try{
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=filename; a.style.display='none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){
+          try{ document.body.removeChild(a); }catch(e){}
+          try{ URL.revokeObjectURL(url); }catch(e){}
+        }, 150);
+      }catch(e){
+        alert('Save failed: '+(e && e.message ? e.message : e));
+      }
     });
   }
   function svgToPng(svgEl, filename, scale){
