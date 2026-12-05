@@ -1,6 +1,6 @@
-# Mk-82 LD prototype vs 23FG Battle Book (CWDS)
+# Mk-82 LD prototype vs reference sleds
 
-Conditions (from 23FG assumptions): 36,000 lb, 20 °C, 1,500 ft target elevation (2,429 ft density altitude). Each cell is **prototype / CWDS**. Altitudes and distances are AGL in thousands of feet.
+Conditions: 36,000 lb, 20 °C, 1,500 ft target elevation (2,429 ft density altitude). Each cell is **prototype / reference**. Altitudes and distances are AGL in thousands of feet.
 
 | Profile | Base | Base dist | Track | AOD | BR | DTOF | Mils | IHP | IPP | IAA | XW (mil/kt) | H/T (mil/kt) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

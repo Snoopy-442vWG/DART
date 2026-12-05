@@ -1,7 +1,7 @@
 """GAU-8 strafe reference sleds, transcribed from the 76 vFS A-10C Battle Book
-("GAU-8 Z Diagrams"). Real-world / CWDS planning numbers -- the DCS gun will
-differ (muzzle velocity and drag), the same way DCS bombs ran ~20-40 mils below
-the book. Kept as the reference target for the strafe model.
+("GAU-8 Z Diagrams"). Real-world planning numbers -- the DCS gun will differ
+(muzzle velocity and drag), the same way DCS bombs ran ~20-40 mils below the
+book. Kept as the reference target for the strafe model.
 
 Guns differ from bombs on the card: AOD / IHP / IAA = NA (the pipper is the
 sight, there is no bomb aim-off), FUZ = NA, Qty/Int = 0. The key outputs are the
@@ -40,4 +40,4 @@ STRAFE_REF = [
 ]
 # Note: Mils/IPP (sight depression) rises with slant range for LRS (6K->46, 9K->55,
 # 12K->62). HAS mils ~45-48. These are the numbers the DCS gun model must reproduce
-# (expect a DCS-vs-CWDS offset, pending the Tacview measurement).
+# (expect a DCS-vs-reference offset, pending the Tacview measurement).

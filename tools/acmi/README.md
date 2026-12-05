@@ -19,6 +19,6 @@ python calibrate.py drops.json
 | Angle of attack | Not calibrated: the recording has no G or gross weight. Measured pitch − flight path ranged 18–65 mils. Needs the controlled test drops (`tools/dcs/`). |
 | BDU-50LD vs Mk-82 | Fly the same in DCS (one model fits both). |
 
-Effect on a sled (1,500 ft target, 20 °C): with the DCS calibration bombs carry ~60 ft further than the CWDS
-(real-world) numbers, so total mils come out ~8 mils lower than the battle books, e.g. 82 30DB1 191 → 183,
-82 45DB2 177 → 169. DTOF is unchanged within 0.05 s.
+Effect on a sled (1,500 ft target, 20 °C): with the DCS calibration bombs carry ~60 ft further than the
+real-world reference numbers, so total mils come out ~8 mils lower than the battle books, e.g. 82 30DB1
+191 → 183, 82 45DB2 177 → 169. DTOF is unchanged within 0.05 s.

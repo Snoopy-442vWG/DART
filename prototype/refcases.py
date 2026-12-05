@@ -1,9 +1,9 @@
-"""Reference sleds transcribed from 23FG A-10 Battle Book (CWDS-derived), MK-82LD CCIP pp 1-12/1-13.
+"""Reference sleds for MK-82LD CCIP delivery.
 Conditions: 36,000 lb GW, 20 C, 1,500 ft target elevation (2,429 ft TDA). Altitudes AGL.
 Fields: name, dive, qty, spacing_ft, rel_alt(K ft), rel_kias, trk_alt, trk_kias, base_alt, base_kias,
         base_nm, base_kft, dtof, mils, ht, xw, aod(Kft), iaa, itp, ipp, ihp, br(Kft)
 """
-CWDS_MK82LD = [
+REF_MK82LD = [
  # 20 LALD
  ("82 20LD1",20,1, 0,1.9,325,2.5,300,3.5,275,1.3,7.7,6.2,218,1.7,2.7,1.9,7,27,50,168,3.3),
  ("82 20LD2",20,2,70,2.3,325,2.9,300,3.9,275,1.4,8.3,7.1,234,1.7,2.7,2.5,8,28,49,185,3.9),
@@ -31,4 +31,4 @@ CWDS_MK82LD = [
 ]
 FIELDS = "name dive qty sp rel rel_kias trk trk_kias base base_kias base_nm base_kft dtof mils ht xw aod iaa itp ipp ihp br".split()
 def cases():
-    return [dict(zip(FIELDS, c)) for c in CWDS_MK82LD]
+    return [dict(zip(FIELDS, c)) for c in REF_MK82LD]
