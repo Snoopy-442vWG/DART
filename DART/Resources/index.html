@@ -29,7 +29,8 @@
   .tools>.grp>label{font-size:11px;font-weight:bold;color:var(--lbl)}
   .btn{background:var(--silver);border:2px solid #dfdfdf;border-right-color:#404040;
     border-bottom-color:#404040;padding:3px 10px;font-size:11px;font-weight:bold;cursor:pointer}
-  .btn.accent{background:#1d6fb8;color:#fff;border-color:#6fb0e8;border-right-color:#0b335c;border-bottom-color:#0b335c}
+  .btn.accent{background:#1d6fb8;color:#000;border-color:#6fb0e8;border-right-color:#0b335c;border-bottom-color:#0b335c}
+  .btn.accent.jafdtc{color:#fff}
   .tabs{display:flex;gap:2px;margin-left:auto}
   .ptab{background:#b4b4b4;border:1px solid var(--line);border-bottom:none;padding:3px 10px;
     font-size:11px;font-weight:bold;color:#444}
@@ -113,7 +114,7 @@
   <div class="tools">
     <div class="grp"><label for="munSel">MUNITION</label>
       <select class="g" id="munSel"></select></div>
-    <div class="grp"><button class="btn accent">Export to JAFDTC</button>
+    <div class="grp"><button class="btn accent jafdtc">Export to JAFDTC</button>
       <button class="btn">Download Z-Sled PNG</button><button class="btn">Download Pop-up PNG</button><button class="btn">Download Side Profile PNG</button></div>
     <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART" style="font-weight:bold">ABOUT</button></div>
   </div>
@@ -699,7 +700,7 @@
       <button class="btn danger" id="savedDeleteAll">Delete All</button>
       <span style="flex:1"></span>
       <button class="btn" id="savedCancel">Close</button>
-      <button class="btn accent">Export to JAFDTC</button>
+      <button class="btn accent jafdtc">Export to JAFDTC</button>
     </div>
   </div>
 </div>
