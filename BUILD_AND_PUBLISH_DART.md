@@ -156,33 +156,69 @@ A new project called `DART Installer` appears in Solution Explorer, with a
 window titled **File System (DART Installer)** showing **Application Folder**,
 **User's Desktop**, and **User's Programs Menu**.
 
-### 2B. Add the DART output to the installer
+### 2B. Add the DART files to the installer
 
-1. In Solution Explorer, right-click **DART Installer** → **View → File System**
+> **Important:** do NOT use **Add → Project Output → Primary output** for a .NET 8
+> project. In .NET 8 the "primary output" is `DART.dll` (the managed IL assembly),
+> not the launcher `.exe` — any shortcut pointing at it fails to start the app
+> and the installer can be missing the native WebView2 loader and the runtime
+> config files. Drag the whole `bin\Release\net8.0-windows\` folder instead, so
+> the installer gets `DART.exe`, `DART.dll`, `DART.runtimeconfig.json`, the
+> WebView2 DLLs, and the `Resources\` subfolder exactly as DART expects them.
+
+1. In Visual Studio, build the DART project once in Release/x64 so the
+   output exists: menu **Build → Rebuild Solution** (ignore the installer
+   error for now if one appears — we're only after the `bin` folder).
+2. Open **File Explorer** separately and navigate to
+   `DART\bin\Release\net8.0-windows\` inside your clone. You should see
+   `DART.exe`, `DART.dll`, `DART.runtimeconfig.json`, several
+   `Microsoft.Web.WebView2.*.dll` files, `WebView2Loader.dll`, and a
+   `Resources` subfolder.
+3. In Solution Explorer, right-click **DART Installer** → **View → File System**
    (if the File System window closed).
-2. Click **Application Folder** in the left list.
-3. Right-click in the right pane → **Add → Project Output…**.
-4. **Project**: `DART`. **Primary output** is already ticked.
-   **Configuration**: `(Active)`. Click **OK**.
-5. Right-click in the right pane again → **Add → Project Output…** → tick
-   **Content Files** (this adds the whole `Resources` folder — `index.html`,
-   the icons, the watermark, the FAQ reference images, the side-profile base
-   image). Click **OK**.
+4. Click **Application Folder** in the left list of the File System window.
+5. In File Explorer, **select every file AND the `Resources` subfolder** in
+   `bin\Release\net8.0-windows\` (Ctrl+A). Drag the whole selection onto the
+   **right pane** of the File System window (the one showing Application
+   Folder's contents). Everything should appear there, with `Resources` as a
+   folder (not flattened).
+6. **Do not** use **Add → Project Output…** for the DART project at all — the
+   drag-drop above replaces it.
+
+If you ever rebuild DART's source and files change under `bin\Release\...`,
+delete everything in Application Folder and drag it in again. (The installer
+packages whatever was dragged in, not the live `bin` folder.)
 
 ### 2C. Add a Desktop shortcut and Start Menu shortcut
 
-1. In the File System window, click **Application Folder**. In the right pane,
-   right-click **Primary output from DART (Active)** →
-   **Create Shortcut to Primary output from DART (Active)**.
-2. Rename the shortcut to **DART** (click it once, pause, click again, type
+> **Important:** create the shortcut from **`DART.exe` specifically**, not from
+> any "Primary output" entry. `DART.exe` is the launcher that .NET 8 runs; a
+> shortcut to `DART.dll` or to a "Primary output" alias either opens an empty
+> folder or does nothing at all.
+
+1. In the File System window, click **Application Folder**. In the right pane
+   you should see `DART.exe` (from step 2B).
+2. **Right-click `DART.exe`** → **Create Shortcut to DART.exe**.
+3. Rename the new shortcut to **DART** (click it once, pause, click again, type
    `DART`, press Enter).
-3. Click the shortcut once → press **F4** to open Properties.
-4. In Properties, find **Icon** → click **(Browse…)** → **Browse…** →
-   **Add File…** → browse to your clone's `DART\Resources\DART.ico` →
-   **Open** → **OK** → **OK**.
-5. Drag the shortcut from the right pane onto **User's Desktop** in the left pane.
-6. Repeat steps 1–4 to make another shortcut, name it **DART** too, and drag
-   it onto **User's Programs Menu**.
+4. Click the shortcut once → press **F4** to open Properties.
+5. In Properties, find **Icon** → click the **(…)** / Browse button → **Browse…**
+   → **Add File…** → browse to your clone's `DART\Resources\DART.ico` →
+   **Open** → **OK** → **OK**. The shortcut's icon preview in the right pane
+   should switch to the DART icon.
+6. Drag the shortcut from the right pane onto **User's Desktop** in the left pane.
+7. Repeat steps 2–5 to make a second shortcut from `DART.exe`, name it **DART**,
+   set its icon the same way, and drag it onto **User's Programs Menu**.
+
+After both shortcuts are placed, your File System window should show:
+- **Application Folder** → DART.exe, DART.dll, the WebView2 DLLs, Resources\, etc.
+- **User's Desktop** → one **DART** shortcut with the DART icon
+- **User's Programs Menu** → one **DART** shortcut with the DART icon
+
+If a shortcut still shows a blank icon after step 5, open its Properties again,
+set **Icon** to `(None)`, press OK, then set it back to the ico file. VS
+sometimes caches an "Invalid icon file 'DART'" state and re-picking the file
+clears it.
 
 ### 2D. Set installer properties
 
