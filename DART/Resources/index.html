@@ -96,6 +96,9 @@
   .prow .pn{background:var(--green);border:1px solid #000;font-weight:bold;padding:1px 7px;min-width:78px}
   .prow .pd{color:#333}
   .mfoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:#cacaca}
+  .save-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#efefef;color:#000;padding:10px 20px;border:2px solid #000;border-right-color:#404040;border-bottom-color:#404040;font-size:12px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80vw}
+  .save-toast.show{opacity:1}
+  .save-toast .ok{color:#080;margin-right:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1266,11 +1269,22 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     _dlPromise = (window.claude && claude.use) ? claude.use('downloads') : Promise.resolve(null);
     return _dlPromise;
   }
+  function showSaveToast(filename){
+    var t=document.getElementById('saveToast');
+    if(!t){ t=document.createElement('div'); t.id='saveToast'; t.className='save-toast'; document.body.appendChild(t); }
+    t.innerHTML='<span class="ok">✓</span>Saving: '+filename;
+    void t.offsetWidth;                              // force reflow so the opacity transition runs
+    t.classList.add('show');
+    clearTimeout(t._hideTimer);
+    t._hideTimer=setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  }
   function triggerDownload(blob, filename){
     getDownloads().then(function(dl){
       // Running inside the claude.ai artifact sandbox? Use the Claude SDK.
       if(dl){
-        dl.save({filename:filename, data:blob}).catch(function(err){
+        dl.save({filename:filename, data:blob}).then(function(){
+          showSaveToast(filename);
+        }).catch(function(err){
           if(err && err.code==='declined') return;
           if(err && err.code==='too_large') alert('File too large to save ('+(blob.size||0)+' bytes).');
           else if(err && err.code) alert('Save failed: '+err.code+(err.message?': '+err.message:''));
@@ -1286,6 +1300,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
         a.href=url; a.download=filename; a.style.display='none';
         document.body.appendChild(a);
         a.click();
+        showSaveToast(filename);
         setTimeout(function(){
           try{ document.body.removeChild(a); }catch(e){}
           try{ URL.revokeObjectURL(url); }catch(e){}
@@ -1578,7 +1593,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var payload=buildJafdtcExport([e]);
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;  // alert already shown
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    triggerDownload(blob, profileSlug()+'.jafdtc.json');
+    triggerDownload(blob, profileSlug()+'.jafdtc');
   }
   function exportSavedToJafdtc(){
     var e=buildCurrentEntry();
@@ -1586,7 +1601,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var payload=buildJafdtcExport([e]);
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    triggerDownload(blob, 'DART_profiles.jafdtc.json');
+    triggerDownload(blob, 'DART_profiles.jafdtc');
   }
 
   // Wire every button that carries the known labels, so toolbar and card-panel copies both work
