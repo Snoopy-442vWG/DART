@@ -50,7 +50,7 @@ class Weapon:
     mass_kg: float
     caliber_m: float
     cd_table: list            # [(mach, cd)] based on caliber area
-    cd_scale: float = 1.0     # tuning factor (fit to CWDS / DCS Tacview)
+    cd_scale: float = 1.0     # tuning factor (fit to reference sleds / DCS Tacview)
     v_eject_fps: float = 0.0  # ejector velocity normal to flight path
     high_drag: bool = False   # retarded delivery (Mk-82AIR open, etc.)
     hof_ft: float = 0.0       # CBU height of function above target (0 = impact-fuzed bomb)
@@ -86,7 +86,7 @@ DCS_MK82_EJECT_FPS = 0.0
 
 def mk82_ld(**kw):
     """Mk-82 LD / BDU-50LD with DCS-measured drag (mass/caliber from DCS dcs-lua-datamine Mk_82.lua).
-    For the real-world CWDS comparison pass the old baseline curve and v_eject_fps=10."""
+    For the real-world reference-sled comparison pass the old baseline curve and v_eject_fps=10."""
     kw.setdefault("cd_scale", 1.0)
     kw.setdefault("v_eject_fps", DCS_MK82_EJECT_FPS)
     return Weapon("MK-82LD", 228.0, 0.273, MK82_CD, **kw)
@@ -134,7 +134,7 @@ CBU_SETTINGS = {
     "CBU-105": dict(hof="E (1200)", spin="1 (0)",    timer="S (2.23)", mode="RS/2", role="armor"),
 }
 
-# DSMS setting-code tables (23FG battle book, CBU-87/103 Tactical Planning Aid,
+# DSMS setting-code tables (reference CBU-87 planning aids,
 # p.1-81). Letter <-> value maps for the Inventory-page settings.
 HOF_CODE  = {"A": 300, "B": 500, "C": 700, "D": 900, "E": 1200, "F": 1500,
              "G": 1800, "H": 2200, "J": 2600, "K": 3000}
@@ -151,7 +151,7 @@ HOF_LETTER = {v: k for k, v in HOF_CODE.items()}   # 1200 -> "E", 1800 -> "G"
 #   category (the blunt dispenser, DCS Cx 0.000265 > Mk-82 0.00016). So
 #   "87E30HD2" = CBU-87 / HOF E(1200) / 30deg / high-drag / qty 2.
 #   The "CBU Suggested settings" page lists HOF G(1800); the Z-diagrams were
-#   built at E(1200). Both are TTP-sanctioned ("E-1200' or G-1800'", 23FG), and
+#   built at E(1200). Both are TTP-sanctioned ("E-1200' or G-1800'"), and
 #   because the CBU sight solution is ground-impact, HOF does NOT change the
 #   sled geometry (mils/release/AOD) -- only MALT/arming and the bomblet pattern.
 def cbu_dsms_name(weapon_num, hof_ft, dive_deg, qty, delivery="HD"):
@@ -314,7 +314,7 @@ def default_sem(dive_deg, high_drag=False):
     - 30 deg dive or steeper: CLB (climbing) -- squadron rule.
     - Steeper than 20 deg: CLB, because TRN/TLT are only valid up to 20 deg (3-3 5.6.3/5.6.4).
     - 20 deg or shallower: CLB for low-drag weapons, TLT for high-drag, matching the
-      76th / 23FG battle books. The planner can override."""
+      76 vFS Battle Book and 476 TTP 3-3. The planner can override."""
     if dive_deg >= 30 or dive_deg > 20:
         return SEM_CLB
     return SEM_TLT if high_drag else SEM_CLB
@@ -338,7 +338,7 @@ class SledInput:
     spacing_ft: float = 0.0
     tgt_elev: float = 0.0      # target elevation, ft MSL
     temp_c: float = None       # temperature at target, deg C (None = ISA standard day)
-    track_time: float = None   # default per 23FG/3-3 rule
+    track_time: float = None   # default per 476 TTP 3-3 rule
     min_alt: float = 1000.0    # MALT, ft above target
     sem: str = None            # None = default by dive angle (see default_sem)
     weapon_code: str = "MK82LD"  # key into the frag MTOF table
@@ -390,7 +390,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
             if impact_after(mid)[0] < inp.spacing_ft: lo = mid
             else: hi = mid
         interval = (lo + hi) / 2
-        # CWDS DTOF matches the centre of the stick
+        # reference DTOF matches the centre of the stick
         dtof_last = impact_after(interval * (inp.qty - 1) / 2)[1]
     tan_g = math.tan(math.radians(g))
     aod = inp.rel_agl / tan_g - br
@@ -399,7 +399,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     aoa_rel = ac.aoa_mils(inp.rel_kias, h_rel, nz)
     mils = (los - g) * MIL_PER_DEG + aoa_rel
     # track: straight wire, track_time before release, IAS linear trk->rel
-    # 23FG: 3 s track for recovery < 4,500 ft (and all gun/rocket), 5 s for recovery >= 4,500 ft
+    # 476 TTP 3-3 convention: 3 s track for recovery < 4,500 ft (and all gun/rocket), 5 s for recovery >= 4,500 ft
     hi_rec = inp.min_alt >= 4500
     tt = inp.track_time if inp.track_time is not None else (5.0 if hi_rec else 3.0)
     steps = 100; s = 0.0; hh = h_rel
@@ -413,11 +413,11 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     itp = math.degrees(math.atan2(trk_agl, d_trk))
     iaa = itp - g
     aoa_trk = ac.aoa_mils(inp.trk_kias, inp.tgt_elev + trk_agl, nz)
-    # CWDS convention: IHP + IPP = planned total sight setting, so IHP uses the
+    # Standard convention: IHP + IPP = planned total sight setting, so IHP uses the
     # release-condition AoA (the sight setting set in the jet), not track AoA.
     ihp = iaa * MIL_PER_DEG + aoa_rel
     ipp = mils - ihp
-    # 23FG: base = track + 50/60/70 ft per degree (70 for recovery >= 4,500 and all 60s, 60 for 45s)
+    # Reference rule: base = track + 50/60/70 ft per degree (70 for recovery >= 4,500 and all 60s, 60 for 45s)
     k = 70 if (hi_rec or g >= 60) else (60 if g == 45 else 50)
     base_agl = trk_agl + k * g
     base_dist = base_agl / tan_g - aod
@@ -430,7 +430,7 @@ def _solve_sled(inp: SledInput, ac: Aircraft):
     los_h = math.degrees(math.atan2(inp.rel_agl, br_h))
     ht = abs((los_h - los) * MIL_PER_DEG) / 10
     # crosswind: aircraft drifts with the air mass (wings-level drift method);
-    # aim-off upwind, expressed in mils/kt at release slant range (CWDS X/W)
+    # aim-off upwind, expressed in mils/kt at release slant range (reference X/W convention)
     rx = drop(w, atm, h_rel, func_plane, tas, g, wind=(0, 10 * KT, 0))
     sr = math.hypot(inp.rel_agl, br)
     xw_ft = abs(rx["y"]) / 10

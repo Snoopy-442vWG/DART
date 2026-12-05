@@ -42,4 +42,4 @@ are not trackable that way** (not scriptable weapon objects), so strafe uses **T
 records individual rounds. Fire 2-second bursts at a couple of dive angles / slant ranges with
 Tacview recording rounds, export the .acmi, and we reconstruct the bullet Cd(Mach) from the tracer
 positions (same method as the bomb drag), anchored to v0 1080 and mass 0.36. Then validate the sled
-Mils/IPP and DTOF against the reference sleds (expecting a DCS-vs-CWDS offset).
+Mils/IPP and DTOF against the reference sleds (expecting a DCS-vs-reference offset).

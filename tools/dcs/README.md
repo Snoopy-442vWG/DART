@@ -49,7 +49,7 @@ was still falling when the mission ended. Analysis: `python analyse_droplog.py d
 | BDU-33 drag | scale **0.66** (11.3 kg, 0.1 m) → within 8 ft (RMS 5.5 ft). |
 | AoA | Provisional fit: AoA (mils) = 9.8 + 43.3 × G / (KCAS/300)², RMS 4.8 mils. Not final: G and weight weren't logged in v1, and one ripple release was flown while pulling. |
 
-Effect: DCS sight depressions come out ~20 mils lower than the CWDS/battle-book values (82 30DB1 172 vs 191,
+Effect: DCS sight depressions come out ~20 mils lower than the battle-book values (82 30DB1 172 vs 191,
 82 45DB2 157 vs 177, 82 60DB1 115 vs 136) — no ejector kick, plus lower AoA.
 
 ## Next flight (logger v2 — adds G and gross weight)
@@ -124,7 +124,7 @@ directly from the velocity traces (`reconstruct_cd.py`, 110 segments): **flat 0.
 0.85, 0.210 at 0.90** (normalized to 0.406 m caliber; >0.90 extrapolated, CBU is subsonic). Flown back from
 the release state the model tracks the logged trajectory to **within ~2 m and 0.1 m/s all the way down from
 16,000 ft** — the drag is exact. AoA uses the shared A-10 model (~1-2 mils vs the CBU-loadout logs). The sled
-now sits a uniform ~25-40 mils below the real-world battle book — the same DCS-vs-CWDS offset we measured on
+now sits a uniform ~25-40 mils below the real-world battle book — the same DCS-vs-reference offset we measured on
 the Mk-82. `engine.CBU_CALIBRATED = True`. CBU-97 is DCS-identical, so it is calibrated by the same drops.
 
 **The CBU's logged IMP is its HOF function, not ground impact.** Both drops' last tracked point sits at
@@ -134,10 +134,10 @@ drag fit (validated on the TRK trace) or the sight solution (ground-impact balli
 battle book), but it means a CBU's release-to-function TOF is shorter than its ground TOF — relevant when we
 set CBU MTOF/DTOF referencing (open item).
 
-**Profile naming — resolved** (76 vFS Fig 3.1 + 23FG p.1-81 HOF table): `87E30HD2` = CBU-87 (`87`) / HOF
+**Profile naming — resolved** (76 vFS Fig 3.1 + 476 TTP HOF table): `87E30HD2` = CBU-87 (`87`) / HOF
 letter `E` (=1200 ft) in the otherwise-blank 3rd weapon char / `30` deg / `HD` high-drag category / qty `2`.
 The suggested-settings page lists HOF G(1800); the Z-diagrams were built at E(1200) — both TTP-valid
-("E-1200' or G-1800'", 23FG). HOF does NOT change the sled (ground-impact sight solution); it only drives
+("E-1200' or G-1800'"). HOF does NOT change the sled (ground-impact sight solution); it only drives
 MALT/arming and pattern. `engine.cbu_dsms_name()` reproduces this. HOF/SPIN/ARM letter tables are in
 `engine.HOF_CODE / SPIN_CODE / ARM_CODE`.
 
