@@ -114,7 +114,7 @@
     <div class="grp"><label for="munSel">MUNITION</label>
       <select class="g" id="munSel"></select></div>
     <div class="grp"><button class="btn accent">Export to JAFDTC</button>
-      <button class="btn">Download Z-Sled PNG</button><button class="btn">Download Pop-up PNG</button></div>
+      <button class="btn">Download Z-Sled PNG</button><button class="btn">Download Pop-up PNG</button><button class="btn">Download Side Profile PNG</button></div>
     <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART" style="font-weight:bold">ABOUT</button></div>
   </div>
 
@@ -129,7 +129,7 @@
       <img class="wm" src="dart_wm.png" alt="" aria-hidden="true">
 
       <!-- WEAPON CONFIGURATION -->
-      <div class="sec"><div class="tab">WEAPON CONFIGURATION</div>
+      <div class="sec"><div class="tab">WEAPON CONFIGURATION</div><button class="btn accent" id="saveProfileBtn" title="Save this profile to the Saved Profiles list" style="position:absolute;top:4px;right:8px;font-size:11px;font-weight:bold">Save Profile</button>
         <div class="row">
           <div class="fg" style="width:260px"><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
           <div class="fg" id="nFuzeFg" style="width:120px"><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
@@ -269,7 +269,7 @@
             <text data-f="ipp" x="300" y="828" font-weight="bold" text-anchor="middle">106</text>
             <text x="366" y="828">XW:</text><text data-f="xwFt" x="545" y="828" font-weight="bold" text-anchor="middle">15</text></g>
         </svg>
-        <div class="exp"><button class="btn accent">Download PNG</button><button class="btn">Pop-out diagram</button><button class="btn">Export to JAFDTC</button></div>
+        <div class="exp"><button class="btn">Pop-out diagram</button></div>
       </div>
 
       <!-- POP-UP DIAGRAM -->
@@ -371,7 +371,7 @@
             <text x="498" y="950"><tspan data-f="ipNm">5.0</tspan> NM</text>
             <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text></g>
         </svg>
-        <div class="exp"><button class="btn accent">Download PNG</button><button class="btn">Pop-out diagram</button><button class="btn">Export to JAFDTC</button></div>
+        <div class="exp"><button class="btn">Pop-out diagram</button></div>
       </div>
 
       <!-- SIDE PROFILE (indirect pop) -->
@@ -486,7 +486,7 @@
           <!-- Redraw the outer border on top of everything so the top-left corner stays continuous after the title white-out. -->
           <rect x="6" y="6" width="3588" height="1228" fill="none" stroke="#000" stroke-width="4"/>
         </svg>
-        <div class="exp"><button class="btn accent" id="sideDlBtn">Download PNG</button><button class="btn" id="sidePopBtn">Pop-out diagram</button></div>
+        <div class="exp"><button class="btn" id="sidePopBtn">Pop-out diagram</button></div>
       </div>
     </div><!-- /side -->
   </div><!-- /body -->
@@ -1639,10 +1639,48 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var t=(b.textContent||'').trim();
     if(t==='Download Z-Sled PNG') b.addEventListener('click', downloadZSledPng);
     else if(t==='Download Pop-up PNG') b.addEventListener('click', downloadPopPng);
-    else if(t==='Export to JAFDTC') b.addEventListener('click', function(){ 
+    else if(t==='Download Side Profile PNG') b.addEventListener('click', downloadSidePng);
+    else if(t==='Export to JAFDTC') b.addEventListener('click', function(){
       if(b.closest('.modal')) exportSavedToJafdtc(); else exportCurrentToJafdtc();
     });
   });
+
+  // Save Profile button in the WEAPON CONFIGURATION header: capture the current
+  // munition + profile name into the Saved Profiles list (persisted to
+  // localStorage via SAVED). If a profile with that name already exists under
+  // the munition, prompts to overwrite.
+  function saveCurrentProfile(){
+    var L=window.DART_LAST;
+    if(!L||!L.m||!L.o){ alert('Change any field once to let DART solve a profile before saving.'); return; }
+    var mun=L.m.c;
+    var name=((L.o.profName||'')+'').trim();
+    if(!name){ alert('Current profile has no name yet.'); return; }
+    var dv=parseFloat(diveSel.value);
+    var qty=parseInt(qtySel.value,10)||1;
+    var typeCode=typeSel.value||'';
+    var descBits=[];
+    if(isFinite(dv)) descBits.push(Math.round(dv)+'°');
+    if(typeCode) descBits.push(typeCode);
+    if((mun==='CBU-87'||mun==='CBU-97') && hofSel) descBits.push('HOF '+hofSel.value);
+    descBits.push(String(qty));
+    var desc=descBits.join(' · ');
+    var group=null;
+    for(var i=0;i<SAVED.length;i++){ if(SAVED[i].mun===mun){ group=SAVED[i]; break; } }
+    if(!group){ group={mun:mun, profiles:[]}; SAVED.push(group); }
+    var existing=-1;
+    for(var j=0;j<group.profiles.length;j++){ if(group.profiles[j][0]===name){ existing=j; break; } }
+    if(existing>=0){
+      if(!confirm('"'+name+'" already exists under '+mun+'. Overwrite?')) return;
+      group.profiles[existing]=[name, desc];
+    } else {
+      group.profiles.push([name, desc]);
+    }
+    persistSaved();
+    buildSaved();
+    showSaveToast('Saved profile: '+name);
+  }
+  var _saveProfBtn=document.getElementById('saveProfileBtn');
+  if(_saveProfBtn) _saveProfBtn.addEventListener('click', saveCurrentProfile);
   // The two in-card panels have a generic "Download PNG" button; wire by proximity
   var dPanels=document.querySelectorAll('.oc');
   dPanels.forEach(function(oc){
