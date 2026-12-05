@@ -6,7 +6,7 @@
         Height="980" Width="1480"
         MinHeight="700" MinWidth="1100"
         WindowStartupLocation="CenterScreen"
-        Icon="Resources/DART.ico">
+        Icon="pack://siteoforigin:,,,/Resources/DART.ico">
     <Grid>
         <wv2:WebView2 x:Name="webView" />
         <TextBlock x:Name="statusText" Visibility="Collapsed"
