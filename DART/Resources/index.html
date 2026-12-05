@@ -1063,7 +1063,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   spinSel.addEventListener('change',function(){spinRpm.textContent=SPIN_RPM[spinSel.value];});
   timerSel.addEventListener('change',function(){timerSec.textContent=TIMER_SEC[timerSel.value]||'';});
   // Run-in Alt only for pop-up entries
-  // Pop entries + run-in alt hidden when dive >= 30; pop-up diagram also hidden
+  // Pop entries + run-in alt hidden when dive >= 30; pop-up and side-profile diagrams only
+  // appear when a POP entry (DIRECT POP / INDIRECT POP) is selected.
   var popDiagram=document.querySelectorAll('.oc')[1]; // second .oc is the POP-UP DIAGRAM
   function syncEntry(){
     var dv=parseFloat(diveSel.value), steep=isFinite(dv)&&dv>=30;
@@ -1076,7 +1077,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
       if(/POP/.test(o.value)) o.style.display=steep?'none':'';
     });
     if(steep&&/POP/.test(entrySel.value)){entrySel.value='BOX PATTERN';}
-    if(popDiagram) popDiagram.style.display=steep?'none':'';
+    // Pop-up diagram: only shown when a POP entry is selected and dive is shallow.
+    if(popDiagram) popDiagram.style.display=(pop&&!steep)?'':'none';
     var indirect=/INDIRECT/.test(entrySel.value);
     var popActive=/POP/.test(entrySel.value) && !steep;
     var dCard=document.querySelector('.card-direct'), iCard=document.querySelector('.card-indirect');
