@@ -130,7 +130,7 @@
       <img class="wm" src="dart_wm.png" alt="" aria-hidden="true">
 
       <!-- WEAPON CONFIGURATION -->
-      <div class="sec"><div class="tab">WEAPON CONFIGURATION</div><button class="btn accent" id="saveProfileBtn" title="Save this profile to the Saved Profiles list" style="position:absolute;top:4px;right:8px;font-size:11px;font-weight:bold">Save Profile</button>
+      <div class="sec"><div class="tab">WEAPON CONFIGURATION</div><button class="btn accent jafdtc" id="saveProfileBtn" title="Save this profile to the Saved Profiles list" style="position:absolute;top:4px;right:8px;font-size:11px;font-weight:bold">Save Profile</button>
         <div class="row">
           <div class="fg" style="width:260px"><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
           <div class="fg" id="nFuzeFg" style="width:120px"><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
@@ -1118,7 +1118,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   floorChk.addEventListener('change',syncFloor); floorVal.addEventListener('input',syncFloor); syncFloor();
 
   MUN.forEach(function(m){var o=document.createElement('option');o.value=o.textContent=m.c;munSel.appendChild(o);});
-  munSel.value='MK-82AIR';
+  munSel.value='GAU-8/A';
 
   // Per-munition fuze config (from DCS mission-editor fuze dialogs). Editable.
   var GP_NOSE=['M904E4','DSU-33','Plugged'], GP_TAIL=['M905','FMU-139','FMU-152','Plugged'], LGB_TAIL=['FMU-139','FMU-152'];
@@ -1175,6 +1175,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     if(sledTitleBg) sledTitleBg.setAttribute('fill', isBDU?'#cfe8ff':'#ffffff');
     // delivery TYPE list by category
     var prev=typeSel.value, opts=CAT_TYPES[m.cat];
+    // LAHD (Low Angle High Drag) only applies to high-drag MK-82 variants (MK-82AIR live, BDU-50HD inert).
+    if(m.cat==='bombs' && m.c!=='MK-82AIR' && m.c!=='BDU-50HD'){
+      opts=opts.filter(function(c){return c!=='LAHD';});
+    }
     typeSel.innerHTML='';
     opts.forEach(function(code){var o=document.createElement('option');o.value=o.textContent=code;typeSel.appendChild(o);});
     typeSel.value=opts.indexOf(prev)>=0?prev:(m.cat==='bombs'?'LALD':opts[0]);
@@ -1895,8 +1899,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   floorVal.addEventListener('input',recompute);
   el.addEventListener('input',recompute);
 
-  // initial profile: MK-82AIR, A 15HD2 (15 deg LAHD, 2-bomb)
-  typeSel.value='LAHD'; syncType(); diveSel.value='15'; setSEMdefault(); syncEntry(); airSel.value='350';
+  // initial profile: GAU-8/A gun, 10 deg LAS (low-angle strafe)
+  typeSel.value='LAS'; syncType(); diveSel.value='10'; setSEMdefault(); syncEntry(); airSel.value='325';
   recompute();
 </script>
 </body>
