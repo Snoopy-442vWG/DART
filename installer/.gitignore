@@ -1,0 +1,5 @@
+; Inno Setup build output (the compiled installer and any temp files).
+; The actual DART Installer.exe is attached to the GitHub release;
+; there's no reason to commit it to the repo.
+output/
+*.iss.bak
