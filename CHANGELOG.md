@@ -2,9 +2,32 @@
 
 ## v1.0.1 — 2026-12-07
 
-Patch release from v1.0.0 internal testing. Correctness fix for high-altitude
-dive-bomb sleds plus UI polish around delivery-type / entry / diagram
-visibility.
+Patch release from v1.0.0 internal testing. Headline fix is the installer
+swap to Inno Setup -- shortcut icons, Start Menu icon, and Add-or-Remove
+Programs icon all show the DART crosshair correctly now. Plus a correctness
+fix for HADB / HARB bomb sleds, TTP-aligned gun minimum recovery altitudes,
+a GAU-8 ammo-type selector, provisional LAT / MAT / Loft Rocket sleds, and
+UI polish around delivery-type / entry / diagram visibility.
+
+### Installer
+
+- **Installer is now `DART Installer.exe` (built from Inno Setup).** The
+  v1.0.0 installer was built from Visual Studio Installer Projects and
+  produced MSI "advertised" shortcuts whose icons did not render on
+  Windows 11 (desktop shortcut, Start Menu shortcut, and Add-or-Remove
+  Programs all showed a generic page icon). The Inno Setup rewrite fixes
+  all three. The new installer:
+  - Produces a single `DART Installer.exe` (~60-80 MB) instead of an
+    `.msi`.
+  - Installs per-user by default, no admin required.
+  - Creates regular (non-advertised) Windows shortcuts, so the icon
+    comes from `DART.exe` directly and always renders.
+  - Upgrades a v1.0.0 install in place -- no need to uninstall the old
+    one first.
+  - Install location changes from `C:\Program Files\442 vWG\DART` to
+    `%LOCALAPPDATA%\Programs\DART` by default (per-user, standard Inno
+    Setup convention). Users can elevate to all-users from the install
+    wizard if preferred.
 
 ### Solver fixes
 
@@ -19,10 +42,46 @@ visibility.
   higher-altitude sleds they should (e.g. 45 HADB for an MK-84LD jumps
   from recovery 2244 MSL / abort 5900 MSL up to recovery 5944 MSL /
   abort ~9500 MSL at 1444 ft target elevation). FLOOR OVRD still wins
-  when ticked.
+  when ticked. Cross-validated against DAPS v0.942 FORM_DATA MIN_ALT
+  values (VLD 200, LALD 800, LAHD 100, DB 1000, HADB 4500, HARB 10000).
+- **Gun minimum recovery altitudes per 476 TTP 3-3 §5.5.1.** LRS changed
+  from 300 to 75 ft AGL (§5.5.1.2). HAS now splits by dive angle: 1000
+  ft AGL for dive ≤30°, 1500 ft AGL for >30° (§5.5.1.4). LAS, TTS,
+  rocket MRAs (LAR, HAR, LATR, HATR, HARR) were already correct and
+  unchanged.
+- **LAT / MAT / Loft Rocket sleds (PROVISIONAL).** v1.0.0 showed dashes
+  for these delivery types because the dive solver couldn't apply. The
+  new solver runs a first-principles no-drag ballistic trajectory from
+  release to target-plane impact and reports release altitude /
+  airspeed, horizontal throw, weapon MTOF, MRA, and abort altitude.
+  Dive-geometry fields (AOD / IHP / IPP / IAA / mils) stay N/A because
+  they don't apply. **PROVISIONAL label** appears in the abort-reason
+  field: numbers are order-of-magnitude correct but will drift from
+  truth by ~10-20 % on MTOF and ~15-25 % on horizontal throw because
+  drag is not modelled. Calibration against DCS flight tests is planned
+  for a later release.
+
+### GAU-8 ammunition
+
+- **New AMMO dropdown** appears in WEAPON CONFIGURATION when GAU-8/A is
+  selected. Three options matching DCS A-10C loadouts: **TP** (default,
+  PGU-15/B Target Practice), **HEI** (PGU-13/B High Explosive
+  Incendiary), **COMBAT MIX** (1 PGU-13/B HEI for every 5 PGU-14 API,
+  per the DCS A-10C user manual). Pure API (PGU-14) is intentionally
+  omitted -- DCS doesn't offer a pure-AP loadout. Muzzle velocities
+  from DCS Lua datamine 2.9.32: TP 1080 m/s, HEI 950 m/s,
+  Combat Mix 1058 m/s (weighted 5:1).
+- **DESCRIPTION field** updates live with the selected ammo.
+- **Sled title band is light blue for TP** (training-round convention,
+  matches BDU munitions).
+- **Profile name** carries the ammo suffix for gun deliveries:
+  `GN 10LRS TP`, `GN 30HAS HEI`, `GN 5LAS CM`.
 
 ### UI
 
+- **Default MUNITION is now GAU-8/A** (was MK-82AIR). Initial profile
+  loads as 10° LAS at 325 KIAS with TP ammo, matching the most common
+  starting point for A-10 training.
 - **Pop-up and side-profile diagrams hidden by default.** Fresh installs
   now default to ENTRY = BOX PATTERN, so only the Z-sled card is shown on
   load. Picking DIRECT POP or INDIRECT POP reveals the pop-up and
@@ -37,16 +96,9 @@ visibility.
   types now only appear in the TYPE dropdown when the selected munition
   is MK-82AIR (live) or BDU-50HD (inert). Previously they appeared for
   every bomb, including low-drag families where they don't apply.
-
-### Known issues (carried over from v1.0.0)
-
-- Desktop / Start Menu shortcut and Add-or-Remove-Programs entry show a
-  generic page icon instead of the DART crosshair. Caused by Visual
-  Studio Installer Projects advertised-shortcut behavior on Windows 11.
-  Planned fix in v1.0.2: switch the installer to Inno Setup, which
-  handles shortcut icons and DisplayIcon natively. Cosmetic only; the
-  app launches and runs normally, and `DART.exe` itself has the proper
-  icon embedded.
+- **Save Profile button** text white on blue to match Export to JAFDTC
+  (the primary action style). Other accent buttons (modal OK / Close)
+  are black on blue so they visually recede.
 
 ## v1.0.0 — 2026-12-04
 
@@ -139,11 +191,8 @@ JDAMs (GBU-31 / GBU-38 / GBU-54) and WCMD CBUs (CBU-103 / CBU-105) are
 ### Known issues
 
 - **Desktop / Start Menu shortcut shows a generic page icon instead of
-  the DART crosshair.** The app launches correctly and the `DART.exe`
-  file itself has the proper icon embedded — only the installed
-  shortcut's icon doesn't render. This is a long-standing Visual
-  Studio Installer Projects limitation with "advertised" MSI shortcuts
-  on Windows 11, not a problem with the DART build itself.
-  Planned fix in v1.0.1: switch the installer to Inno Setup, which
-  handles shortcut icons natively.
-  Cosmetic only, does not affect DART's function in any way.
+  the DART crosshair.** Caused by Visual Studio Installer Projects
+  "advertised" MSI shortcuts on Windows 11. The app launches correctly
+  and `DART.exe` itself has the proper icon embedded — only the
+  installed shortcut's icon doesn't render. Cosmetic only. **Fixed in
+  v1.0.1 by switching the installer to Inno Setup.**
