@@ -171,23 +171,43 @@ window titled **File System (DART Installer)** showing **Application Folder**,
    error for now if one appears — we're only after the `bin` folder).
 2. Open **File Explorer** separately and navigate to
    `DART\bin\Release\net8.0-windows\` inside your clone. You should see
-   `DART.exe`, `DART.dll`, `DART.runtimeconfig.json`, several
-   `Microsoft.Web.WebView2.*.dll` files, `WebView2Loader.dll`, and a
-   `Resources` subfolder.
+   `DART.exe`, `DART.dll`, `DART.runtimeconfig.json`, `DART.deps.json`,
+   several `Microsoft.Web.WebView2.*.dll` files, `WebView2Loader.dll`, a
+   `Resources` subfolder, and a `runtimes` subfolder.
 3. In Solution Explorer, right-click **DART Installer** → **View → File System**
    (if the File System window closed).
 4. Click **Application Folder** in the left list of the File System window.
-5. In File Explorer, **select every file AND the `Resources` subfolder** in
-   `bin\Release\net8.0-windows\` (Ctrl+A). Drag the whole selection onto the
-   **right pane** of the File System window (the one showing Application
-   Folder's contents). Everything should appear there, with `Resources` as a
-   folder (not flattened).
-6. **Do not** use **Add → Project Output…** for the DART project at all — the
+5. In File Explorer, **select every file AND both subfolders** (`Resources`
+   and `runtimes`) in `bin\Release\net8.0-windows\` (Ctrl+A). Drag the whole
+   selection onto the **right pane** of the File System window (the one
+   showing Application Folder's contents). Everything should appear there,
+   with `Resources` and `runtimes` as folders (not flattened).
+6. **Trim the `runtimes\` folder to x64 only.** In the File System window
+   double-click **runtimes** → delete the `win-x86` and `win-arm64`
+   subfolders (and `arm64` if it's a separate entry). Keep only `win-x64`.
+   This matches `<PlatformTarget>x64</PlatformTarget>` in `DART.csproj` and
+   trims 5–10 MB of unused native loaders from the installer.
+7. **Do not** use **Add → Project Output…** for the DART project at all — the
    drag-drop above replaces it.
 
+Your Application Folder should end up looking like:
+
+```
+DART.exe
+DART.dll
+DART.runtimeconfig.json
+DART.deps.json
+Microsoft.Web.WebView2.Core.dll
+Microsoft.Web.WebView2.Wpf.dll
+WebView2Loader.dll
+Resources\           (index.html, DART.ico, FAQ images, side-profile base, …)
+runtimes\win-x64\    (native WebView2 loader per platform — win-x64 only)
+```
+
 If you ever rebuild DART's source and files change under `bin\Release\...`,
-delete everything in Application Folder and drag it in again. (The installer
-packages whatever was dragged in, not the live `bin` folder.)
+delete everything in Application Folder and drag it in again (and re-trim
+`runtimes\` to x64). The installer packages whatever was dragged in, not
+the live `bin` folder.
 
 ### 2C. Add a Desktop shortcut and Start Menu shortcut
 
