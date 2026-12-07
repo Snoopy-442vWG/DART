@@ -1062,29 +1062,35 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   hofSel.addEventListener('change',function(){hofFt.textContent=HOF_FT[hofSel.value]; recompute();});
   spinSel.addEventListener('change',function(){spinRpm.textContent=SPIN_RPM[spinSel.value];});
   timerSel.addEventListener('change',function(){timerSec.textContent=TIMER_SEC[timerSel.value]||'';});
-  // Run-in Alt only for pop-up entries
-  // Pop entries + run-in alt hidden when dive >= 30; pop-up and side-profile diagrams only
-  // appear when a POP entry (DIRECT POP / INDIRECT POP) is selected.
+  // POP entry (DIRECT POP / INDIRECT POP) is only meaningful for low-angle, low-altitude
+  // delivery types that a pilot typically enters via a pop-up from a low-level ingress.
+  // High-altitude, level, toss, and steep dive-bomb types don't use pop-ups -- so DIRECT POP
+  // and INDIRECT POP are hidden from the ENTRY dropdown for those, the pop-up and side-profile
+  // diagrams are hidden, and an active POP entry is reset to BOX PATTERN when the type changes.
+  var POP_VALID_TYPES={LAHD:1, LALD:1, LAS:1, TTS:1, LRS:1, LAR:1, LATR:1};
   var popDiagram=document.querySelectorAll('.oc')[1]; // second .oc is the POP-UP DIAGRAM
   function syncEntry(){
     var dv=parseFloat(diveSel.value), steep=isFinite(dv)&&dv>=30;
-    var pop=/POP/.test(entrySel.value);
-    runinFg.style.display=pop&&!steep?'':'none';
-    runHdgFg.style.display=pop&&!steep?'':'none';
-    offDirFg.style.display=pop&&!steep?'':'none';
-    // hide/show pop entry options
+    var popValidType=!!POP_VALID_TYPES[typeSel.value];
+    var popEligible=popValidType && !steep;
+    // hide/show pop ENTRY options based on current type + dive
     Array.from(entrySel.options).forEach(function(o){
-      if(/POP/.test(o.value)) o.style.display=steep?'none':'';
+      if(/POP/.test(o.value)) o.style.display=popEligible?'':'none';
     });
-    if(steep&&/POP/.test(entrySel.value)){entrySel.value='BOX PATTERN';}
-    // Pop-up diagram: only shown when a POP entry is selected and dive is shallow.
-    if(popDiagram) popDiagram.style.display=(pop&&!steep)?'':'none';
+    // If the current entry is POP but it's no longer eligible, fall back to BOX PATTERN
+    if(!popEligible && /POP/.test(entrySel.value)){ entrySel.value='BOX PATTERN'; }
+    var pop=/POP/.test(entrySel.value);
+    var popActive=pop && popEligible;
+    runinFg.style.display=popActive?'':'none';
+    runHdgFg.style.display=popActive?'':'none';
+    offDirFg.style.display=popActive?'':'none';
+    // Pop-up diagram and side profile: only shown when a POP entry is selected AND valid for this type.
+    if(popDiagram) popDiagram.style.display=popActive?'':'none';
     var indirect=/INDIRECT/.test(entrySel.value);
-    var popActive=/POP/.test(entrySel.value) && !steep;
     var dCard=document.querySelector('.card-direct'), iCard=document.querySelector('.card-indirect');
     if(dCard) dCard.style.display=indirect?'none':'';
     if(iCard) iCard.style.display=indirect?'':'none';
-    // Side profile panel: shown for any pop-up entry (direct or indirect); hidden for box/straight/level.
+    // Side profile panel: shown for any pop-up entry (direct or indirect); hidden otherwise.
     // In DIRECT mode the ACTION point + the dashed climb-angle reference past PUP are shown.
     // In INDIRECT mode the ACTION label and base-image bits for it are hidden by the .side-indirect-only overlay.
     var sidePanel=document.getElementById('sideProfileOc');
@@ -1166,6 +1172,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     diveSel.innerHTML='';
     t.a.forEach(function(v){var o=document.createElement('option');o.textContent=v;if(''+v===''+t.s)o.selected=true;diveSel.appendChild(o);});
     setSEMdefault();
+    syncEntry();
   }
   var sledName=document.getElementById('sledName'), sledProfile=document.getElementById('sledProfile'), sledTitleBg=document.getElementById('sledTitleBg');
   function syncMunition(){
@@ -1177,9 +1184,11 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     if(sledTitleBg) sledTitleBg.setAttribute('fill', isBDU?'#cfe8ff':'#ffffff');
     // delivery TYPE list by category
     var prev=typeSel.value, opts=CAT_TYPES[m.cat];
-    // LAHD (Low Angle High Drag) only applies to high-drag MK-82 variants (MK-82AIR live, BDU-50HD inert).
+    // LAHD (Low Angle High Drag) and VLD (Visual Level Delivery) only apply to high-drag MK-82
+    // variants (MK-82AIR live, BDU-50HD inert). For every other bomb they are filtered out of
+    // the TYPE dropdown.
     if(m.cat==='bombs' && m.c!=='MK-82AIR' && m.c!=='BDU-50HD'){
-      opts=opts.filter(function(c){return c!=='LAHD';});
+      opts=opts.filter(function(c){return c!=='LAHD' && c!=='VLD';});
     }
     typeSel.innerHTML='';
     opts.forEach(function(code){var o=document.createElement('option');o.value=o.textContent=code;typeSel.appendChild(o);});
@@ -1743,8 +1752,19 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   // ---- live solve: wire the DCS-calibrated engine (engine.py/popup.py port) into the sled ----
   var el=document.getElementById('tgtElev'), qtySel=document.getElementById('qtySel');
   var FRAG_CODE={'MK-82LD':'MK82LD','MK-82AIR':'MK82AIR','MK-84LD':'MK84LD','GBU-12':'GBU12','GBU-10':'GBU10'};
-  // CCIP gun/rocket min-recovery (MALT) defaults, ft AGL (76 vFS Z-diagrams); floor override wins
-  var MALT_DEF={LAS:75,TTS:75,LRS:300,HAS:1000,LAR:100,HAR:1000,LATR:1000,HATR:4500,HARR:10000};
+  // Minimum Recovery Altitude (MALT / MRA) defaults, ft AGL. Bomb values are the 476 TTP 3-3
+  // §5.5.2 Unguided Munitions Events training minimums (DB 1000, HADB 4500, HARB 10000, etc.);
+  // gun and rocket values are the 76 vFS Z-diagram / 476 TTP 3-3 §5.5.4 values. The solver
+  // takes the max of this floor, the frag MRA, and the fuze-arm floor, so these are the
+  // training-rule minimums. The FLOOR OVRD checkbox wins over this default when ticked.
+  var MALT_DEF={
+    // bombs (476 TTP 3-3 §5.5.2.1–5.5.2.7)
+    VLD:200, LAHD:100, LALD:800, DB:1000, HADB:4500, HARB:10000, LAT:800, MAT:800,
+    // guns (76 vFS Z-diagrams)
+    LAS:75, TTS:75, LRS:300, HAS:1000,
+    // rockets (476 TTP 3-3 §5.5.4)
+    LAR:100, HAR:1000, LATR:1000, HATR:4500, HARR:10000
+  };
   // planned firing SLANT range per CCIP delivery (ft) -> sets release alt = slant*sin(dive), matched to the book sleds
   var SLANT_DEF={LAS:3000,TTS:3000,LRS:9000,HAS:7000,LAR:4000,HAR:7000,LATR:7000,HATR:9000,HARR:12000};
   var NMc=6076.12, AC={gw:36000,ref:36000};
@@ -1784,7 +1804,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     // angle (gravity component ~ sin(dive)): ~50 kt at 15 deg, more when steep. Floored at 250.
     var baseKias=isFinite(dv)?Math.max(relKias-Math.min(130,Math.max(20,Math.round(190*Math.sin(Math.abs(dv)*Math.PI/180)))),250):relKias;
     var floorOn=floorChk.checked && floorVal.value!=='' && parseFloat(floorVal.value)>0;
-    var minAlt=floorOn?parseFloat(floorVal.value):800;
+    // Default MALT by delivery type (MALT_DEF, 476 TTP 3-3 §5.5.2). FLOOR OVRD wins when set.
+    var minAlt=floorOn?parseFloat(floorVal.value):(MALT_DEF[typeSel.value]||800);
     var spacing=rippleSpacing(m.c,qty);
     // DSMS profile name (incl. airburst X) + munition label; profile on the Z-sled top line, munition below
     var airburst=(m.cat==='bombs' && nFuzeSel.value==='DSU-33' && nFuzeFg.style.display!=='none');
@@ -1901,8 +1922,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   floorVal.addEventListener('input',recompute);
   el.addEventListener('input',recompute);
 
-  // initial profile: GAU-8/A gun, 10 deg LAS (low-angle strafe)
-  typeSel.value='LAS'; syncType(); diveSel.value='10'; setSEMdefault(); syncEntry(); airSel.value='325';
+  // initial profile: GAU-8/A gun, 10 deg LAS (low-angle strafe), BOX PATTERN entry
+  // (so the pop-up and side-profile diagrams start hidden -- user picks DIRECT/INDIRECT POP to show them)
+  typeSel.value='LAS'; syncType(); diveSel.value='10'; setSEMdefault();
+  entrySel.value='BOX PATTERN'; syncEntry(); airSel.value='325';
   recompute();
 </script>
 </body>
