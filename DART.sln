@@ -4,6 +4,11 @@ VisualStudioVersion = 17.0.0.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DART", "DART\DART.csproj", "{A1B2C3D4-E5F6-4789-9ABC-DEF012345678}"
 EndProject
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "DART Installer", "DART Installer\DART Installer.vdproj", "{DE44922E-CA55-31AB-059C-26CC4A2504AB}"
+	ProjectSection(ProjectDependencies) = postProject
+		{A1B2C3D4-E5F6-4789-9ABC-DEF012345678} = {A1B2C3D4-E5F6-4789-9ABC-DEF012345678}
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -14,8 +19,14 @@ Global
 		{A1B2C3D4-E5F6-4789-9ABC-DEF012345678}.Debug|x64.Build.0 = Debug|x64
 		{A1B2C3D4-E5F6-4789-9ABC-DEF012345678}.Release|x64.ActiveCfg = Release|x64
 		{A1B2C3D4-E5F6-4789-9ABC-DEF012345678}.Release|x64.Build.0 = Release|x64
+		{DE44922E-CA55-31AB-059C-26CC4A2504AB}.Debug|x64.ActiveCfg = Debug
+		{DE44922E-CA55-31AB-059C-26CC4A2504AB}.Release|x64.ActiveCfg = Release
+		{DE44922E-CA55-31AB-059C-26CC4A2504AB}.Release|x64.Build.0 = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {81D31F6E-D669-408C-9C86-DFCFCDBB50B6}
 	EndGlobalSection
 EndGlobal
