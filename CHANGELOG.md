@@ -87,3 +87,15 @@ JDAMs (GBU-31 / GBU-38 / GBU-54) and WCMD CBUs (CBU-103 / CBU-105) are
   per-user install (no admin required).
 - Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime.
 - Released under **GPLv3**.
+
+### Known issues
+
+- **Desktop / Start Menu shortcut shows a generic page icon instead of
+  the DART crosshair.** The app launches correctly and the `DART.exe`
+  file itself has the proper icon embedded — only the installed
+  shortcut's icon doesn't render. This is a long-standing Visual
+  Studio Installer Projects limitation with "advertised" MSI shortcuts
+  on Windows 11, not a problem with the DART build itself.
+  Planned fix in v1.0.1: switch the installer to Inno Setup, which
+  handles shortcut icons natively.
+  Cosmetic only, does not affect DART's function in any way.
