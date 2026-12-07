@@ -945,8 +945,12 @@ var GAU8_V0=1080.0,GAU8_M=0.36,GAU8_A=Math.PI/4*0.030*0.030,GUN_MOUNT_MILS=31.0;
 // GAU-8 ammunition muzzle velocities (DCS datamine 2.9.32). DCS drag curve is shared across
 // ammo types; only v0 differs. DART only offers the three DCS A-10C loadout choices: TP, HEI,
 // Combat Mix. Pure API (PGU-14) isn't a DCS loadout, so it's omitted. Combat Mix uses the
-// 4:1 AP:HEI ratio (1 PGU-13/B HEI for every 4 PGU-14 API) -> v0 = (4*1080 + 1*950)/5 = 1054 m/s.
-var GAU8_V0_AMMO={TP:1080.0, HEI:950.0, MIX:(4*1080.0+950.0)/5};
+// 5:1 API:HEI ratio per the DCS A-10C user manual ("One PGU-13 HEI for every five rounds of
+// PGU-14 API"), so v0 = (5*1080 + 1*950)/6 ≈ 1058 m/s. (Note: the DCS manual also lists API
+// v0 as 3240 ft/s ≈ 988 m/s, which disagrees with the datamine value of 1080 m/s used here.
+// The strafe solver's drag curve was measured from Tacview against the 1080 m/s datamine
+// value, so changing just v0 without redoing the drag calibration would make sleds drift.)
+var GAU8_V0_AMMO={TP:1080.0, HEI:950.0, MIX:(5*1080.0+950.0)/6};
 var GAU8_CD=[[0.0,0.40],[0.80,0.40],[0.95,0.43],[1.00,0.44],[1.30,0.58],[1.80,0.52],[2.40,0.42],[2.55,0.35],[2.70,0.32],[2.85,0.30],[3.00,0.285],[3.20,0.266],[3.40,0.248],[3.60,0.237]];
 function gau8cd(M){var t=GAU8_CD;if(M<=t[0][0])return t[0][1];for(var i=0;i<t.length-1;i++){if(M<=t[i+1][0])return t[i][1]+(t[i+1][1]-t[i][1])*(M-t[i][0])/(t[i+1][0]-t[i][0]);}return t[t.length-1][1];}
 function isaMetric(h_m){var T=288.15-0.0065*h_m;var p=101325.0*Math.pow(T/288.15,5.25588);return [p/(287.05*T),Math.sqrt(1.4*287.05*T)];}
@@ -1781,11 +1785,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   var SLANT_DEF={LAS:3000,TTS:3000,LRS:9000,HAS:7000,LAR:4000,HAR:7000,LATR:7000,HATR:9000,HARR:12000};
   // GAU-8 weapon-config description per ammo type (shown in WEAPON CONFIGURATION / DESCRIPTION
   // when the munition is the gun). Standard US A-10 round designations: PGU-15/B (TP),
-  // PGU-13/B (HEI), PGU-14/B (API). Combat Mix on A-10 is 1 HEI for every 4 API.
+  // PGU-13/B (HEI), PGU-14/B (API). DCS A-10C user manual Combat Mix definition: "One PGU-13
+  // HEI for every five rounds of PGU-14 API" (5:1 API:HEI).
   var GUN_AMMO_DESC={
     TP:  '30MM GUN (PGU-15/B Target Practice)',
     HEI: '30MM GUN (PGU-13/B High Explosive Incendiary)',
-    MIX: '30MM GUN (1 PGU-13/B HEI for every 4 PGU-14 API)'
+    MIX: '30MM GUN (1 PGU-13/B HEI for every 5 PGU-14 API)'
   };
   var NMc=6076.12, AC={gw:36000,ref:36000};
   // ---- DSMS profile naming (76 vFS convention) ----
