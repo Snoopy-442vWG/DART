@@ -1,5 +1,53 @@
 # DART Changelog
 
+## v1.0.1 — 2026-12-07
+
+Patch release from v1.0.0 internal testing. Correctness fix for high-altitude
+dive-bomb sleds plus UI polish around delivery-type / entry / diagram
+visibility.
+
+### Solver fixes
+
+- **HADB and HARB sleds now differ from DB.** v1.0.0 used a hardcoded
+  800 ft AGL MALT (min recovery altitude) for every bomb delivery type,
+  so DB, HADB, and HARB produced identical sleds for the same munition
+  / dive / quantity. The defaults now follow 476 TTP 3-3 §5.5.2 training
+  minimums: LALD 800, DB 1000, HADB 4500, HARB 10000, VLD 200, LAHD 100,
+  LAT/MAT 800. MALT cascades through track time (5 s on ≥4500 recovery
+  vs 3 s), base-to-track increment (70 ft/deg on ≥4500), release-altitude
+  iteration, and abort altitude -- so HADB and HARB now show the
+  higher-altitude sleds they should (e.g. 45 HADB for an MK-84LD jumps
+  from recovery 2244 MSL / abort 5900 MSL up to recovery 5944 MSL /
+  abort ~9500 MSL at 1444 ft target elevation). FLOOR OVRD still wins
+  when ticked.
+
+### UI
+
+- **Pop-up and side-profile diagrams hidden by default.** Fresh installs
+  now default to ENTRY = BOX PATTERN, so only the Z-sled card is shown on
+  load. Picking DIRECT POP or INDIRECT POP reveals the pop-up and
+  side-profile diagrams.
+- **POP ENTRY options and diagrams only appear when the delivery type
+  supports them.** DIRECT POP / INDIRECT POP are only offered for types
+  that actually use a pop-up entry: LAHD, LALD, LAS, TTS, LRS, LAR, LATR.
+  For VLD, LAT/MAT, DB, HADB, HARB, HAS, HAR, HATR, HARR, LR -- where
+  pop-up is not a real tactical choice -- POP options are hidden, the
+  diagrams are hidden, and an active POP entry resets to BOX PATTERN.
+- **LAHD and VLD gated to the high-drag MK-82 variants.** Both delivery
+  types now only appear in the TYPE dropdown when the selected munition
+  is MK-82AIR (live) or BDU-50HD (inert). Previously they appeared for
+  every bomb, including low-drag families where they don't apply.
+
+### Known issues (carried over from v1.0.0)
+
+- Desktop / Start Menu shortcut and Add-or-Remove-Programs entry show a
+  generic page icon instead of the DART crosshair. Caused by Visual
+  Studio Installer Projects advertised-shortcut behavior on Windows 11.
+  Planned fix in v1.0.2: switch the installer to Inno Setup, which
+  handles shortcut icons and DisplayIcon natively. Cosmetic only; the
+  app launches and runs normally, and `DART.exe` itself has the proper
+  icon embedded.
+
 ## v1.0.0 — 2026-12-04
 
 Initial public release. Standalone Windows app (.NET 8 WPF + WebView2 host
