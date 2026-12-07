@@ -133,6 +133,7 @@
       <div class="sec"><div class="tab">WEAPON CONFIGURATION</div><button class="btn accent jafdtc" id="saveProfileBtn" title="Save this profile to the Saved Profiles list" style="position:absolute;top:4px;right:8px;font-size:11px;font-weight:bold">Save Profile</button>
         <div class="row">
           <div class="fg" style="width:260px"><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
+          <div class="fg" id="ammoFg" style="width:130px;display:none"><span class="lbl">AMMO</span><select class="g" id="ammoSel"><option value="MIX">COMBAT MIX</option><option value="TP">TP</option><option value="HEI">HEI</option></select></div>
           <div class="fg" id="nFuzeFg" style="width:120px"><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
           <div class="fg" id="plugFg" style="width:120px"><span class="lbl">PLUG</span><select class="g" id="plugSel"><option>Long Conical</option><option>Short Conical</option><option selected>MXU-735</option></select></div>
           <div class="fg" id="nArmFg"><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="nArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
@@ -941,16 +942,22 @@ var MIL=17.45, FT=3.28084;
 function aoaMils(kias,alt,nz,gw,ref){gw=gw||36000;ref=ref||36000;return 8.2+43.0*nz*(gw/ref)/Math.pow(kias/300.0,2);}
 // --- strafe ---
 var GAU8_V0=1080.0,GAU8_M=0.36,GAU8_A=Math.PI/4*0.030*0.030,GUN_MOUNT_MILS=31.0;
+// GAU-8 ammunition muzzle velocities (DCS datamine 2.9.32). DCS drag curve is shared across
+// ammo types; only v0 differs. DART only offers the three DCS A-10C loadout choices: TP, HEI,
+// Combat Mix. Pure API (PGU-14) isn't a DCS loadout, so it's omitted. Combat Mix uses the
+// standard 5:1 AP:HEI ratio -> v0 = (5*1080 + 1*950)/6 ≈ 1058 m/s.
+var GAU8_V0_AMMO={TP:1080.0, HEI:950.0, MIX:(5*1080.0+950.0)/6};
 var GAU8_CD=[[0.0,0.40],[0.80,0.40],[0.95,0.43],[1.00,0.44],[1.30,0.58],[1.80,0.52],[2.40,0.42],[2.55,0.35],[2.70,0.32],[2.85,0.30],[3.00,0.285],[3.20,0.266],[3.40,0.248],[3.60,0.237]];
 function gau8cd(M){var t=GAU8_CD;if(M<=t[0][0])return t[0][1];for(var i=0;i<t.length-1;i++){if(M<=t[i+1][0])return t[i][1]+(t[i+1][1]-t[i][1])*(M-t[i][0])/(t[i+1][0]-t[i][0]);}return t[t.length-1][1];}
 function isaMetric(h_m){var T=288.15-0.0065*h_m;var p=101325.0*Math.pow(T/288.15,5.25588);return [p/(287.05*T),Math.sqrt(1.4*287.05*T)];}
-function solveStrafe(dive,kias,altFt,slantFt,ac){
+function solveStrafe(dive,kias,altFt,slantFt,ac,v0){
   ac=ac||{gw:36000,ref:36000};var atm=new Atmos(0.0);
+  var V0=(typeof v0==='number'&&isFinite(v0))?v0:GAU8_V0;
   var Vac=atm.tas(kias,altFt)/FT, nz=Math.cos(dive*Math.PI/180);
   var aoa=aoaMils(kias,altFt,nz,ac.gw,ac.ref)/MIL;
   var d=dive*Math.PI/180, bore=(dive-aoa)*Math.PI/180;
   var fp=[Math.cos(d),-Math.sin(d)], bd=[Math.cos(bore),-Math.sin(bore)];
-  var vx=Vac*fp[0]+GAU8_V0*bd[0], vy=Vac*fp[1]+GAU8_V0*bd[1];
+  var vx=Vac*fp[0]+V0*bd[0], vy=Vac*fp[1]+V0*bd[1];
   var x=0,y=0,t=0,dt=0.0005,Rr=slantFt/FT,h=altFt/FT;
   while(true){var V=Math.hypot(vx,vy),im=isaMetric(h+y),rho=im[0],a=im[1];
     var k=0.5*rho*V*gau8cd(V/a)*GAU8_A/GAU8_M;vx+=(-k*vx)*dt;vy+=(-k*vy-9.80665)*dt;x+=vx*dt;y+=vy*dt;t+=dt;
@@ -978,7 +985,7 @@ function solveRocket(dive,kias,relAglFt,tgtElevFt,ac,warhead){
   var h=relAglFt*FTm, X=r.x, losBelow=Math.atan2(h,X)*1000.0, dropTvv=losBelow-dive*Math.PI/180*1000.0;
   return {dtof:r.tof,mils:dropTvv+aoa,x:X};
 }
-WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
+WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_V0_AMMO;
 })(typeof window!=='undefined'?window:global);
 
 </script>
@@ -1049,7 +1056,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
       sledRtse=document.getElementById('sledRtse'),
       typeSel=document.getElementById('typeSel'), diveSel=document.getElementById('diveSel'),
       angUnit=document.getElementById('angUnit'), angLbl=document.getElementById('angLbl'),
-      typeDesc=document.getElementById('typeDesc');
+      typeDesc=document.getElementById('typeDesc'),
+      ammoSel=document.getElementById('ammoSel');
 
   // dropdown option lists + CBU fuze value maps (known values exact; others placeholder)
   function fill(sel,arr,def){sel.innerHTML='';arr.forEach(function(v){var o=document.createElement('option');o.value=o.textContent=v;if(''+v===''+def)o.selected=true;sel.appendChild(o);});}
@@ -1163,6 +1171,9 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     show(laserFg,lgb);
     show(hofFg,cbu); show(spinFg,cbu); show(timerFg,cbu); show(modeFg,cbu);
     if(cbu&&m.cbu){hofSel.value=m.cbu.hof;hofFt.textContent=m.cbu.hofFt;spinSel.value=m.cbu.spin;spinRpm.textContent=m.cbu.spinRpm;timerSel.value=m.cbu.timer;timerSec.textContent=m.cbu.timerS;modeVal.textContent=m.cbu.mode;}
+    // AMMO selector shown only for the gun (GAU-8/A). DCS A-10C loadouts: TP, HEI, Combat Mix.
+    var ammoFg=document.getElementById('ammoFg');
+    if(ammoFg) ammoFg.style.display=(m.cat==='guns')?'':'none';
     syncWells();
   }
 
@@ -1775,7 +1786,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   function munLabel(m){ return m.c==='GAU-8/A'?'GUN':(m.c==='ROCKET'?'ROCKET':(m.c==='APKWS'?'APKWS':m.c)); }
   function profileName(m,dv,type,qty,airburst,hofLetter){
     var ds=isFinite(dv)?('0'+Math.round(Math.abs(dv))).slice(-2):'LV';
-    if(m.cat==='guns') return 'GN '+(isFinite(dv)?Math.round(dv):'')+type;                 // GN 30HAS
+    if(m.cat==='guns'){
+      var ammo=(typeof ammoSel!=='undefined' && ammoSel && ammoSel.value)?ammoSel.value:'MIX';
+      return 'GN '+(isFinite(dv)?Math.round(dv):'')+type+' '+ammo;                            // GN 30HAS MIX / GN 10LRS TP
+    }
     if(m.cat==='rockets') return (m.c==='APKWS'?'AGR':'RX')+' '+(isFinite(dv)?Math.round(dv):'')+type; // RX 30HAR / AGR 30HAR
     var pre=(m.c==='CBU-87'||m.c==='CBU-97')?((m.c==='CBU-87'?'87':'97')+(hofLetter||'')):(WPREFIX[m.c]||m.c);
     if(airburst) pre+='X';                                                                  // airburst X after weapon prefix (82X45DB2)
@@ -1898,7 +1912,11 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
       var atm=WDP.Atmos.forSurfaceTemp(e,15.0-0.0019812*e), tas=atm.tas(baseKias,e+relAgl);
       var tt=malt>=4500?5:3, trkAgl=relAgl+tas*tt*Math.sin(mrad);
       var kk=(malt>=4500||dv>=60)?70:(dv===45?60:50), baseAgl=trkAgl+kk*dv;
-      var sol=isGun ? WDP.solveStrafe(dv,relKias,e+relAgl,relAgl/Math.sin(mrad),AC)
+      // Gun ammo: TP / HEI / Combat Mix (DCS A-10C loadouts). Each has a different muzzle
+      // velocity; DCS drag curve is shared. Pass the chosen v0 through to solveStrafe.
+      var ammoKey=(isGun && typeof ammoSel!=='undefined' && ammoSel && WDP.GAU8_V0_AMMO[ammoSel.value])?ammoSel.value:'MIX';
+      var ammoV0=WDP.GAU8_V0_AMMO[ammoKey];
+      var sol=isGun ? WDP.solveStrafe(dv,relKias,e+relAgl,relAgl/Math.sin(mrad),AC,ammoV0)
                     : WDP.solveRocket(dv,relKias,relAgl,e,AC,'M151');
       // BASE DIST: horizontal distance from BASE point to target. For low-angle straight-ins (LRS/LAS/TTS/LAR) this is
       // where the aircraft begins the dive; for pop deliveries (HAS/HAR/HATR/HARR) BASE is the apex of the pop and the
@@ -1984,7 +2002,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     abortReason.textContent=floorOn?'TRAINING RULES':R.abort_reason;
     if(sledReason)sledReason.textContent=abortReason.textContent;
   }
-  [munSel,typeSel,diveSel,airSel,runinSel,qtySel,entrySel,floorChk,nFuzeSel,tFuzeSel,offDirSel,runHdg].forEach(function(x){x.addEventListener('change',recompute);});
+  [munSel,typeSel,diveSel,airSel,runinSel,qtySel,entrySel,floorChk,nFuzeSel,tFuzeSel,offDirSel,runHdg,ammoSel].forEach(function(x){if(x) x.addEventListener('change',recompute);});
   if(runHdg) runHdg.addEventListener('input',recompute);
   floorVal.addEventListener('input',recompute);
   el.addEventListener('input',recompute);
