@@ -7,9 +7,9 @@
     <ApplicationIcon>Resources\DART.ico</ApplicationIcon>
     <AssemblyName>DART</AssemblyName>
     <RootNamespace>DART</RootNamespace>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.0</FileVersion>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Version>1.0.1</Version>
+    <FileVersion>1.0.1.0</FileVersion>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
     <Company>442 vWG by Snoopy</Company>
     <Product>DART - Delivery Analysis and Reference Tool</Product>
     <Copyright>Copyright © 2026 Snoopy / 442 vWG — GPLv3</Copyright>
