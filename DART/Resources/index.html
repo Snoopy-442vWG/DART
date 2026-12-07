@@ -63,6 +63,11 @@
   .b{color:var(--blue);font-weight:bold;font-size:14px}
   .u{color:var(--lbl);font-size:11px;font-weight:bold}
   .oc{flex:1 1 250px;min-width:244px}
+  /* Z-SLED stands alone when the pop-up and side-profile diagrams are hidden
+     (BOX PATTERN / STRAIGHT-IN entry or a type where POP isn't valid). Cap its
+     container at the SVG's natural 620px so it stays at its native size and the
+     whole card fits in the default 1480x980 window without vertical scrolling. */
+  #zSledOc{max-width:620px}
   .oc h4{margin:0 0 6px;background:#000;color:#fff;font-size:11px;letter-spacing:1px;
     display:inline-block;padding:3px 18px 4px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
   .card{background:#fff;border:1px solid #000;width:100%;display:block}
@@ -224,7 +229,7 @@
 
     <div class="side">
       <!-- Z-SLED -->
-      <div class="oc"><h4>Z-SLED</h4><span class="wbtn" id="faqZSledBtn" title="Z-Sled diagram definitions" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;vertical-align:top;margin-left:4px;cursor:pointer">Z-SLED DIAGRAM DEFINITIONS</span>
+      <div class="oc" id="zSledOc"><h4>Z-SLED</h4><span class="wbtn" id="faqZSledBtn" title="Z-Sled diagram definitions" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;vertical-align:top;margin-left:4px;cursor:pointer">Z-SLED DIAGRAM DEFINITIONS</span>
         <svg class="card" viewBox="0 0 620 840" xmlns="http://www.w3.org/2000/svg" aria-label="Z-sled BDU-33 B2 15LD2">
           <rect width="620" height="840" fill="#fff"/>
           <rect id="sledTitleBg" x="7" y="5" width="606" height="54" fill="#cfe8ff"/>
