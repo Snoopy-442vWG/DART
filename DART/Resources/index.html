@@ -133,7 +133,7 @@
       <div class="sec"><div class="tab">WEAPON CONFIGURATION</div><button class="btn accent jafdtc" id="saveProfileBtn" title="Save this profile to the Saved Profiles list" style="position:absolute;top:4px;right:8px;font-size:11px;font-weight:bold">Save Profile</button>
         <div class="row">
           <div class="fg" style="width:260px"><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
-          <div class="fg" id="ammoFg" style="width:130px;display:none"><span class="lbl">AMMO</span><select class="g" id="ammoSel"><option value="MIX">COMBAT MIX</option><option value="TP">TP</option><option value="HEI">HEI</option></select></div>
+          <div class="fg" id="ammoFg" style="width:130px;display:none"><span class="lbl">AMMO</span><select class="g" id="ammoSel"><option value="TP" selected>TP</option><option value="HEI">HEI</option><option value="MIX">COMBAT MIX</option></select></div>
           <div class="fg" id="nFuzeFg" style="width:120px"><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
           <div class="fg" id="plugFg" style="width:120px"><span class="lbl">PLUG</span><select class="g" id="plugSel"><option>Long Conical</option><option>Short Conical</option><option selected>MXU-735</option></select></div>
           <div class="fg" id="nArmFg"><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="nArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
@@ -1787,8 +1787,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   function profileName(m,dv,type,qty,airburst,hofLetter){
     var ds=isFinite(dv)?('0'+Math.round(Math.abs(dv))).slice(-2):'LV';
     if(m.cat==='guns'){
-      var ammo=(typeof ammoSel!=='undefined' && ammoSel && ammoSel.value)?ammoSel.value:'MIX';
-      return 'GN '+(isFinite(dv)?Math.round(dv):'')+type+' '+ammo;                            // GN 30HAS MIX / GN 10LRS TP
+      var ammo=(typeof ammoSel!=='undefined' && ammoSel && ammoSel.value)?ammoSel.value:'TP';
+      return 'GN '+(isFinite(dv)?Math.round(dv):'')+type+' '+ammo;                            // GN 30HAS TP / GN 10LRS HEI / GN 5LAS MIX
     }
     if(m.cat==='rockets') return (m.c==='APKWS'?'AGR':'RX')+' '+(isFinite(dv)?Math.round(dv):'')+type; // RX 30HAR / AGR 30HAR
     var pre=(m.c==='CBU-87'||m.c==='CBU-97')?((m.c==='CBU-87'?'87':'97')+(hofLetter||'')):(WPREFIX[m.c]||m.c);
@@ -1914,7 +1914,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       var kk=(malt>=4500||dv>=60)?70:(dv===45?60:50), baseAgl=trkAgl+kk*dv;
       // Gun ammo: TP / HEI / Combat Mix (DCS A-10C loadouts). Each has a different muzzle
       // velocity; DCS drag curve is shared. Pass the chosen v0 through to solveStrafe.
-      var ammoKey=(isGun && typeof ammoSel!=='undefined' && ammoSel && WDP.GAU8_V0_AMMO[ammoSel.value])?ammoSel.value:'MIX';
+      // Default to TP (matches the 76 vFS Battle Book strafe cards).
+      var ammoKey=(isGun && typeof ammoSel!=='undefined' && ammoSel && WDP.GAU8_V0_AMMO[ammoSel.value])?ammoSel.value:'TP';
       var ammoV0=WDP.GAU8_V0_AMMO[ammoKey];
       var sol=isGun ? WDP.solveStrafe(dv,relKias,e+relAgl,relAgl/Math.sin(mrad),AC,ammoV0)
                     : WDP.solveRocket(dv,relKias,relAgl,e,AC,'M151');
