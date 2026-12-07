@@ -73,6 +73,22 @@ diagram visibility.
 - **Profile name** carries the ammo suffix for gun deliveries:
   `GN 10LRS TP`, `GN 30HAS HEI`, `GN 5LAS CM`.
 
+### Update check
+
+- **DART now checks GitHub for a newer release on startup.** A silent
+  background call to `https://api.github.com/repos/Snoopy-442vWG/DART/releases/latest`
+  compares the installed version to the latest published tag. If a newer
+  release exists, a small yellow **"Update available: vX.Y.Z"** link
+  appears next to the version chip in the upper-right corner; clicking
+  it opens the release page in the user's default browser. The ABOUT
+  dialog also shows the result ("You are on the latest version." or
+  "Update available: vX.Y.Z on GitHub."). If offline, rate-limited, or
+  the request otherwise fails, the check is silent -- no error popups.
+- External links in the ABOUT dialog (Discord, gnu.org, 476 vFG site,
+  the GitHub release page) now open in the user's default browser
+  instead of silently failing. Handled by a `NewWindowRequested`
+  handler on the WebView2 host that restricts opens to `https://` URLs.
+
 ### UI
 
 - **Default MUNITION is now GAU-8/A** (was MK-82AIR). Initial profile
