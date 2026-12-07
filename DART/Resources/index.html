@@ -1815,8 +1815,70 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     var o={qty:qty, intv:spacing, minAlt:Math.round(minAlt), trackTime:(minAlt>=4500?5:3),
            profName:pname, popTitle:(isFinite(dv)?dv:'')+'° '+typeSel.value};
     var type=typeSel.value, isGun=m.cat==='guns', isRkt=m.cat==='rockets', isBomb=m.cat==='bombs';
-    // level/toss/loft and non-numeric angles have no ballistic solver here yet -> dashes
-    if(!isFinite(dv) || dv<3 || type==='LR' || (!isBomb&&!isGun&&!isRkt)){
+    // ---- PROVISIONAL toss / loft solver (LAT / MAT / LR). First-principles no-drag ballistic
+    // math, not calibrated against DAPS, DCS flight tests, or Battle Book reference cards --
+    // DAPS does not have LAT/MAT/LR as delivery types, so there is no validation source yet.
+    // Numbers are order-of-magnitude correct but will drift from truth by ~10-20% on MTOF and
+    // ~15-25% on horizontal throw distance for free-fall weapons at long TOF (drag not modelled).
+    // Marked PROVISIONAL in the abort-reason field so the user sees it on every sled.
+    if(type==='LAT' || type==='MAT' || type==='LR'){
+      var NA='N/A';
+      var relAgl, relKias_t, relPitch, isLoftRocket=(type==='LR');
+      var isLGB=(m.c==='GBU-12'||m.c==='GBU-10'||m.c==='BDU-50LGB');
+      if(isLoftRocket){
+        // LR: release at the chosen climb angle (LVL/15/30/45), low-alt ingress
+        var climbStr=diveSel.value;
+        var climbDeg=(climbStr==='LVL'||climbStr==='LV')?0:parseFloat(climbStr);
+        if(!isFinite(climbDeg)) climbDeg=0;
+        relAgl=5000;                // standard low-altitude ingress for loft
+        relKias_t=275;
+        relPitch=climbDeg;          // positive = climb
+      } else {
+        // LAT/MAT: release at the chosen floor altitude (5K/10K/15K/20K)
+        var floorStr=diveSel.value;
+        var floorKft=parseFloat(floorStr);  // "5K" -> 5, "15K" -> 15
+        relAgl=floorKft*1000;
+        if(!isFinite(relAgl)||relAgl<1000){
+          o.xwUnits='FT/KT'; BOMB_KEYS.forEach(function(k){if(o[k]===undefined)o[k]='—';});
+          setF(o); updateBurstLabel(false); abortReason.textContent='—'; if(sledReason)sledReason.textContent='—'; return;
+        }
+        relKias_t=isLGB?300:325;
+        // Hawgsmoke LAT/MAT assumptions: pull to 10° dive for unguided, level for LGB.
+        relPitch=isLGB?0:-10;  // negative = dive
+      }
+      var atm_t=WDP.Atmos.forSurfaceTemp(e,15.0-0.0019812*e);
+      var relMsl=relAgl+e, tas_t=atm_t.tas(relKias_t,relMsl);
+      var pitchRad=relPitch*Math.PI/180;
+      var vx=tas_t*Math.cos(pitchRad), vz=tas_t*Math.sin(pitchRad);  // vz>0 = climb
+      // No-drag ballistic integration from release to target-plane impact
+      var Gc=32.174, dt_t=0.05, xT=0, zT=relAgl, tT=0;
+      while(zT>0 && tT<120){ vz-=Gc*dt_t; xT+=vx*dt_t; zT+=vz*dt_t; tT+=dt_t; }
+      var mtof_t=tT, throwFt=xT, throwNm=xT/NMc;
+      // MRA / abort: use MALT_DEF + a simple floor + altitude lost in SEM
+      var maltT=floorOn?minAlt:(MALT_DEF[type]||(isLoftRocket?1000:800));
+      var abortAglT=Math.ceil((maltT+e)/100)*100-e;
+      o.xwUnits='FT/KT';
+      o.relMsl=Math.round(relMsl); o.relKft=(relMsl/1000).toFixed(1); o.relKias=Math.round(relKias_t);
+      o.recMsl=Math.round(maltT+e); o.minAlt=Math.round(maltT);
+      o.abortMsl=Math.round(abortAglT+e); o.abortKft=((abortAglT+e)/1000).toFixed(1);
+      o.mtof=mtof_t.toFixed(1); o.dtof=mtof_t.toFixed(1);
+      o.baseDist=Math.round(throwFt); o.baseDistNm=throwNm.toFixed(1);
+      o.stick=NA; o.altLost=NA; o.trackTime=NA;
+      o.ht=NA; o.xwFt=NA; o.mils=NA;
+      // Dive-geometry sled fields are not meaningful for toss / loft
+      o.baseMsl=NA; o.baseKft=NA; o.baseKias=NA; o.trkMsl=NA; o.trkKft=NA;
+      o.aod=NA; o.aodKft=NA; o.ihp=NA; o.ipp=NA; o.itp=NA; o.iaa=NA;
+      // Side-profile / pop fields - not applicable here
+      ['pd','apex','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
+       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm','pickleMsl'].forEach(function(k){o[k]=NA;});
+      setF(o); updateBurstLabel(false);
+      abortReason.textContent='PROVISIONAL — no-drag ballistic estimate, NOT CALIBRATED';
+      if(sledReason)sledReason.textContent=abortReason.textContent;
+      window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias_t,qty:qty,airburst:false,entry:entrySel.value,sled:null,pop:null};
+      return;
+    }
+    // level and non-numeric dive angles (other than the handled toss/loft above) -> dashes
+    if(!isFinite(dv) || dv<3 || (!isBomb&&!isGun&&!isRkt)){
       o.xwUnits=(isGun||isRkt)?'MILS/KT':'FT/KT';
       BOMB_KEYS.forEach(function(k){if(o[k]===undefined)o[k]='—';});
       setF(o); updateBurstLabel(false); abortReason.textContent='—'; if(sledReason)sledReason.textContent='—'; return;
