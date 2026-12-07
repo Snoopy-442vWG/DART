@@ -29,6 +29,28 @@ namespace DART
                 webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
                 webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
 
+                // External links (target="_blank" in the ABOUT dialog, the "Update
+                // available" badge, etc.) are opened in the user's default web
+                // browser instead of a new WebView2 window. Restricted to https
+                // URLs so a hostile page couldn't push file://, javascript:, etc.
+                webView.CoreWebView2.NewWindowRequested += (sender, args) =>
+                {
+                    args.Handled = true;
+                    try
+                    {
+                        if (!string.IsNullOrEmpty(args.Uri) &&
+                            args.Uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                        {
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                            {
+                                FileName = args.Uri,
+                                UseShellExecute = true
+                            });
+                        }
+                    }
+                    catch { /* best effort -- don't crash DART if link opening fails */ }
+                };
+
                 var resourcesPath = Path.Combine(AppContext.BaseDirectory, "Resources");
                 webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
                     "dart.local", resourcesPath, CoreWebView2HostResourceAccessKind.Allow);

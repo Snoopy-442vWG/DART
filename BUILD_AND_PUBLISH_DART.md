@@ -332,12 +332,13 @@ Each new release repeats a short cycle. Everything stays on the
    treat the new version as a separate product and leave the old one
    behind.
 
-2. **Update the UI version strings** in
-   `DART\Resources\index.html`. There are three places (search for
-   `v1.0.1`):
-   - The upper-right version chip.
-   - The ABOUT dialog header (`DART v1.0.1`).
-   - The ABOUT dialog build line (`v1.0.1 (442 vWG build)`).
+2. **Update the UI version** in `DART\Resources\index.html`. Search for
+   `DART_VERSION='` (near the top of the second `<script>` block) and
+   change the value (e.g. `'1.0.1'` → `'1.0.2'`). This one line drives
+   the upper-right version chip, the ABOUT dialog header, and the
+   ABOUT dialog build line — JavaScript populates all three on page
+   load. DO NOT change any other `v1.0.1` text you find in the HTML
+   (the fallback placeholders don't need editing).
 
 3. **Add a new CHANGELOG entry** at the top of `CHANGELOG.md`:
    `## v1.0.2 — YYYY-MM-DD` followed by a bullet list of what changed.
