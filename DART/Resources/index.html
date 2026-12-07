@@ -1791,15 +1791,21 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   // ---- DSMS profile naming (76 vFS convention) ----
   var WPREFIX={'MK-82LD':'82','MK-82AIR':'A','MK-84LD':'84','BDU-33':'B2','BDU-50LD':'50','BDU-50HD':'50A','BDU-50LGB':'50L','GBU-12':'12','GBU-10':'10'};
   var DCODE={LALD:'LD',LAHD:'HD',DB:'DB',HADB:'HA',HARB:'HB',VLD:'VL'};
-  function munLabel(m){ return m.c==='GAU-8/A'?'GUN':(m.c==='ROCKET'?'ROCKET':(m.c==='APKWS'?'APKWS':m.c)); }
+  function munLabel(m){
+    if(m.c==='GAU-8/A'){
+      // GUN label carries the selected ammo as a suffix (GUN/TP, GUN/HEI, GUN/CM).
+      var ammo=(typeof ammoSel!=='undefined' && ammoSel && ammoSel.value)?ammoSel.value:'TP';
+      return 'GUN/'+((ammo==='MIX')?'CM':ammo);
+    }
+    if(m.c==='ROCKET') return 'ROCKET';
+    if(m.c==='APKWS') return 'APKWS';
+    return m.c;
+  }
   function profileName(m,dv,type,qty,airburst,hofLetter){
     var ds=isFinite(dv)?('0'+Math.round(Math.abs(dv))).slice(-2):'LV';
-    if(m.cat==='guns'){
-      var ammo=(typeof ammoSel!=='undefined' && ammoSel && ammoSel.value)?ammoSel.value:'TP';
-      // Profile-name shorthand: CM for Combat Mix (shorter on the sled card); TP / HEI as-is.
-      var ammoShort=(ammo==='MIX')?'CM':ammo;
-      return 'GN '+(isFinite(dv)?Math.round(dv):'')+type+' '+ammoShort;                       // GN 30HAS TP / GN 10LRS HEI / GN 5LAS CM
-    }
+    // Gun profile name: the ammo type is shown next to the GUN munition label on the
+    // line below, so keep the profile name clean (e.g. 'GN 30HAS' / 'GN 10LRS' / 'GN 5LAS').
+    if(m.cat==='guns') return 'GN '+(isFinite(dv)?Math.round(dv):'')+type;
     if(m.cat==='rockets') return (m.c==='APKWS'?'AGR':'RX')+' '+(isFinite(dv)?Math.round(dv):'')+type; // RX 30HAR / AGR 30HAR
     var pre=(m.c==='CBU-87'||m.c==='CBU-97')?((m.c==='CBU-87'?'87':'97')+(hofLetter||'')):(WPREFIX[m.c]||m.c);
     if(airburst) pre+='X';                                                                  // airburst X after weapon prefix (82X45DB2)
