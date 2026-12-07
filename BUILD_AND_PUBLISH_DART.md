@@ -162,7 +162,7 @@ window titled **File System (DART Installer)** showing **Application Folder**,
 > project. In .NET 8 the "primary output" is `DART.dll` (the managed IL assembly),
 > not the launcher `.exe` — any shortcut pointing at it fails to start the app
 > and the installer can be missing the native WebView2 loader and the runtime
-> config files. Drag the whole `bin\Release\net8.0-windows\` folder instead, so
+> config files. Drag the whole `bin\x64\Release\net8.0-windows\` folder instead, so
 > the installer gets `DART.exe`, `DART.dll`, `DART.runtimeconfig.json`, the
 > WebView2 DLLs, and the `Resources\` subfolder exactly as DART expects them.
 
@@ -170,7 +170,14 @@ window titled **File System (DART Installer)** showing **Application Folder**,
    output exists: menu **Build → Rebuild Solution** (ignore the installer
    error for now if one appears — we're only after the `bin` folder).
 2. Open **File Explorer** separately and navigate to
-   `DART\bin\Release\net8.0-windows\` inside your clone. You should see
+   `DART\bin\x64\Release\net8.0-windows\` inside your clone. **The `x64\`
+   in the middle of the path matters** — `DART.csproj` pins
+   `<PlatformTarget>x64</PlatformTarget>`, which makes the build output land
+   under `bin\x64\...`, NOT under `bin\...`. A plain `bin\Release\net8.0-windows\`
+   folder, if one exists, is leftover debris from an earlier build config and
+   will contain a stale `DART.exe` that is missing its embedded icon — delete
+   that plain folder outright so you never drag from it by mistake. You should
+   see
    `DART.exe`, `DART.dll`, `DART.runtimeconfig.json`, `DART.deps.json`,
    several `Microsoft.Web.WebView2.*.dll` files, `WebView2Loader.dll`, a
    `Resources` subfolder, and a `runtimes` subfolder.
@@ -178,7 +185,7 @@ window titled **File System (DART Installer)** showing **Application Folder**,
    (if the File System window closed).
 4. Click **Application Folder** in the left list of the File System window.
 5. In File Explorer, **select every file AND both subfolders** (`Resources`
-   and `runtimes`) in `bin\Release\net8.0-windows\` (Ctrl+A). Drag the whole
+   and `runtimes`) in `bin\x64\Release\net8.0-windows\` (Ctrl+A). Drag the whole
    selection onto the **right pane** of the File System window (the one
    showing Application Folder's contents). Everything should appear there,
    with `Resources` and `runtimes` as folders (not flattened).
@@ -204,7 +211,7 @@ Resources\           (index.html, DART.ico, FAQ images, side-profile base, …)
 runtimes\win-x64\    (native WebView2 loader per platform — win-x64 only)
 ```
 
-If you ever rebuild DART's source and files change under `bin\Release\...`,
+If you ever rebuild DART's source and files change under `bin\x64\Release\...`,
 delete everything in Application Folder and drag it in again (and re-trim
 `runtimes\` to x64). The installer packages whatever was dragged in, not
 the live `bin` folder.
