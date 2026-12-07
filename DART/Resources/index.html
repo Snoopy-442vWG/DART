@@ -1760,8 +1760,9 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
   var MALT_DEF={
     // bombs (476 TTP 3-3 §5.5.2.1–5.5.2.7)
     VLD:200, LAHD:100, LALD:800, DB:1000, HADB:4500, HARB:10000, LAT:800, MAT:800,
-    // guns (76 vFS Z-diagrams)
-    LAS:75, TTS:75, LRS:300, HAS:1000,
+    // guns (476 TTP 3-3 §5.5.1). LAS/LRS/TTS: 75 ft AGL. HAS: 1000 for dive ≤30°, 1500 for >30°
+    // (resolved against the current dive angle below, so the lookup value here is the ≤30° case).
+    LAS:75, TTS:75, LRS:75, HAS:1000,
     // rockets (476 TTP 3-3 §5.5.4)
     LAR:100, HAR:1000, LATR:1000, HATR:4500, HARR:10000
   };
@@ -1823,7 +1824,11 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket;
     // ---- CCIP guns / rockets: DTOF + sight MILS are solved; AOD/IHP/IAA/IPP are N/A (no IP geometry) ----
     if(isGun||isRkt){
       var NA='N/A', mrad=dv*Math.PI/180;
-      var malt=floorOn?minAlt:(MALT_DEF[type]||1000);
+      // HAS MRA per 476 TTP 3-3 §5.5.1.4: 1000 ft AGL for planned dive ≤30°, 1500 ft AGL for >30°.
+      var malt;
+      if(floorOn){ malt=minAlt; }
+      else if(type==='HAS' && dv>30){ malt=1500; }
+      else { malt=MALT_DEF[type]||1000; }
       var aLost=WDP.altitudeLost(relKias,dv);
       var abortAgl=Math.ceil((malt+aLost+e)/100)*100-e;
       // release = planned firing slant projected to altitude, but never below the recovery floor
