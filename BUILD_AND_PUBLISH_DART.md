@@ -277,7 +277,9 @@ clears it.
 2. In Solution Explorer, right-click **DART Installer** →
    **Open Folder in File Explorer**.
 3. Open the **Release** folder. You should see **DART Installer.msi**.
-   That is the installer.
+   That is the installer. Its full path on disk will be something like
+   `<clone>\DART Installer\Release\DART Installer.msi` — jot that path
+   down, you'll attach that file to the GitHub release in Part 3.
 
 ### 2G. Test the installer yourself
 
@@ -290,6 +292,14 @@ clears it.
    (Windows **Add or remove programs** → DART → Uninstall).
 5. If it does not, send me a screenshot of the error and tell me which step
    failed.
+
+> **Expected cosmetic glitch (v1.0.x):** the desktop and Start-Menu DART
+> shortcuts come up with a generic page icon instead of the DART crosshair.
+> Known issue, documented in `CHANGELOG.md` → **Known issues**. The app
+> launches and runs normally — `DART.exe` itself has the proper icon
+> embedded (you can verify in Explorer under
+> `C:\Program Files\442 vWG\DART\DART.exe` after install). Fix planned for
+> v1.0.1 by switching the installer to Inno Setup.
 
 ---
 
@@ -310,8 +320,9 @@ artifact that needs to get published.
 5. **Description**: open `CHANGELOG.md` from your clone in Notepad, copy
    everything, paste it in. (The CHANGELOG's Packaging section already
    states the GPLv3 license.)
-6. Drag **DART Installer.msi** (from Part 2F) into the box that says
-   "Attach binaries by dropping them here". Wait for the upload bar to
+6. Drag **DART Installer.msi** (full path from Part 2F — usually
+   `<clone>\DART Installer\Release\DART Installer.msi`) into the box that
+   says "Attach binaries by dropping them here". Wait for the upload bar to
    finish. **Do not rename the file.** (GitHub shows it as
    `DART.Installer.msi`; that is expected — spaces become dots in URLs.)
 7. Leave **Set as the latest release** ticked.
@@ -340,13 +351,23 @@ a glance what is live.
 ## PART 4 — Message to send testers (copy and paste)
 
 > **DART 1.0.0** — <paste release URL>
+>
 > Download `DART Installer.msi` from the release page and double-click it to
-> install. A **DART** shortcut appears on your desktop and in the Start Menu.
+> install. Click through the wizard — no admin needed, per-user install.
+> A **DART** shortcut appears on your desktop and in the Start Menu.
+>
+> **Known cosmetic quirk:** the shortcut icon comes up as a generic page
+> icon instead of the DART crosshair. The app itself works normally — this
+> is a cosmetic-only installer bug being fixed in v1.0.1. The DART icon IS
+> correct on `DART.exe` itself under `C:\Program Files\442 vWG\DART\` and
+> on the window titlebar after launch.
+>
 > Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime
 > (pre-installed on Windows 11 and up-to-date Windows 10 — grab the standalone
 > installer from <https://developer.microsoft.com/microsoft-edge/webview2/> if
-> DART opens blank). Report bugs with a screenshot of what you clicked and
-> what the tool showed.
+> DART opens blank).
+>
+> Report bugs with a screenshot of what you clicked and what the tool showed.
 
 ---
 
@@ -392,9 +413,22 @@ To roll in a new `index.html`:
 - **WebView2 missing** — install from
   <https://developer.microsoft.com/microsoft-edge/webview2/> (Evergreen
   Standalone).
-- **Blank window after install** — the installer did not copy `Resources`.
-  In Part 2B make sure you added both **Primary output** AND **Content Files**
-  from the DART project.
+- **Blank window after install** — the installer did not copy the `Resources`
+  folder. In Part 2B, go back to the Installer's File System → Application
+  Folder and confirm that a `Resources\` subfolder is there with
+  `index.html`, `DART.ico`, the FAQ reference PNGs, and the side-profile
+  base image. If it's missing, re-drag the full contents of
+  `DART\bin\x64\Release\net8.0-windows\` (including the `Resources\`
+  subfolder) in and rebuild the installer.
+- **DART.exe not in the installed folder / empty install** — Primary Output
+  was used instead of the drag-drop in Part 2B. Primary Output on .NET 8
+  gives you `DART.dll`, not the launcher `DART.exe`. Delete the Primary
+  Output reference and do the drag-drop procedure in Part 2B.
+- **Shortcut shows a generic page icon instead of the DART crosshair** —
+  Known v1.0.x issue with Visual Studio Installer Projects advertised
+  shortcuts on Windows 11. Not caused by anything you did. Documented in
+  `CHANGELOG.md` under "Known issues". Fix (swap to Inno Setup) ships in
+  v1.0.1. Not a reason to block the release.
 - **`DART Installer` is greyed out in Solution Explorer** — the Installer
   Projects extension is missing. Extensions → Manage Extensions → search
   "Microsoft Visual Studio Installer Projects" → Download → close Visual
