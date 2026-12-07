@@ -6,8 +6,8 @@ Patch release from v1.0.0 internal testing. Headline fix is the installer
 swap to Inno Setup -- shortcut icons, Start Menu icon, and Add-or-Remove
 Programs icon all show the DART crosshair correctly now. Plus a correctness
 fix for HADB / HARB bomb sleds, TTP-aligned gun minimum recovery altitudes,
-a GAU-8 ammo-type selector, provisional LAT / MAT / Loft Rocket sleds, and
-UI polish around delivery-type / entry / diagram visibility.
+a GAU-8 ammo-type selector, and UI polish around delivery-type / entry /
+diagram visibility.
 
 ### Installer
 
@@ -35,8 +35,8 @@ UI polish around delivery-type / entry / diagram visibility.
   800 ft AGL MALT (min recovery altitude) for every bomb delivery type,
   so DB, HADB, and HARB produced identical sleds for the same munition
   / dive / quantity. The defaults now follow 476 TTP 3-3 §5.5.2 training
-  minimums: LALD 800, DB 1000, HADB 4500, HARB 10000, VLD 200, LAHD 100,
-  LAT/MAT 800. MALT cascades through track time (5 s on ≥4500 recovery
+  minimums: LALD 800, DB 1000, HADB 4500, HARB 10000, VLD 200, LAHD 100.
+  MALT cascades through track time (5 s on ≥4500 recovery
   vs 3 s), base-to-track increment (70 ft/deg on ≥4500), release-altitude
   iteration, and abort altitude -- so HADB and HARB now show the
   higher-altitude sleds they should (e.g. 45 HADB for an MK-84LD jumps
@@ -49,17 +49,13 @@ UI polish around delivery-type / entry / diagram visibility.
   ft AGL for dive ≤30°, 1500 ft AGL for >30° (§5.5.1.4). LAS, TTS,
   rocket MRAs (LAR, HAR, LATR, HATR, HARR) were already correct and
   unchanged.
-- **LAT / MAT / Loft Rocket sleds (PROVISIONAL).** v1.0.0 showed dashes
-  for these delivery types because the dive solver couldn't apply. The
-  new solver runs a first-principles no-drag ballistic trajectory from
-  release to target-plane impact and reports release altitude /
-  airspeed, horizontal throw, weapon MTOF, MRA, and abort altitude.
-  Dive-geometry fields (AOD / IHP / IPP / IAA / mils) stay N/A because
-  they don't apply. **PROVISIONAL label** appears in the abort-reason
-  field: numbers are order-of-magnitude correct but will drift from
-  truth by ~10-20 % on MTOF and ~15-25 % on horizontal throw because
-  drag is not modelled. Calibration against DCS flight tests is planned
-  for a later release.
+- **LAT, MAT, and Loft Rocket delivery types removed from the tool.**
+  These toss / loft delivery categories aren't really used on the A-10C
+  in practice (they're fast-mover standoff tactics), and keeping them in
+  the dropdown with no validated solver just caused confusion. Dropped
+  from the TYPE menu, the TYPES / CAT_TYPES / MALT_DEF / DCODE tables,
+  and the DEFINITION-modal reference table. Can be reintroduced in a
+  later version if there's demand and we have DCS test data.
 
 ### GAU-8 ammunition
 
@@ -89,7 +85,7 @@ UI polish around delivery-type / entry / diagram visibility.
 - **POP ENTRY options and diagrams only appear when the delivery type
   supports them.** DIRECT POP / INDIRECT POP are only offered for types
   that actually use a pop-up entry: LAHD, LALD, LAS, TTS, LRS, LAR, LATR.
-  For VLD, LAT/MAT, DB, HADB, HARB, HAS, HAR, HATR, HARR, LR -- where
+  For VLD, DB, HADB, HARB, HAS, HAR, HATR, HARR -- where
   pop-up is not a real tactical choice -- POP options are hidden, the
   diagrams are hidden, and an active POP entry resets to BOX PATTERN.
 - **LAHD and VLD gated to the high-drag MK-82 variants.** Both delivery
