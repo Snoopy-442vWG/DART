@@ -945,8 +945,8 @@ var GAU8_V0=1080.0,GAU8_M=0.36,GAU8_A=Math.PI/4*0.030*0.030,GUN_MOUNT_MILS=31.0;
 // GAU-8 ammunition muzzle velocities (DCS datamine 2.9.32). DCS drag curve is shared across
 // ammo types; only v0 differs. DART only offers the three DCS A-10C loadout choices: TP, HEI,
 // Combat Mix. Pure API (PGU-14) isn't a DCS loadout, so it's omitted. Combat Mix uses the
-// standard 5:1 AP:HEI ratio -> v0 = (5*1080 + 1*950)/6 ≈ 1058 m/s.
-var GAU8_V0_AMMO={TP:1080.0, HEI:950.0, MIX:(5*1080.0+950.0)/6};
+// 4:1 AP:HEI ratio (1 PGU-13/B HEI for every 4 PGU-14 API) -> v0 = (4*1080 + 1*950)/5 = 1054 m/s.
+var GAU8_V0_AMMO={TP:1080.0, HEI:950.0, MIX:(4*1080.0+950.0)/5};
 var GAU8_CD=[[0.0,0.40],[0.80,0.40],[0.95,0.43],[1.00,0.44],[1.30,0.58],[1.80,0.52],[2.40,0.42],[2.55,0.35],[2.70,0.32],[2.85,0.30],[3.00,0.285],[3.20,0.266],[3.40,0.248],[3.60,0.237]];
 function gau8cd(M){var t=GAU8_CD;if(M<=t[0][0])return t[0][1];for(var i=0;i<t.length-1;i++){if(M<=t[i+1][0])return t[i][1]+(t[i+1][1]-t[i][1])*(M-t[i][0])/(t[i+1][0]-t[i][0]);}return t[t.length-1][1];}
 function isaMetric(h_m){var T=288.15-0.0065*h_m;var p=101325.0*Math.pow(T/288.15,5.25588);return [p/(287.05*T),Math.sqrt(1.4*287.05*T)];}
@@ -1779,6 +1779,14 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   };
   // planned firing SLANT range per CCIP delivery (ft) -> sets release alt = slant*sin(dive), matched to the book sleds
   var SLANT_DEF={LAS:3000,TTS:3000,LRS:9000,HAS:7000,LAR:4000,HAR:7000,LATR:7000,HATR:9000,HARR:12000};
+  // GAU-8 weapon-config description per ammo type (shown in WEAPON CONFIGURATION / DESCRIPTION
+  // when the munition is the gun). Standard US A-10 round designations: PGU-15/B (TP),
+  // PGU-13/B (HEI), PGU-14/B (API). Combat Mix on A-10 is 1 HEI for every 4 API.
+  var GUN_AMMO_DESC={
+    TP:  '30MM GUN (PGU-15/B Target Practice)',
+    HEI: '30MM GUN (PGU-13/B High Explosive Incendiary)',
+    MIX: '30MM GUN (1 PGU-13/B HEI for every 4 PGU-14 API)'
+  };
   var NMc=6076.12, AC={gw:36000,ref:36000};
   // ---- DSMS profile naming (76 vFS convention) ----
   var WPREFIX={'MK-82LD':'82','MK-82AIR':'A','MK-84LD':'84','BDU-33':'B2','BDU-50LD':'50','BDU-50HD':'50A','BDU-50LGB':'50L','GBU-12':'12','GBU-10':'10'};
@@ -1788,7 +1796,9 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var ds=isFinite(dv)?('0'+Math.round(Math.abs(dv))).slice(-2):'LV';
     if(m.cat==='guns'){
       var ammo=(typeof ammoSel!=='undefined' && ammoSel && ammoSel.value)?ammoSel.value:'TP';
-      return 'GN '+(isFinite(dv)?Math.round(dv):'')+type+' '+ammo;                            // GN 30HAS TP / GN 10LRS HEI / GN 5LAS MIX
+      // Profile-name shorthand: CM for Combat Mix (shorter on the sled card); TP / HEI as-is.
+      var ammoShort=(ammo==='MIX')?'CM':ammo;
+      return 'GN '+(isFinite(dv)?Math.round(dv):'')+type+' '+ammoShort;                       // GN 30HAS TP / GN 10LRS HEI / GN 5LAS CM
     }
     if(m.cat==='rockets') return (m.c==='APKWS'?'AGR':'RX')+' '+(isFinite(dv)?Math.round(dv):'')+type; // RX 30HAR / AGR 30HAR
     var pre=(m.c==='CBU-87'||m.c==='CBU-97')?((m.c==='CBU-87'?'87':'97')+(hofLetter||'')):(WPREFIX[m.c]||m.c);
@@ -1826,6 +1836,18 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var airburst=(m.cat==='bombs' && nFuzeSel.value==='DSU-33' && nFuzeFg.style.display!=='none');
     var pname=profileName(m,dv,typeSel.value,qty,airburst,hofSel?hofSel.value:'');
     if(sledProfile) sledProfile.textContent=pname; if(sledName) sledName.textContent=munLabel(m);
+    // Gun DESCRIPTION follows the selected ammo (PGU-15 TP / PGU-13 HEI / 4:1 API:HEI Combat Mix).
+    // Non-gun munitions keep their static description from the MUN table.
+    if(m.cat==='guns' && ammoSel && GUN_AMMO_DESC[ammoSel.value]){
+      if(wcDesc) wcDesc.textContent=GUN_AMMO_DESC[ammoSel.value];
+    } else {
+      if(wcDesc) wcDesc.textContent=m.d;
+    }
+    // Sled title band: light-blue background for training rounds (any BDU munition, OR the gun
+    // with TP ammo selected). Live rounds use the default white background.
+    var isBDU_t=(m.c.indexOf('BDU')===0);
+    var isGunTP=(m.cat==='guns' && ammoSel && ammoSel.value==='TP');
+    if(sledTitleBg) sledTitleBg.setAttribute('fill', (isBDU_t||isGunTP)?'#cfe8ff':'#ffffff');
     var o={qty:qty, intv:spacing, minAlt:Math.round(minAlt), trackTime:(minAlt>=4500?5:3),
            profName:pname, popTitle:(isFinite(dv)?dv:'')+'° '+typeSel.value};
     var type=typeSel.value, isGun=m.cat==='guns', isRkt=m.cat==='rockets', isBomb=m.cat==='bombs';
