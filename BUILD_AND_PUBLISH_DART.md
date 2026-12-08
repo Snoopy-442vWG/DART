@@ -89,8 +89,9 @@ Your clone folder should contain this layout:
      docs\ , prototype\ , tools\    (research and TTP notes — not built into the app)
    ```
 
-> `VERSION.txt` is not in the clone yet — you create it and commit it
-> **last**, after the release goes live on GitHub (Part 3B below).
+> There is no `VERSION.txt` file — v1.0.1 added an in-app update
+> checker that reads the latest release directly from the GitHub API,
+> so a static `VERSION.txt` on the branch is no longer needed.
 
 ### License
 
@@ -103,12 +104,31 @@ script), and GitHub shows the **GPL-3.0** badge on the repo page.
 
 ## PART 1 — Build the application
 
-### 1A. Open the project
+### 1A. Pull the latest code, then open the project
 
-1. Start **Visual Studio 2022**.
-2. On the start screen click **Open a project or solution**.
-3. Browse to your clone, click **DART.sln**, click **Open**.
-4. Wait until the bar at the bottom stops showing "Restoring…" or "Loading…"
+**Every time you start a new release (v1.0.1, v1.0.2, …) do this pull first.**
+Otherwise you will build a stale copy and the installer will not carry the
+latest changes.
+
+1. Open **GitHub Desktop**. Confirm **Current branch** (top middle) says
+   **442-vWG-1.0.0**. If it says something else, click it and pick
+   **442-vWG-1.0.0**.
+2. Click **Fetch origin** (top right). If it changes to **Pull origin** with
+   a count ("Pull 3 commits"), click it. If it stays on **Fetch origin**,
+   you are already up to date.
+3. **Close OneDrive** (right-click the OneDrive cloud icon in your taskbar →
+   gear → **Pause syncing** → **8 hours**) **if your clone sits in a OneDrive
+   folder**. OneDrive touching build files mid-compile has caused stale builds
+   in past sessions. If your clone is outside OneDrive (e.g. a plain
+   `C:\Users\…\Documents\GitHub\DART`) this does not apply.
+4. In File Explorer, go to `DART\` inside your clone (the inner `DART\`
+   folder next to `DART.csproj`). Delete the `bin\` and `obj\` folders if
+   they exist. This forces a clean build; it removes nothing you need
+   (they are regenerated on every build).
+5. Start **Visual Studio 2022**.
+6. On the start screen click **Open a project or solution**.
+7. Browse to your clone, click **DART.sln**, click **Open**.
+8. Wait until the bar at the bottom stops showing "Restoring…" or "Loading…"
    (first time it will download the WebView2 NuGet package; can take a minute).
 
 ### 1B. Choose Release and x64
@@ -144,13 +164,45 @@ old build, delete it so you can't accidentally pick it up later.
      building).
    - **ABOUT** (right side of the toolbar, under the window close button)
      — confirm it shows **v1.0.1** and **GPLv3**.
+   - **No red bar at the top of the window.** v1.0.1 removed the diagnostic
+     error catcher that was on during testing. If you see one, you are
+     running a stale build — redo 1A step 4 (delete `bin\` and `obj\`) and
+     **Build → Rebuild Solution** again.
+   - Press **F12**. Nothing should happen. v1.0.1 disabled DevTools; if
+     DevTools opens, you are on a stale build — same fix as above.
+   - **Try to drag the window around by its title bar.** It should move
+     freely. Also resize it smaller — the whole app should scale down
+     without the title bar getting pushed off-screen (v1.0.1 clamps the
+     window to your monitor's work area).
+   - **Hover any field label** (e.g. "FLOOR OVRD", "DTOF", "IHP") — a
+     tooltip appears after about a second explaining what the field is.
+     v1.0.1 added tooltips to every field and button (62 total).
    - Switch MUNITION to **MK-82LD** → pick TYPE **DB**, dive **45°**,
      qty **2**. Then switch TYPE to **HADB** — the sled altitudes should
      rise noticeably (recovery jumps to ~5900 MSL, track time changes
      from 3 s to 5 s). This is the HADB fix from v1.0.1.
+   - With MK-82LD still selected, change ENTRY to **DIRECT POP**. The
+     POP-UP DIAGRAM and SIDE PROFILE cards should appear on the right
+     pane. The POP-UP card should show `PD : xxxx' MSL`,
+     `APEX : xxxx' MSL`, `PICKLE : xxxx' MSL` (all three labeled MSL).
+   - Click the **Pop-out** button on any of the three diagram cards
+     (Z-Sled, Pop-up, Side Profile). It should open the diagram in its
+     own separate window that you can drag to another monitor. The main
+     DART window should stay interactive — you should be able to click
+     back in the main window and keep changing fields while the pop-out
+     stays open.
+   - Click **Z-SLED FAQ** in the header row of the Z-Sled card. It too
+     should open as a separate window (not an inline modal), and the
+     Z-sled reference image should display inside it.
+   - Change ENTRY back to **BOX PATTERN**. The **Download Pop-up PNG**
+     and **Download Side Profile PNG** buttons at the top should go
+     grey. Click one anyway — you should get a "only available for
+     pop-up entries" alert.
    - Switch MUNITION to **GAU-8/A**. A new **AMMO** field appears next to
      TYPE. Change AMMO from TP to HEI — the sled mils change. Default is
      **TP** with a light-blue title band (training-round convention).
+   - Click any link in the **ABOUT** dialog (e.g. the Discord link). It
+     should open in your default web browser, not inside DART.
 4. Close the window when done.
 
 > **If the window is blank or shows a WebView2 error:** install the
@@ -230,11 +282,16 @@ Now verify every part of the install:
   publisher **442 vWG by Snoopy**, with the DART crosshair icon.
 - DART's window header reads **v1.0.1**.
 - **ABOUT** (top right) shows v1.0.1 and GPLv3.
-- Both **…DIAGRAM DEFINITIONS** buttons open their reference-image
-  modals.
+- **Z-SLED FAQ / POP-UP FAQ / DEFINITION** buttons each open as a
+  separate OS window (not an inline modal) with their reference image
+  showing inside.
 - Switch MUNITION to MK-82LD, TYPE to **HADB** — recovery altitude is
   around 5900 MSL (NOT ~2244 MSL as in v1.0.0; that was the bug this
   release fixes).
+- Change ENTRY to **DIRECT POP**. The pop-up and side-profile cards
+  appear. Pop-out buttons on all three diagram cards open their own OS
+  windows while leaving the main DART window interactive.
+- Hover any field label — tooltip appears.
 
 If everything works, you're done with 2D. (You do NOT need to uninstall
 your test install before publishing to GitHub — testers download the same
@@ -262,7 +319,7 @@ artifact that needs to get published.
 4. **Release title**: `DART 1.0.1`.
 5. **Description**: open `CHANGELOG.md` from your clone in Notepad.
    Select and copy the entire **v1.0.1** section (from
-   `## v1.0.1 — 2026-12-07` down to but NOT including the
+   `## v1.0.1 — 2026-12-08` down to but NOT including the
    `## v1.0.0` line below it). Paste it in the Description box.
 6. Drag **DART Installer.exe** (full path:
    `<clone>\installer\output\DART Installer.exe`) into the box that
@@ -275,21 +332,27 @@ artifact that needs to get published.
    **DART.Installer.exe**, copy the link address; it should be
    `https://github.com/Snoopy-442vWG/DART/releases/download/v1.0.1/DART.Installer.exe`.
 
-### 3B. Update VERSION.txt LAST
+### 3B. Verify the update checker picks it up
 
-DART does not have an auto-update check yet (we can add one later like
-JAFDTC's), but keeping `VERSION.txt` on the branch makes it easy to tell
-at a glance what is live.
+v1.0.1 added an in-app update checker. On launch, DART reads the latest
+release from `https://api.github.com/repos/Snoopy-442vWG/DART/releases/latest`
+and compares against the running version.
 
-1. In your clone folder, open `VERSION.txt` in Notepad (or create it if
-   it doesn't exist yet — it lives at the top of the clone, next to
-   `DART.sln`). Change its contents to `v1.0.1` and save. Set "Save as
-   type" to **All Files** so Notepad doesn't add `.txt.txt`.
-2. Back in GitHub Desktop, confirm **Current branch** says
-   **442-vWG-1.0.0**.
-3. In **Changes**, tick `VERSION.txt`.
-4. In **Summary** type: `Version 1.0.1`.
-5. Click the blue **Commit to 442-vWG-1.0.0**, then **Push origin**.
+1. Install an older DART (v1.0.0) on a test machine, or on your own PC
+   roll back once to an older build you still have the installer for.
+2. Launch DART. Within a few seconds, a small yellow **Update available:
+   v1.0.1** link should appear next to the version chip in the upper-right.
+   Clicking it should open the v1.0.1 release page in your default browser.
+3. The ABOUT dialog should also show **Update available: v1.0.1 on
+   GitHub.** on its own line under the build line.
+
+If the check fails silently (no link, ABOUT shows nothing) and your test
+machine has internet, check Windows Firewall isn't blocking DART's outbound
+HTTPS. If the API request is rate-limited (unlikely for one user) the
+check is silent by design — no error popups.
+
+(There is no `VERSION.txt` file to update. Earlier guide revisions
+mentioned one; it was dropped in favour of this live GitHub check.)
 
 ---
 
@@ -353,15 +416,15 @@ Each new release repeats a short cycle. Everything stays on the
 6. **Test the fresh `DART Installer.exe`** from `installer\output\`:
    install it, confirm the version strings and desktop icon.
 
-7. **Commit everything EXCEPT `VERSION.txt`** in GitHub Desktop
-   (summary: `Bump to 1.0.2`), push.
+7. **Commit everything** in GitHub Desktop (summary: `Bump to 1.0.2`),
+   push.
 
 8. **Draft a new GitHub release** → tag `v1.0.2` → target
    **442-vWG-1.0.0** → title `DART 1.0.2` → paste the new CHANGELOG
    section → attach the new `DART Installer.exe` → **Publish release**.
-
-9. **Last**: edit `VERSION.txt` so it says `v1.0.2`, commit (summary:
-   `Version 1.0.2`), push.
+   The in-app update checker will pick up the new tag within a minute
+   and show every v1.0.1 user the yellow "Update available" link on
+   their next launch.
 
 ---
 
