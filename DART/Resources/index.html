@@ -163,6 +163,13 @@
      matches the existing green form checkboxes so it looks native. */
   .prow .psel{width:14px;height:14px;accent-color:#17c017;margin:0;cursor:pointer;flex-shrink:0}
   .prow .psel:disabled{cursor:not-allowed;opacity:0.4}
+  /* v1.0.2 Saved Profiles footer: INCLUDE DIAGRAMS checkbox + label pair
+     sits between Export Selected and Export to JAFDTC. Letter-spacing and
+     weight match the mtitle/button type scale so the label does not feel
+     like a stray chunk of body text in the footer row. */
+  .savefoot-chk{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:bold;
+    letter-spacing:0.5px;color:#222;cursor:pointer;margin:0 4px;padding:0 2px;user-select:none}
+  .savefoot-chk input{width:14px;height:14px;accent-color:#17c017;margin:0;cursor:pointer}
   .prow .pdel{margin-left:auto;background:#d9534f;color:#fff;border:1px solid #a33;padding:0 7px;font-size:11px;font-weight:bold;cursor:pointer;line-height:17px;height:19px}
   .prow .pdel:hover{background:#c9302c}
   .mfoot .danger{background:#d9534f;color:#fff;border-color:#a33 #a33 #a33 #a33}
@@ -775,11 +782,12 @@
       <div id="savedList"></div>
     </div>
     <div class="mfoot">
+      <button class="btn" id="savedCancel" title="Close this overlay and return to the planner.">Close</button>
       <button class="btn danger" id="savedDeleteAll" title="Delete every saved profile. Prompts for confirmation.">Delete All</button>
       <span style="flex:1"></span>
       <button class="btn" id="exportSelectedCsvBtn" title="Export the ticked profiles to a .csv mission card -- munition, dive, type, entry, altitudes, speeds, MIL, DTOF, MALT, SEM, fuze, G loading. Opens in Excel / Google Sheets / Numbers directly.">Export Selected (CSV)</button>
-      <button class="btn" id="savedCancel" title="Close this overlay and return to the planner.">Close</button>
-      <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema).">Export to JAFDTC</button>
+      <label class="savefoot-chk" title="When ticked, Export to JAFDTC produces a .zip containing the .jafdtc file PLUS a Z-sled, Pop-up and Side Profile PNG for every saved profile (gun / rocket / APKWS included). Filename: DART_EXPORT_DDMMMYY.zip."><input type="checkbox" id="includeDiagramsChk"> INCLUDE DIAGRAMS</label>
+      <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema). Tick INCLUDE DIAGRAMS above to get a .zip with diagram PNGs as well.">Export to JAFDTC</button>
     </div>
   </div>
 </div>
@@ -1689,9 +1697,14 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       }
     });
   }
-  function svgToPng(svgEl, filename, scale){
-    if(!svgEl){ dartAlert('Diagram not available'); return; }
+  // Render an SVG card to a PNG Blob. Returns a Promise so callers can either
+  // trigger a download (svgToPng) or stuff the blob into a ZIP (the saved-
+  // profiles diagram-bundle export). `scale` defaults to 2 for crisp print.
+  // On any failure the promise resolves to null and the caller decides whether
+  // to alert the user (svgToPng alerts; the ZIP path just skips that image).
+  function svgToPngBlob(svgEl, scale){
     scale=scale||2;
+    if(!svgEl) return Promise.resolve(null);
     var clone=svgEl.cloneNode(true);
     clone.removeAttribute('style');
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -1704,31 +1717,33 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
     var w=vb[2], h=vb[3];
     clone.setAttribute('width',w); clone.setAttribute('height',h);
-
-    // Inline any <image>/<img> references as base64 data URLs so the serialised
-    // output renders standalone (SVG blob for PNG export, data: URL for pop-out).
-    // Without this step the browser has no access to the artifact's own files
-    // and the background image (e.g. the side-profile base) silently disappears.
-    inlineEmbeddedImages(clone).then(function(){
-      var ser=new XMLSerializer().serializeToString(clone);
-      var sblob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+ser],{type:'image/svg+xml;charset=utf-8'});
-      var url=URL.createObjectURL(sblob);
-      var img=new Image();
-      img.onload=function(){
-        var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
-        var ctx=c.getContext('2d');
-        // Night mode: paint black background + draw image with invert filter so
-        // the kneeboard PNG matches what is on screen.
-        var night=document.body.classList.contains('night-mode');
-        ctx.fillStyle=night?'#000':'#fff'; ctx.fillRect(0,0,c.width,c.height);
-        if(night) ctx.filter='invert(1) hue-rotate(180deg)';
-        ctx.drawImage(img,0,0,c.width,c.height);
-        if(night) ctx.filter='none';
-        URL.revokeObjectURL(url);
-        c.toBlob(function(b){ if(!b){dartAlert('PNG encode failed');return;} triggerDownload(b,filename); }, 'image/png');
-      };
-      img.onerror=function(){ URL.revokeObjectURL(url); dartAlert('Could not render SVG to PNG — some embedded assets may not have loaded.'); };
-      img.src=url;
+    return inlineEmbeddedImages(clone).then(function(){
+      return new Promise(function(resolve){
+        var ser=new XMLSerializer().serializeToString(clone);
+        var sblob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+ser],{type:'image/svg+xml;charset=utf-8'});
+        var url=URL.createObjectURL(sblob);
+        var img=new Image();
+        img.onload=function(){
+          var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
+          var ctx=c.getContext('2d');
+          var night=document.body.classList.contains('night-mode');
+          ctx.fillStyle=night?'#000':'#fff'; ctx.fillRect(0,0,c.width,c.height);
+          if(night) ctx.filter='invert(1) hue-rotate(180deg)';
+          ctx.drawImage(img,0,0,c.width,c.height);
+          if(night) ctx.filter='none';
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){ resolve(b||null); }, 'image/png');
+        };
+        img.onerror=function(){ URL.revokeObjectURL(url); resolve(null); };
+        img.src=url;
+      });
+    });
+  }
+  function svgToPng(svgEl, filename, scale){
+    if(!svgEl){ dartAlert('Diagram not available'); return; }
+    svgToPngBlob(svgEl, scale).then(function(blob){
+      if(!blob){ dartAlert('Could not render SVG to PNG — some embedded assets may not have loaded.'); return; }
+      triggerDownload(blob, filename);
     });
   }
   // Returns the currently-visible pop-up diagram card (direct or indirect).
@@ -2112,6 +2127,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     return { munition:mun, profileName:name, profile:p };
   }
   function exportSavedToJafdtc(){
+    // v1.0.2: if the "Include Diagrams" checkbox in the Saved Profiles
+    // footer is ticked, hand off to the ZIP bundle path which includes a
+    // Z-sled / Pop-up / Side Profile PNG for every saved profile alongside
+    // the .jafdtc. Plain-JSON export (the historical path) when unticked.
+    var inc=document.getElementById('includeDiagramsChk');
+    if(inc && inc.checked){ exportSavedBundleZip(); return; }
     var entries=[];
     SAVED.forEach(function(g){
       g.profiles.forEach(function(row){
@@ -2123,6 +2144,187 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     triggerDownload(blob, 'DART_profiles.jafdtc');
+  }
+
+  // ---- Minimal ZIP writer (v1.0.2) ----------------------------------------
+  // Uncompressed STORE-method ZIP. Enough for bundling the .jafdtc JSON plus
+  // a handful of already-compressed PNGs -- zip-style deflate would save
+  // little on PNG payloads and would need ~1 kB of extra code (or a
+  // dependency like JSZip we would rather not bundle).
+  var DART_CRC32_TABLE=(function(){
+    var t=new Uint32Array(256);
+    for(var n=0;n<256;n++){
+      var c=n;
+      for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+      t[n]=c;
+    }
+    return t;
+  })();
+  function dartCrc32(bytes){
+    var c=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++) c=DART_CRC32_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
+    return (c^0xFFFFFFFF)>>>0;
+  }
+  function dartCreateZip(files){
+    // files: array of {name:string, data:Uint8Array}
+    var parts=[], central=[], offset=0, i, j;
+    var enc=new TextEncoder();
+    for(i=0;i<files.length;i++){
+      var f=files[i];
+      var nameBytes=enc.encode(f.name);
+      var dataBytes=f.data;
+      var crc=dartCrc32(dataBytes);
+      var size=dataBytes.length;
+      var lfh=new Uint8Array(30+nameBytes.length);
+      var lv=new DataView(lfh.buffer);
+      lv.setUint32( 0, 0x04034b50, true);
+      lv.setUint16( 4, 20, true);
+      lv.setUint16( 6, 0, true);
+      lv.setUint16( 8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+      parts.push(lfh); parts.push(dataBytes);
+      var cdh=new Uint8Array(46+nameBytes.length);
+      var cv=new DataView(cdh.buffer);
+      cv.setUint32( 0, 0x02014b50, true);
+      cv.setUint16( 4, 20, true);
+      cv.setUint16( 6, 20, true);
+      cv.setUint16( 8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+      central.push(cdh);
+      offset += lfh.length + dataBytes.length;
+    }
+    var cdStart=offset, cdSize=0;
+    for(j=0;j<central.length;j++){ parts.push(central[j]); cdSize += central[j].length; }
+    var eocd=new Uint8Array(22);
+    var ev=new DataView(eocd.buffer);
+    ev.setUint32( 0, 0x06054b50, true);
+    ev.setUint16( 4, 0, true);
+    ev.setUint16( 6, 0, true);
+    ev.setUint16( 8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdStart, true);
+    ev.setUint16(20, 0, true);
+    parts.push(eocd);
+    var total=0;
+    for(j=0;j<parts.length;j++) total += parts[j].length;
+    var out=new Uint8Array(total), pos=0;
+    for(j=0;j<parts.length;j++){ out.set(parts[j], pos); pos += parts[j].length; }
+    return new Blob([out], {type:'application/zip'});
+  }
+
+  // Zip filename stamp -- DDMMMYY (e.g. 08DEC26) so the file sorts
+  // sensibly and reads naturally.
+  function dartExportDateStamp(d){
+    d=d||new Date();
+    var m=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    var dd=String(d.getDate()).padStart(2,'0');
+    var yy=String(d.getFullYear()).slice(-2);
+    return dd+m[d.getMonth()]+yy;
+  }
+  // Sanitise a profile name for use as a filename chunk.
+  function dartSlug(s){ return String(s||'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
+
+  // Diagram-bundle export: walk every saved profile, apply its snapshot,
+  // capture Z-sled + any visible pop-up and side profile cards as PNGs,
+  // then zip them up with the .jafdtc JSON for the bomb profiles. GAU-8,
+  // rocket and APKWS profiles do not appear in the .jafdtc (JAFDTC does
+  // not take them yet) but their diagrams still land in the zip, so a
+  // mission brief can show every planned attack.
+  function exportSavedBundleZip(){
+    if(SAVED.length===0 || SAVED.every(function(g){return g.profiles.length===0;})){
+      dartAlert('No saved profiles to export.'); return;
+    }
+    // Build the JAFDTC JSON first (synchronous, fast) so a user with only
+    // gun / rocket profiles still sees the "no JAFDTC-compatible profiles"
+    // warning from buildJafdtcExport before we start rendering diagrams.
+    var jafdtcEntries=[];
+    SAVED.forEach(function(g){
+      g.profiles.forEach(function(row){
+        jafdtcEntries.push(buildSavedJafdtcEntry(g.mun, row[0]));
+      });
+    });
+    var jafdtcPayload = jafdtcEntries.length>0 ? buildJafdtcExport(jafdtcEntries) : null;
+    var includeJafdtc = jafdtcPayload && Object.keys(jafdtcPayload.DSMS.CustomProfiles).length>0;
+
+    showToast('Building diagram bundle...');
+    var wasCurrent=captureFormSnapshot();
+    var files=[];
+    if(includeJafdtc){
+      files.push({
+        name:'DART_profiles.jafdtc',
+        data:new TextEncoder().encode(JSON.stringify(jafdtcPayload,null,2))
+      });
+    }
+    var skipped=[], diagramCount=0;
+
+    // Chain the per-profile snapshot-apply + diagram-capture steps through
+    // a promise so each profile fully re-renders before we grab its
+    // diagrams. setTimeout(50ms) between each profile gives the DOM time
+    // to repaint after applyFormSnapshot runs the change-event cascade.
+    var chain=Promise.resolve();
+    SAVED.forEach(function(g, gi){
+      g.profiles.forEach(function(p, pi){
+        if(p.length<3 || !p[2]){ skipped.push(g.mun+' / '+p[0]); return; }
+        chain=chain.then(function(){
+          applyFormSnapshot(p[2]);
+          return new Promise(function(r){ setTimeout(r, 60); });
+        }).then(function(){
+          var slug = dartSlug(g.mun)+'_'+dartSlug(p[0]);
+          var tasks=[];
+          var zCard = zSledCard();
+          if(zCard) tasks.push(svgToPngBlob(zCard).then(function(b){
+            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_zsled.png', data:new Uint8Array(ab)}); diagramCount++; });
+          }));
+          var pCard = activePopCard();
+          if(pCard) tasks.push(svgToPngBlob(pCard).then(function(b){
+            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_popup.png', data:new Uint8Array(ab)}); diagramCount++; });
+          }));
+          var sCard = sideProfileCard();
+          if(sCard && visibleOnPage(sCard)) tasks.push(svgToPngBlob(sCard).then(function(b){
+            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_side.png', data:new Uint8Array(ab)}); diagramCount++; });
+          }));
+          return Promise.all(tasks);
+        });
+      });
+    });
+
+    chain.then(function(){
+      applyFormSnapshot(wasCurrent);
+      if(files.length===0){
+        dartAlert('No exportable content. All selected profiles are legacy (no snapshot).');
+        return;
+      }
+      var zip = dartCreateZip(files);
+      var fn = 'DART_EXPORT_'+dartExportDateStamp()+'.zip';
+      triggerDownload(zip, fn);
+      var msg='Exported '+(includeJafdtc?'JAFDTC + ':'')+diagramCount+' diagram'+(diagramCount===1?'':'s')+' to '+fn;
+      if(skipped.length) msg += ' ('+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped)';
+      showToast(msg);
+    }).catch(function(e){
+      applyFormSnapshot(wasCurrent);
+      dartAlert('Export failed: '+(e && e.message || e));
+    });
   }
 
   // ---- CSV mission-card export (v1.0.2) -----------------------------------
