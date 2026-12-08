@@ -56,4 +56,65 @@ re-prioritise when planning the next release.
 
 ## From Paul / other sources
 
+### v1.0.2+ — Code signing via SignPath.io
+
+**Decision (2026-12-08):** v1.0.1 ships unsigned. Code signing comes in for
+v1.0.2 and every release after.
+
+Context: a fresh install of `DART Installer.exe` triggers Windows SmartScreen's
+"Windows protected your PC" warning because the file is unsigned and has no
+download reputation. Testers click "More info -> Run anyway" to get past it,
+but it is a scary dialog for new users and will stay that way indefinitely at
+DART's current user-base size (reputation builds from aggregate downloads).
+
+The fix is an Extended Validation (EV) code-signing certificate. EV certs
+grant instant SmartScreen reputation, so a signed `DART Installer.exe`
+installs with no warning on any Windows machine. The commercial market
+price is $300-700/year.
+
+**SignPath.io** runs a free code-signing service for open-source projects.
+DART qualifies on all three of their criteria: GPLv3 licence, public repo
+at github.com/Snoopy-442vWG/DART, non-commercial hobby project. SignPath
+signs with their own EV cert and provides a signing API that plugs into
+GitHub Actions.
+
+Work to do:
+
+1. **Apply to SignPath** at signpath.io/open-source. Approval typically takes
+   1-2 weeks. Needs a short write-up of the project (what DART does, who the
+   442 vWG is, why pilots need a signed installer) and confirmation of the
+   licence + repo URL. Paul does this when he wants to kick it off; the
+   checklist agent can draft the application text on request.
+
+2. **Convert the manual Inno Setup compile into a GitHub Actions workflow.**
+   Current PART 2 of `BUILD_AND_PUBLISH_DART.md` has the user double-click
+   `installer\DART.iss` and press F9. For signing to be in the loop, the
+   build has to run on a GitHub-hosted runner (so the SignPath integration
+   can pick up the unsigned exe from the workflow's artifact store, sign
+   it, and push the signed exe back into the release). The workflow:
+
+   - Triggered by pushing a tag like `v1.0.2`
+   - Builds `DART.exe` (`dotnet publish -c Release -r win-x64 --self-contained false`)
+   - Runs the Inno Setup compiler against `installer\DART.iss` (there is an
+     Inno Setup GitHub Action available)
+   - Uploads the unsigned installer as a workflow artifact
+   - SignPath picks up the artifact, signs it, and uploads the signed exe
+     as a release asset on the triggering tag
+
+   Net change for Paul once set up: push a tag, wait a few minutes, the
+   signed `DART Installer.exe` lands on the release page automatically.
+   No more local VS + Inno Setup compile for releases. (Local builds still
+   work for day-to-day development; they just won't be signed.)
+
+3. **Update `BUILD_AND_PUBLISH_DART.md`** to document the new workflow. PART
+   1 (local build for testing) stays as-is. PART 2 (installer compile) is
+   replaced by "push a tag; the signed installer lands on the release page".
+   PART 3 (publish) collapses into a verify-step. PART 5 (release cycle)
+   simplifies to: bump version strings, commit, tag, push.
+
+4. **Add a "First-time install" note to the tester message** once the first
+   signed release is out, so users expect the no-warning install and know
+   it is intentional (not the installer being replaced with something
+   dodgy).
+
 (Add new items here as they come up.)
