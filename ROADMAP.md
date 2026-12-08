@@ -33,29 +33,50 @@ when the release is cut.
       only need a single entry in the `SVG_TOOLTIPS` map at the bottom
       of the main script.
 
-## Bigger projects (v1.0.2 stretch or v1.1 material)
+### Features (items 9, 10)
+- [x] **Multi-profile selection → CSV export.** Saved Profiles rows now
+      carry a checkbox; `Export Selected (CSV)` button in the overlay
+      footer produces a one-row-per-profile mission card with munition,
+      dive, type, entry, altitudes (BASE/TRACK/RELEASE/RECOVERY/ABORT
+      MSL + MIN ALT AGL), speeds, MILS/IHP/IPP, AOD/IAA, DTOF/MTOF,
+      H/T, XW, SEM, fuze, stick length, pop distances / time, and G
+      loading at each pop waypoint. CSV opens directly in Excel / Google
+      Sheets / Numbers. UTF-8 with BOM so Excel on Windows picks up
+      encoding correctly. Legacy v1.0.1 profiles (no snapshot) show the
+      checkbox disabled and get skipped with a note. XLSX export was in
+      the original scope but deferred -- CSV covers the use case and a
+      pure-client XLSX would mean bundling SheetJS (~200 kB) for little
+      added value beyond what Excel does with a .csv.
+- [x] **G loading at each pop waypoint.** Side-profile card now shows a
+      bold blue G reading beneath each waypoint block (ACTION, PUP, PDP,
+      APEX, RA, MRA). Values come from `solvePopup`: PUP and PDP G are
+      the arc-design G (nPop = 3.0), ACTION is 1.5 G for indirect pop /
+      1.0 G for direct, APEX and RA are 1.0 G (unloaded crest / unloaded
+      pickle), MRA is 4.0 G per the CLM/TLT SEM definition.
 
-### Features
-- [ ] **Multi-profile selection → export to table.** From Saved Profiles,
-      tick several profiles and export a comparison table (per-column:
-      weapon, dive, type, release alt, release speed, MIL, DTOF, MALT…).
-      Format: CSV + an XLSX. Could double as a mission card.
-- [ ] **G loading at each pop waypoint.** Compute Gs at ACTION, PUP,
-      PDP, APEX, RA from the dive / pullover geometry and show on the
-      side-profile card. Useful for pilots trying to stay within
-      parameters at tip-in.
+### Design / UX (item 11)
+- [x] **Night-kneeboard mode for diagrams.** Toolbar button `Night: Off`
+      / `Night: On` toggles a `body.night-mode` class that inverts the
+      Z-Sled / Pop-up / Side Profile cards via CSS `filter: invert(1)
+      hue-rotate(180deg)` so red TARGET stays red. Setting persists in
+      localStorage so the choice survives relaunches. PNG downloads
+      apply the same filter when rendering to canvas, and pop-out
+      windows carry the mode too -- so what ends up on the kneeboard
+      (printed PNG or displayed pop-out) matches what is on screen.
+      The form fields are intentionally unchanged (silver + green edit
+      colors are important for accuracy during planning).
 
-### Design / UX
-- [ ] **Dark theme / night-friendly mode.** Both the app chrome and the
-      Z-Sled / Pop-up / Side Profile diagrams, since pilots fly night
-      sorties. Needs a theme toggle in the title bar and inverted-colour
-      variants of the diagram SVGs. PNG exports should probably follow
-      the current theme.
+### Deferred to v1.1 or later
 - [ ] **Pop-up and Side Profile always visible**, with a placeholder
       graphic when the current entry isn't a pop. The tester's instinct
       was that these are part of the output you look at, so hiding them
-      until POP is picked felt like a bug. Design change — consult more
+      until POP is picked felt like a bug. Design change -- consult more
       pilots first.
+- [ ] **Full dark-theme app chrome.** v1.0.2 inverts the diagram cards
+      for night-kneeboard use; a complete dark-theme pass (form fields,
+      ABOUT, FAQ, title bar, pop-out and FAQ window backgrounds, saved-
+      profile list) is a larger design exercise that we're deferring
+      until pilots say the diagram-only mode is insufficient.
 
 ## From Paul / other sources
 

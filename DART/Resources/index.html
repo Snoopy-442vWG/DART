@@ -104,6 +104,25 @@
   .card{background:#fff;border:1px solid #000;width:100%;display:block}
   .card.mirror{transform:scaleX(-1);transform-origin:center}
   .card.mirror text{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}
+  /* Night-kneeboard mode. Toggled by the "Night" button in the toolbar.
+     Uses CSS filter rather than restyling the SVG internals, so it applies
+     uniformly to the Z-Sled, both Pop-up cards, the Side Profile card, and
+     the embedded background images (side-profile aircraft, FAQ screenshots).
+     hue-rotate(180deg) after invert(1) keeps colored markers close to their
+     original hue (red TARGET stays red instead of flipping to cyan). The
+     outline stays black so the sled is still distinguishable from the
+     silver pane behind it in day mode; in night mode the invert flips that
+     to white on black, which is what a night-kneeboard needs. */
+  body.night-mode svg.card,
+  body.night-mode svg.card-direct,
+  body.night-mode svg.card-indirect,
+  body.night-mode svg.card-side{
+    filter:invert(1) hue-rotate(180deg);
+    border-color:#fff;
+  }
+  /* Night toolbar button -- inverts its own look when active so the user
+     has a clear state indicator. */
+  .btn#nightBtn.on{background:#1a1a1a;color:#ffbe3a;border-color:#000}
   .exp{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .exp .btn{text-align:center;padding:5px}
   .ocnote{font-size:11px;color:#333;margin-top:8px;line-height:1.5}
@@ -140,6 +159,10 @@
      reloadable. */
   .prow.prow-click{cursor:pointer}
   .prow.prow-click:hover{background:#dfe8f5}
+  /* v1.0.2 CSV export: per-row checkbox for multi-select. accent-color
+     matches the existing green form checkboxes so it looks native. */
+  .prow .psel{width:14px;height:14px;accent-color:#17c017;margin:0;cursor:pointer;flex-shrink:0}
+  .prow .psel:disabled{cursor:not-allowed;opacity:0.4}
   .prow .pdel{margin-left:auto;background:#d9534f;color:#fff;border:1px solid #a33;padding:0 7px;font-size:11px;font-weight:bold;cursor:pointer;line-height:17px;height:19px}
   .prow .pdel:hover{background:#c9302c}
   .mfoot .danger{background:#d9534f;color:#fff;border-color:#a33 #a33 #a33 #a33}
@@ -165,7 +188,7 @@
     <div class="grp"><label for="munSel">MUNITION</label>
       <select class="g" id="munSel"></select></div>
     <div class="grp"><button class="btn accent jafdtc" title="Export the current profile to a JAFDTC .jafdtc file (442 vWG fork schema). Adds CustomProfiles entry under the matching munition.">Export to JAFDTC</button>
-      <button class="btn" id="dlZSledBtn" title="Download the Z-Sled card as a PNG, suitable for a kneeboard or Battle Book insert.">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn" title="Download the Pop-up diagram (direct or indirect) as a PNG. Only available for pop-up entries.">Download Pop-up PNG</button><button class="btn" id="dlSideBtn" title="Download the Side Profile diagram as a PNG. Only available for pop-up entries.">Download Side Profile PNG</button></div>
+      <button class="btn" id="dlZSledBtn" title="Download the Z-Sled card as a PNG, suitable for a kneeboard or Battle Book insert.">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn" title="Download the Pop-up diagram (direct or indirect) as a PNG. Only available for pop-up entries.">Download Pop-up PNG</button><button class="btn" id="dlSideBtn" title="Download the Side Profile diagram as a PNG. Only available for pop-up entries.">Download Side Profile PNG</button><button class="btn" id="nightBtn" title="Night-kneeboard mode. Inverts the diagram colors (black background, white lines) so the Z-Sled / Pop-up / Side Profile cards and their PNG downloads are easier to read on a night sortie. Form fields are unchanged.">Night: Off</button></div>
     <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn" title="Open the Saved Profiles list. Review, delete or export profiles you have saved from the WEAPON CONFIGURATION panel.">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART -- version, credits, links and update status." style="font-weight:bold">ABOUT</button></div>
   </div>
 
@@ -494,24 +517,28 @@
               <text x="757" y="724" text-anchor="middle"><tspan data-f="actionInplaneNm">2.3</tspan> nm</text>
               <text x="757" y="768" text-anchor="middle"><tspan data-f="actionAgl">300</tspan> AGL</text>
               <text x="757" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="actionMsl">300</tspan> MSL)</text>
+              <text x="757" y="860" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="actionG">1.0</tspan> G</text>
             </g>
             <!-- PUP — moved LEFT to x=1050 so the text block clears the climb line even for longer numbers. -->
             <text x="1050" y="680" text-anchor="middle" font-weight="bold">PUP</text>
             <text x="1050" y="724" text-anchor="middle"><tspan data-f="pupInplaneNm">1.8</tspan> nm</text>
             <text x="1050" y="768" text-anchor="middle"><tspan data-f="pupAgl">300</tspan> AGL</text>
             <text x="1050" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="pupMsl">300</tspan> MSL)</text>
+            <text x="1050" y="860" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="pupG">3.0</tspan> G</text>
 
             <!-- PDP — moved DOWN closer to the PDP tick, upper-left side. Centered under PDP header. -->
             <text x="1550" y="130" text-anchor="middle" font-weight="bold">PDP</text>
             <text x="1550" y="174" text-anchor="middle"><tspan data-f="pdpNm">1.0</tspan> nm</text>
             <text x="1550" y="218" text-anchor="middle"><tspan data-f="pd">1690</tspan> AGL</text>
             <text x="1550" y="262" text-anchor="middle" fill="#c00">(<tspan data-f="pdMsl">1690</tspan> MSL)</text>
+            <text x="1550" y="306" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="pdpG">3.0</tspan> G</text>
 
             <!-- APEX — moved UP (and kept slightly LEFT of tick center at x=1760) so the red (MSL) line clears the crest line. -->
             <text x="1760" y="80" text-anchor="middle" font-weight="bold">APEX</text>
             <text x="1760" y="124" text-anchor="middle"><tspan data-f="apexNm">0.8</tspan> nm</text>
             <text x="1760" y="168" text-anchor="middle"><tspan data-f="apex">1934</tspan> AGL</text>
             <text x="1760" y="212" text-anchor="middle" fill="#c00">(<tspan data-f="apexMsl">1634</tspan> MSL)</text>
+            <text x="1760" y="256" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="apexG">1.0</tspan> G</text>
 
             <!-- 20° — vertically centered in the white space BETWEEN the climb-angle arrow's two arrowheads.
                  Climb arrow: top arrowhead ≈ y=720, bottom arrowhead ≈ y=830; shaft midpoint ≈ y=780. -->
@@ -526,12 +553,14 @@
             <text x="2300" y="784" text-anchor="middle"><tspan data-f="relNm">0.38</tspan> nm</text>
             <text x="2300" y="828" text-anchor="middle"><tspan data-f="relAgl">1400</tspan> AGL</text>
             <text x="2300" y="872" text-anchor="middle" fill="#c00">(<tspan data-f="pickleMsl">1400</tspan> MSL)</text>
+            <text x="2300" y="916" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="relG">1.0</tspan> G</text>
 
             <!-- MRA — moved UP and LEFT so the full block clears the pull-out curve. Centered under MRA. -->
             <text x="2640" y="680" text-anchor="middle" font-weight="bold">MRA</text>
             <text x="2640" y="724" text-anchor="middle"><tspan data-f="mraNm">0.2</tspan> nm</text>
             <text x="2640" y="768" text-anchor="middle"><tspan data-f="minAlt">800</tspan> AGL</text>
             <text x="2640" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="recMsl">800</tspan> MSL)</text>
+            <text x="2640" y="860" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="mraG">4.0</tspan> G</text>
 
             <!-- Target — SINGLE LINE ABOVE the ground line so the ground line stays visible. White backing only covers the label footprint, not the ground line. -->
             <rect x="2660" y="935" width="430" height="42" fill="#fff"/>
@@ -739,18 +768,16 @@
 
 <div class="ovl" id="savedOvl">
   <div class="modal">
-    <div class="mtitle"><span class="mk">Saved Profiles — Export to JAFDTC</span>
+    <div class="mtitle"><span class="mk">Saved Profiles</span>
       <span class="wbtn" id="savedClose">✕</span></div>
     <div class="mbody">
-      <div class="warn"><b>On JAFDTC import</b> these load into the jet's <b>DSMS tab</b> and
-        <b>replace the existing profiles for each munition listed below</b>. Munitions not
-        listed here are left untouched, and non-DSMS settings — including <b>laser codes</b>
-        where applicable — are never modified.</div>
+      <div class="warn" style="margin-bottom:8px"><b>Click a row</b> to load the profile back into the planner. <b>Tick the checkboxes</b> and use <b>Export Selected</b> for a CSV mission card, or <b>Export to JAFDTC</b> to push every saved profile into the jet's DSMS (replaces the existing profiles for each listed munition; non-DSMS settings and laser codes are not modified).</div>
       <div id="savedList"></div>
     </div>
     <div class="mfoot">
       <button class="btn danger" id="savedDeleteAll" title="Delete every saved profile. Prompts for confirmation.">Delete All</button>
       <span style="flex:1"></span>
+      <button class="btn" id="exportSelectedCsvBtn" title="Export the ticked profiles to a .csv mission card -- munition, dive, type, entry, altitudes, speeds, MIL, DTOF, MALT, SEM, fuze, G loading. Opens in Excel / Google Sheets / Numbers directly.">Export Selected (CSV)</button>
       <button class="btn" id="savedCancel" title="Close this overlay and return to the planner.">Close</button>
       <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema).">Export to JAFDTC</button>
     </div>
@@ -972,6 +999,14 @@ function solvePopup(o,ac){
   var pupInplaneNm = pupInplane / NM;                           // PUP distance projected onto the attack plane
   var actionInplaneNm = pupInplaneNm + commitNm;
   var hEop = o.run_in_agl + rTurn*(1-Math.cos(gc));
+  // Canonical G loading at each waypoint of the pop. pup_g and pdp_g come
+  // from nPop (the pullup / pulldown arc design G, 3.0 per 476 TTP 3-3
+  // 5.7.6.1 "3 G wings-level"). action_g is 1.5 for an indirect pop's offset
+  // turn (gentle), 1.0 for a direct pop (no turn). apex_g and rel_g are 1 G
+  // (unloaded arc crest and unloaded pickle), mra_g is 4 G (CLM/TLT SEM
+  // definition, floor for safe escape). These show on the side-profile card
+  // so pilots can check G budget at each waypoint before stepping.
+  var actionG = indirect ? 1.5 : 1.0;
   return {V0_ktas:V0/KT,V_rel_ktas:mr.V/KT,V_min_ktas:mr.Vmin/KT,r_turn:rTurn,gamma_c:gammaC,offset_deg:offset,pop_type:o.pop_type,
     turn_deg:turnDeg,offset_solved_deg:offSolved,a_ft:aSide,b_ft:bSide,c_ft:cSide,
     ip_to_ap_nm:ipToAp/NM,t_drive:tDrive,
@@ -980,6 +1015,7 @@ function solvePopup(o,ac){
     rel_nm:relNm,rollout_nm:rolloutNm,apex_nm:apexNm,pdp_nm:pdpNm,climb_start_nm:climbStartNm,
     pup_inplane_nm:pupInplaneNm,action_inplane_nm:actionInplaneNm,hEop_agl:hEop,
     run_in_agl:o.run_in_agl,
+    action_g:actionG, pup_g:nPop, apex_g:1.0, pdp_g:nPop, rel_g:1.0, mra_g:4.0,
     t_pop:mr.t,t_ingress:tIngress,t_commit:tCommit,t_ip_to_pickle:tTot};
 }
 root.WDP={Atmos:Atmos,drop:drop,solveSled:solveSled,solvePopup:solvePopup,WEAPONS:WEAPONS,fragMtof:fragMtof,altitudeLost:altitudeLost};
@@ -1439,7 +1475,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         var cls = hasSnap ? 'prow prow-click' : 'prow';
         var tip = hasSnap ? 'Click to load '+escHtml(p[0])+' into the form'
                           : 'Saved before click-to-load support -- delete and re-save to enable loading';
+        // Checkbox for multi-profile CSV export (v1.0.2). Clickable rows still
+        // reload on click; a click on the checkbox itself is intercepted so it
+        // doesn't also fire the reload (stopPropagation in the click handler).
+        var cbTitle = hasSnap ? 'Tick to include this profile in the CSV export'
+                              : 'Cannot export this profile -- saved before v1.0.2';
         html+='<div class="'+cls+'" data-g="'+gi+'" data-p="'+pi+'" title="'+tip+'">'+
+              '<input type="checkbox" class="psel" data-g="'+gi+'" data-p="'+pi+'" title="'+cbTitle+'"'+(hasSnap?'':' disabled')+'>'+
               '<span class="pn">'+escHtml(p[0])+'</span><span class="pd">'+escHtml(p[1])+'</span>'+
               '<button class="pdel" type="button" data-g="'+gi+'" data-p="'+pi+'" title="Delete '+escHtml(p[0])+'">Delete</button></div>';
       });
@@ -1464,9 +1506,11 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     });
   });
   // Per-row click-to-load (separate handler so it's independent of delete).
-  // Skip if the click landed on the Delete button -- that handler takes it.
+  // Skip if the click landed on the Delete button or the CSV-export checkbox
+  // -- those handlers take it.
   savedList.addEventListener('click', function(e){
     if(e.target.closest && e.target.closest('.pdel')) return;
+    if(e.target.closest && e.target.closest('.psel')) return;
     var row=e.target.closest ? e.target.closest('.prow-click') : null;
     if(!row) return;
     var gi=parseInt(row.getAttribute('data-g'),10), pi=parseInt(row.getAttribute('data-p'),10);
@@ -1492,6 +1536,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   document.getElementById('savedClose').addEventListener('click',function(){showSaved(false);});
   document.getElementById('savedCancel').addEventListener('click',function(){showSaved(false);});
   savedOvl.addEventListener('click',function(e){ if(e.target===savedOvl) showSaved(false); });
+  var _csvBtn=document.getElementById('exportSelectedCsvBtn');
+  if(_csvBtn) _csvBtn.addEventListener('click', exportSelectedCsv);
   // ABOUT and FAQ modals
   function wireOvl(id, btnId, closeIds){
     var ov=document.getElementById(id);
@@ -1671,8 +1717,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       img.onload=function(){
         var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
         var ctx=c.getContext('2d');
-        ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+        // Night mode: paint black background + draw image with invert filter so
+        // the kneeboard PNG matches what is on screen.
+        var night=document.body.classList.contains('night-mode');
+        ctx.fillStyle=night?'#000':'#fff'; ctx.fillRect(0,0,c.width,c.height);
+        if(night) ctx.filter='invert(1) hue-rotate(180deg)';
         ctx.drawImage(img,0,0,c.width,c.height);
+        if(night) ctx.filter='none';
         URL.revokeObjectURL(url);
         c.toBlob(function(b){ if(!b){dartAlert('PNG encode failed');return;} triggerDownload(b,filename); }, 'image/png');
       };
@@ -1830,7 +1881,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // the side profile's base-image aircraft/terrain (not just the labels).
     inlineEmbeddedImages(clone).then(function(){
       var ser=new XMLSerializer().serializeToString(clone);
-      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>html,body{margin:0;background:#fff;height:100%}svg{width:100%;height:100vh;display:block}</style></head><body>'+ser+'</body></html>';
+      // Night mode mirrors to the pop-out window too so the detached diagram
+      // reads the same as what is on screen.
+      var night=document.body.classList.contains('night-mode');
+      var bg = night ? '#000' : '#fff';
+      var svgFilter = night ? 'filter:invert(1) hue-rotate(180deg);' : '';
+      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>html,body{margin:0;background:'+bg+';height:100%}svg{width:100%;height:100vh;display:block;'+svgFilter+'}</style></head><body>'+ser+'</body></html>';
       sendPopout(winTitle, html, winW, winH);
     });
   }
@@ -2067,6 +2123,85 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     triggerDownload(blob, 'DART_profiles.jafdtc');
+  }
+
+  // ---- CSV mission-card export (v1.0.2) -----------------------------------
+  // Produces a one-row-per-profile CSV with the key sled + delivery data for
+  // every ticked profile. Pattern: save current form state, apply each
+  // profile's snapshot one at a time (which reruns the solver through the
+  // change-event cascade), read DART_LAST for the computed outputs, then
+  // restore the original state at the end so the user sees no change.
+  function csvCell(v){
+    if(v===undefined||v===null) return '';
+    var s=String(v);
+    // Quote if the cell contains comma, quote, newline, or leading/trailing space.
+    if(/[",\n\r]/.test(s) || /^\s|\s$/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  function exportSelectedCsv(){
+    var checked=Array.from(document.querySelectorAll('#savedList .psel:checked'));
+    if(checked.length===0){
+      dartAlert('No profiles selected. Tick the checkbox on each profile you want to include in the export.');
+      return;
+    }
+    // Snapshot current state so we can restore it afterwards.
+    var wasCurrent = captureFormSnapshot();
+    var header = ['Munition','Profile','Entry','Dive (deg)','Type','Qty',
+                  'Target Elev (ft MSL)',
+                  'Base Alt (ft MSL)','Track Alt (ft MSL)','Release Alt (ft MSL)',
+                  'Recovery Alt (ft MSL)','Abort Alt (ft MSL)','MIN ALT (ft AGL)',
+                  'Release Spd (KIAS)','Base Spd (KIAS)',
+                  'MILS','IHP (mils)','IPP (mils)','AOD (ft)','IAA (deg)',
+                  'DTOF (sec)','MTOF (sec)','H/T','XW',
+                  'SEM','FUZE','Stick Length (ft)',
+                  'Pop IP (NM)','Pop ACTION (NM)','Pop Time (sec)',
+                  'PUP G','PDP G','APEX G','SEM G'];
+    var rows=[header];
+    var skipped=[];
+    checked.forEach(function(cb){
+      var gi=parseInt(cb.getAttribute('data-g'),10), pi=parseInt(cb.getAttribute('data-p'),10);
+      var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
+      var p=g.profiles[pi];
+      if(p.length<3 || !p[2]){ skipped.push(g.mun+' / '+p[0]); return; }
+      applyFormSnapshot(p[2]);
+      var L=window.DART_LAST, o=(L&&L.o)||{};
+      var dv=(L&&L.dv)!=null ? L.dv : '';
+      // Fields that stay NA / undefined for a given profile are exported as blanks.
+      rows.push([
+        g.mun, p[0],
+        (document.getElementById('entrySel')||{}).value||'',
+        dv,
+        (document.getElementById('typeSel')||{}).value||'',
+        (document.getElementById('qtySel')||{}).value||'',
+        (document.getElementById('tgtElev')||{}).value||'',
+        o.baseMsl||'', o.trkMsl||'', o.relMsl||'',
+        o.recMsl||'', o.abortMsl||'', o.minAlt||'',
+        o.relKias||'', o.baseKias||'',
+        o.mils||'', o.ihp||'', o.ipp||'', o.aod||'', o.iaa||'',
+        o.dtof||'', o.mtof||'', o.ht||'', o.xwFt||'',
+        (document.getElementById('semSel')||{}).value||'',
+        (o.fuze || ''),
+        o.stick||'',
+        o.ipNm||'', o.actionNm||'', o.popTime||'',
+        o.pupG||'', o.pdpG||'', o.apexG||'', o.mraG||''
+      ].map(csvCell).join(','));
+    });
+    // Restore the user's working state before the download kicks off.
+    applyFormSnapshot(wasCurrent);
+    if(rows.length<=1){
+      dartAlert('None of the selected profiles could be exported.' +
+        (skipped.length ? ' All were saved before v1.0.2 (no snapshot) -- delete and re-save to enable export.' : ''));
+      return;
+    }
+    var csv = rows.join('\r\n') + '\r\n';
+    // BOM so Excel on Windows picks up UTF-8 encoding automatically.
+    var blob = new Blob(['﻿'+csv], {type: 'text/csv;charset=utf-8'});
+    var ts = new Date().toISOString().replace(/[-:T]/g,'').slice(0,13); // YYYYMMDDTHHMM
+    var filename = 'DART_profiles_' + ts + '.csv';
+    triggerDownload(blob, filename);
+    var msg = 'Exported '+(rows.length-1)+' profile'+(rows.length-1===1?'':'s')+' to '+filename;
+    if(skipped.length) msg += '. '+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped (saved before v1.0.2).';
+    showToast(msg);
   }
 
   // Wire every button that carries the known labels, so toolbar and card-panel copies both work
@@ -2312,12 +2447,18 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         o.pdpNm=P.pdp_nm.toFixed(1);
         o.apexNm=P.apex_nm.toFixed(1);
         o.relNm=P.rel_nm.toFixed(2);
+        // G loading at each waypoint (v1.0.2). action_g / pup_g / apex_g /
+        // pdp_g / rel_g / mra_g come from solvePopup and are TTP-standard.
+        o.actionG=P.action_g.toFixed(1); o.pupG=P.pup_g.toFixed(1);
+        o.apexG=P.apex_g.toFixed(1); o.pdpG=P.pdp_g.toFixed(1);
+        o.relG=P.rel_g.toFixed(1); o.mraG=P.mra_g.toFixed(1);
         var tasRelG=WDP.Atmos.forSurfaceTemp(e,15-0.0019812*e).tas(relKias,e+relAgl);
         var pulloutHorizG=(tasRelG*1.68781*2.0)*Math.cos(mrad);
         o.mraNm=(Math.max(0, pulloutHorizG/6076.12 - 0.1)).toFixed(1);
       } else {
         ['pd','apex','pickleMsl','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
-         'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]=NA;});
+         'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm',
+         'actionG','pupG','apexG','pdpG','relG','mraG'].forEach(function(k){o[k]=NA;});
       }
       setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:false,entry:entrySel.value,sled:null,pop:(typeof P!=='undefined'?P:null)};
       // Guns, rockets and APKWS carry no fuze (self-contained warhead/projectile) -> N/A on the Z-sled.
@@ -2364,6 +2505,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       o.pdpNm=P.pdp_nm.toFixed(1);
       o.apexNm=P.apex_nm.toFixed(1);
       o.relNm=P.rel_nm.toFixed(2);
+      // G loading at each waypoint (v1.0.2) -- same source as the gun/rocket branch.
+      o.actionG=P.action_g.toFixed(1); o.pupG=P.pup_g.toFixed(1);
+      o.apexG=P.apex_g.toFixed(1); o.pdpG=P.pdp_g.toFixed(1);
+      o.relG=P.rel_g.toFixed(1); o.mraG=P.mra_g.toFixed(1);
       // MRA sits 0.3-0.5 NM past the target along the attack line (estimated from TTP). Use a
       // simple geometric approximation: horizontal distance covered during the SEM pull-out.
       var tasRel=WDP.Atmos.forSurfaceTemp(e,15-0.0019812*e).tas(relKias,R.rel_msl);
@@ -2372,7 +2517,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     } else {
       o.pickleMsl=Math.round(R.rel_msl);
       ['pd','apex','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
-       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]='—';});
+       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm',
+       'actionG','pupG','apexG','pdpG','relG','mraG'].forEach(function(k){o[k]='—';});
     }
     setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:airburst,entry:entrySel.value,sled:R,pop:(typeof P!=='undefined'?P:null)};
     abortReason.textContent=floorOn?'TRAINING RULES':R.abort_reason;
@@ -2453,6 +2599,28 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     });
   }
   attachSvgTooltips();
+
+  // ---- Night-kneeboard mode (v1.0.2) --------------------------------------
+  // Toggle that inverts the Z-Sled / Pop-up / Side Profile cards (and their
+  // PNG downloads and pop-out windows) for use on night sorties. State is
+  // kept in localStorage so the choice survives relaunches. Only affects the
+  // diagram cards; the form fields stay in their normal day colors because
+  // the pilot needs them green-on-silver for editing accuracy and because
+  // inverting the whole app would make the ABOUT dialog look hostile.
+  (function(){
+    var btn=document.getElementById('nightBtn');
+    if(!btn) return;
+    function apply(on){
+      document.body.classList.toggle('night-mode', !!on);
+      btn.classList.toggle('on', !!on);
+      btn.textContent='Night: '+(on?'On':'Off');
+      try{ localStorage.setItem('DART_NIGHT', on?'1':'0'); }catch(e){}
+    }
+    var initial=false;
+    try{ initial=localStorage.getItem('DART_NIGHT')==='1'; }catch(e){}
+    apply(initial);
+    btn.addEventListener('click', function(){ apply(!document.body.classList.contains('night-mode')); });
+  })();
 </script>
 </body>
 </html>
