@@ -2,265 +2,122 @@
 
 ## v1.0.1 — 2026-12-08
 
-Patch release from v1.0.0 internal testing. Headline fix is the installer
-swap to Inno Setup -- shortcut icons, Start Menu icon, and Add-or-Remove
-Programs icon all show the DART crosshair correctly now. Plus a correctness
-fix for HADB / HARB bomb sleds, TTP-aligned gun minimum recovery altitudes,
-a GAU-8 ammo-type selector, and UI polish around delivery-type / entry /
-diagram visibility.
+Patch release from v1.0.0 internal testing. Headline fix is the installer swap to Inno Setup -- shortcut icons, Start Menu icon, and Add-or-Remove Programs icon all show the DART crosshair correctly now. Plus a correctness fix for HADB / HARB bomb sleds, TTP-aligned gun minimum recovery altitudes, a GAU-8 ammo-type selector, pop-out windows for every diagram and FAQ, tooltips on every field and button, AGL/MSL consistency across cards and FAQ, and UI polish around delivery-type / entry / diagram visibility.
 
 ### Installer
 
-- **Installer is now `DART Installer.exe` (built from Inno Setup).** The
-  v1.0.0 installer was built from Visual Studio Installer Projects and
-  produced MSI "advertised" shortcuts whose icons did not render on
-  Windows 11 (desktop shortcut, Start Menu shortcut, and Add-or-Remove
-  Programs all showed a generic page icon). The Inno Setup rewrite fixes
-  all three. The new installer:
-  - Produces a single `DART Installer.exe` (~60-80 MB) instead of an
-    `.msi`.
-  - Installs per-user by default, no admin required.
-  - Creates regular (non-advertised) Windows shortcuts, so the icon
-    comes from `DART.exe` directly and always renders.
-  - Upgrades a v1.0.0 install in place -- no need to uninstall the old
-    one first.
-  - Install location changes from `C:\Program Files\442 vWG\DART` to
-    `%LOCALAPPDATA%\Programs\DART` by default (per-user, standard Inno
-    Setup convention). Users can elevate to all-users from the install
-    wizard if preferred.
+- **Installer is now `DART Installer.exe` (built from Inno Setup).** The v1.0.0 installer was built from Visual Studio Installer Projects and produced MSI "advertised" shortcuts whose icons did not render on Windows 11 (desktop shortcut, Start Menu shortcut, and Add-or-Remove Programs all showed a generic page icon). The Inno Setup rewrite fixes all three.
+- **Single `DART Installer.exe` (~60-80 MB)** instead of an `.msi`. Installs per-user by default, no admin required. Creates regular (non-advertised) Windows shortcuts so the icon comes from `DART.exe` directly and always renders. Upgrades a v1.0.0 install in place -- no need to uninstall the old one first.
+- **Install location changes** from `C:\Program Files\442 vWG\DART` to `%LOCALAPPDATA%\Programs\DART` by default (per-user, standard Inno Setup convention). Users can elevate to all-users from the install wizard if preferred.
 
 ### Solver fixes
 
-- **HADB and HARB sleds now differ from DB.** v1.0.0 used a hardcoded
-  800 ft AGL MALT (min recovery altitude) for every bomb delivery type,
-  so DB, HADB, and HARB produced identical sleds for the same munition
-  / dive / quantity. The defaults now follow 476 TTP 3-3 §5.5.2 training
-  minimums: LALD 800, DB 1000, HADB 4500, HARB 10000, VLD 200, LAHD 100.
-  MALT cascades through track time (5 s on ≥4500 recovery
-  vs 3 s), base-to-track increment (70 ft/deg on ≥4500), release-altitude
-  iteration, and abort altitude -- so HADB and HARB now show the
-  higher-altitude sleds they should (e.g. 45 HADB for an MK-84LD jumps
-  from recovery 2244 MSL / abort 5900 MSL up to recovery 5944 MSL /
-  abort ~9500 MSL at 1444 ft target elevation). FLOOR OVRD still wins
-  when ticked. Cross-validated against DAPS v0.942 FORM_DATA MIN_ALT
-  values (VLD 200, LALD 800, LAHD 100, DB 1000, HADB 4500, HARB 10000).
-- **Gun minimum recovery altitudes per 476 TTP 3-3 §5.5.1.** LRS changed
-  from 300 to 75 ft AGL (§5.5.1.2). HAS now splits by dive angle: 1000
-  ft AGL for dive ≤30°, 1500 ft AGL for >30° (§5.5.1.4). LAS, TTS,
-  rocket MRAs (LAR, HAR, LATR, HATR, HARR) were already correct and
-  unchanged.
-- **LAT, MAT, and Loft Rocket delivery types removed from the tool.**
-  These toss / loft delivery categories aren't really used on the A-10C
-  in practice (they're fast-mover standoff tactics), and keeping them in
-  the dropdown with no validated solver just caused confusion. Dropped
-  from the TYPE menu, the TYPES / CAT_TYPES / MALT_DEF / DCODE tables,
-  and the DEFINITION-modal reference table. Can be reintroduced in a
-  later version if there's demand and we have DCS test data.
+- **HADB and HARB sleds now differ from DB.** v1.0.0 used a hardcoded 800 ft AGL MALT (min recovery altitude) for every bomb delivery type, so DB, HADB, and HARB produced identical sleds for the same munition / dive / quantity. The defaults now follow 476 TTP 3-3 §5.5.2 training minimums: LALD 800, DB 1000, HADB 4500, HARB 10000, VLD 200, LAHD 100. MALT cascades through track time (5 s on ≥4500 recovery vs 3 s), base-to-track increment (70 ft/deg on ≥4500), release-altitude iteration, and abort altitude -- so HADB and HARB now show the higher-altitude sleds they should (e.g. 45 HADB for an MK-84LD jumps from recovery 2244 MSL / abort 5900 MSL up to recovery 5944 MSL / abort ~9500 MSL at 1444 ft target elevation). FLOOR OVRD still wins when ticked. Cross-validated against DAPS v0.942 FORM_DATA MIN_ALT values (VLD 200, LALD 800, LAHD 100, DB 1000, HADB 4500, HARB 10000).
+- **Gun minimum recovery altitudes per 476 TTP 3-3 §5.5.1.** LRS changed from 300 to 75 ft AGL (§5.5.1.2). HAS now splits by dive angle: 1000 ft AGL for dive ≤30°, 1500 ft AGL for >30° (§5.5.1.4). LAS, TTS, rocket MRAs (LAR, HAR, LATR, HATR, HARR) were already correct and unchanged.
+- **LAT, MAT, and Loft Rocket delivery types removed from the tool.** These toss / loft delivery categories aren't really used on the A-10C in practice (they're fast-mover standoff tactics), and keeping them in the dropdown with no validated solver just caused confusion. Dropped from the TYPE menu, the TYPES / CAT_TYPES / MALT_DEF / DCODE tables, and the DEFINITION-modal reference table. Can be reintroduced in a later version if there's demand and we have DCS test data.
 
 ### GAU-8 ammunition
 
-- **New AMMO dropdown** appears in WEAPON CONFIGURATION when GAU-8/A is
-  selected. Three options matching DCS A-10C loadouts: **TP** (default,
-  PGU-15/B Target Practice), **HEI** (PGU-13/B High Explosive
-  Incendiary), **COMBAT MIX** (1 PGU-13/B HEI for every 5 PGU-14 API,
-  per the DCS A-10C user manual). Pure API (PGU-14) is intentionally
-  omitted -- DCS doesn't offer a pure-AP loadout. Muzzle velocities
-  from DCS Lua datamine 2.9.32: TP 1080 m/s, HEI 950 m/s,
-  Combat Mix 1058 m/s (weighted 5:1).
+- **New AMMO dropdown** appears in WEAPON CONFIGURATION when GAU-8/A is selected. Three options matching DCS A-10C loadouts: **TP** (default, PGU-15/B Target Practice), **HEI** (PGU-13/B High Explosive Incendiary), **COMBAT MIX** (1 PGU-13/B HEI for every 5 PGU-14 API, per the DCS A-10C user manual). Pure API (PGU-14) is intentionally omitted -- DCS doesn't offer a pure-AP loadout. Muzzle velocities from DCS Lua datamine 2.9.32: TP 1080 m/s, HEI 950 m/s, Combat Mix 1058 m/s (weighted 5:1).
 - **DESCRIPTION field** updates live with the selected ammo.
-- **Sled title band is light blue for TP** (training-round convention,
-  matches BDU munitions).
-- **Profile name** carries the ammo suffix for gun deliveries:
-  `GN 10LRS TP`, `GN 30HAS HEI`, `GN 5LAS CM`.
+- **Sled title band is light blue for TP** (training-round convention, matches BDU munitions).
+- **Profile name** carries the ammo suffix for gun deliveries: `GN 10LRS TP`, `GN 30HAS HEI`, `GN 5LAS CM`.
 
 ### Update check
 
-- **DART now checks GitHub for a newer release on startup.** A silent
-  background call to `https://api.github.com/repos/Snoopy-442vWG/DART/releases/latest`
-  compares the installed version to the latest published tag. If a newer
-  release exists, a small yellow **"Update available: vX.Y.Z"** link
-  appears next to the version chip in the upper-right corner; clicking
-  it opens the release page in the user's default browser. The ABOUT
-  dialog also shows the result ("You are on the latest version." or
-  "Update available: vX.Y.Z on GitHub."). If offline, rate-limited, or
-  the request otherwise fails, the check is silent -- no error popups.
-- External links in the ABOUT dialog (Discord, gnu.org, 476 vFG site,
-  the GitHub release page) now open in the user's default browser
-  instead of silently failing. Handled by a `NewWindowRequested`
-  handler on the WebView2 host that restricts opens to `https://` URLs.
+- **DART now checks GitHub for a newer release on startup.** A silent background call to `https://api.github.com/repos/Snoopy-442vWG/DART/releases/latest` compares the installed version to the latest published tag. If a newer release exists, a small yellow **"Update available: vX.Y.Z"** link appears next to the version chip in the upper-right corner; clicking it opens the release page in the user's default browser. The ABOUT dialog also shows the result ("You are on the latest version." or "Update available: vX.Y.Z on GitHub."). If offline, rate-limited, or the request otherwise fails, the check is silent -- no error popups.
+- **External links in the ABOUT dialog** (Discord, gnu.org, 476 vFG site, the GitHub release page) now open in the user's default browser instead of silently failing. Handled by a `NewWindowRequested` handler on the WebView2 host that restricts opens to `https://` URLs.
 
 ### UI
 
-- **Default MUNITION is now GAU-8/A** (was MK-82AIR). Initial profile
-  loads as 10° LAS at 325 KIAS with TP ammo, matching the most common
-  starting point for A-10 training.
-- **Pop-up and side-profile diagrams hidden by default.** Fresh installs
-  now default to ENTRY = BOX PATTERN, so only the Z-sled card is shown on
-  load. Picking DIRECT POP or INDIRECT POP reveals the pop-up and
-  side-profile diagrams.
-- **POP ENTRY options and diagrams only appear when the delivery type
-  supports them.** DIRECT POP / INDIRECT POP are only offered for types
-  that actually use a pop-up entry: LAHD, LALD, LAS, TTS, LRS, LAR, LATR.
-  For VLD, DB, HADB, HARB, HAS, HAR, HATR, HARR -- where
-  pop-up is not a real tactical choice -- POP options are hidden, the
-  diagrams are hidden, and an active POP entry resets to BOX PATTERN.
-- **LAHD and VLD gated to the high-drag MK-82 variants.** Both delivery
-  types now only appear in the TYPE dropdown when the selected munition
-  is MK-82AIR (live) or BDU-50HD (inert). Previously they appeared for
-  every bomb, including low-drag families where they don't apply.
-- **Save Profile button** text white on blue to match Export to JAFDTC
-  (the primary action style). Other accent buttons (modal OK / Close)
-  are black on blue so they visually recede.
+- **Default MUNITION is now GAU-8/A** (was MK-82AIR). Initial profile loads as 10° LAS at 325 KIAS with TP ammo, matching the most common starting point for A-10 training.
+- **Pop-up and side-profile diagrams hidden by default.** Fresh installs now default to ENTRY = BOX PATTERN, so only the Z-sled card is shown on load. Picking DIRECT POP or INDIRECT POP reveals the pop-up and side-profile diagrams.
+- **POP ENTRY options and diagrams only appear when the delivery type supports them.** DIRECT POP / INDIRECT POP are only offered for types that actually use a pop-up entry: LAHD, LALD, LAS, TTS, LRS, LAR, LATR. For VLD, DB, HADB, HARB, HAS, HAR, HATR, HARR -- where pop-up is not a real tactical choice -- POP options are hidden, the diagrams are hidden, and an active POP entry resets to BOX PATTERN.
+- **LAHD and VLD gated to the high-drag MK-82 variants.** Both delivery types now only appear in the TYPE dropdown when the selected munition is MK-82AIR (live) or BDU-50HD (inert). Previously they appeared for every bomb, including low-drag families where they don't apply.
+- **Save Profile button** text white on blue to match Export to JAFDTC (the primary action style). Other accent buttons (modal OK / Close) are black on blue so they visually recede.
 
 ### Pop-out windows
 
-- **Pop-out buttons on all three diagrams (Z-Sled, Pop-up, Side Profile)**
-  open the diagram in its own OS window, sized to the diagram's aspect
-  ratio, so it can live on a second monitor while the main form stays
-  interactive.
-- **FAQ / Definition pop-outs.** `Z-SLED FAQ`, `POP-UP FAQ`, and the
-  `DEFINITION` button (Profile Naming Convention) open as their own OS
-  windows now instead of inline modals. Same reasoning as the diagram
-  pop-outs -- lets the pilot keep the reference up while editing.
-- **Inlined images.** Pop-out windows embed the diagram's background
-  image (Side Profile's aircraft/terrain base, FAQ reference screenshots)
-  as base64 so the pop-out renders standalone with no network access.
+- **Pop-out buttons on all three diagrams (Z-Sled, Pop-up, Side Profile)** open the diagram in its own OS window, sized to the diagram's aspect ratio, so it can live on a second monitor while the main form stays interactive.
+- **FAQ / Definition pop-outs.** `Z-SLED FAQ`, `POP-UP FAQ`, and the `DEFINITION` button (Profile Naming Convention) open as their own OS windows now instead of inline modals. Same reasoning as the diagram pop-outs -- lets the pilot keep the reference up while editing.
+- **Inlined images.** Pop-out windows embed the diagram's background image (Side Profile's aircraft/terrain base, FAQ reference screenshots) as base64 so the pop-out renders standalone with no network access.
 
 ### AGL / MSL convention
 
-- **Pop-up card now shows PD / APEX / PICKLE all as MSL** with explicit
-  `MSL` labels. v1.0.0 showed PD and APEX unlabeled (internally AGL) and
-  PICKLE unlabeled (internally MSL), which was ambiguous and inconsistent
-  with the Z-Sled card's MSL convention.
-- **FAQ definitions clarified** to explicitly state AGL or MSL where
-  DART's cards show a specific unit: Z-Sled FAQ Base Altitude / Track
-  Altitude / Release Altitude / Abort Altitude -> MSL; MIN ALT / MALT
-  -> ft AGL. Pop-up FAQ Release / APEX / PDP Altitude -> MSL.
-- **Side Profile card** continues to show both AGL and MSL side by side
-  at each waypoint.
-- **Window launches maximized** by default now instead of at a
-  fixed 1480x980 that left a letterbox around the tool on larger
-  monitors. The user can hit the restore button in the title bar to
-  go windowed.
-- **Overflow area matches the tool.** Body background changed from
-  `#9a9a9a` (darker) to `var(--silver)` (`#c0c0c0`, matching the main
-  `.win` container) so when the window is bigger than the laid-out
-  content, the empty area blends with the tool instead of showing a
-  dark frame. The WPF Window Background is also set to `#c0c0c0` so
-  the brief pre-WebView2 flash on launch matches too.
-- **Window still fits the user's screen** when the user restores to
-  windowed. Main window clamps Width / Height to 96% of
-  `SystemParameters.WorkArea` in `OnLoaded`, so the title bar stays
-  reachable on small laptop displays (1366x768 was a reported case
-  where the window was undraggable because the title bar sat behind
-  the taskbar). Multi-monitor unplug / resolution change recoveries
-  are handled by the same clamp.
-- **Grey out download / pop-out buttons** when not applicable. Download
-  Pop-up PNG, Download Side Profile PNG, and the Pop-out buttons on
-  both diagrams fade to grey when the current ENTRY is not a POP entry.
-  Clicking a greyed button still shows "only available for pop-up entries"
-  so the user who misses the greying still gets an explanation.
-- **Tooltips on every field, output and toolbar button.** 62 tooltips
-  total. For inputs the tooltip names the units; for TTP abbreviations
-  (AOD / IHP / IPP / IAA / DTOF / MTOF / MALT / HOF / SPIN / SEM) the
-  tooltip expands the acronym. Hover any field label for a one-sentence
-  definition without opening the FAQ.
-- **FLOOR OVRD tooltip** explains the field (override the TTP MALT with
-  a training-rule floor in ft AGL; checkbox + nonzero value enables it).
+- **Pop-up card now shows PD / APEX / PICKLE all as MSL** with explicit `MSL` labels. v1.0.0 showed PD and APEX unlabeled (internally AGL) and PICKLE unlabeled (internally MSL), which was ambiguous and inconsistent with the Z-Sled card's MSL convention.
+- **FAQ definitions clarified** to explicitly state AGL or MSL where DART's cards show a specific unit: Z-Sled FAQ Base Altitude / Track Altitude / Release Altitude / Abort Altitude → MSL; MIN ALT / MALT → ft AGL. Pop-up FAQ Release / APEX / PDP Altitude → MSL.
+- **Side Profile card** continues to show both AGL and MSL side by side at each waypoint.
+
+### Window and layout
+
+- **Window launches maximized** by default now instead of at a fixed 1480x980 that left a letterbox around the tool on larger monitors. The user can hit the restore button in the title bar to go windowed.
+- **Overflow area matches the tool.** Body background changed from `#9a9a9a` (darker) to `var(--silver)` (`#c0c0c0`, matching the main `.win` container) so when the window is bigger than the laid-out content, the empty area blends with the tool instead of showing a dark frame. The WPF Window Background is also set to `#c0c0c0` so the brief pre-WebView2 flash on launch matches too.
+- **Window still fits the user's screen** when the user restores to windowed. Main window clamps Width / Height to 96% of `SystemParameters.WorkArea` in `OnLoaded`, so the title bar stays reachable on small laptop displays (1366x768 was a reported case where the window was undraggable because the title bar sat behind the taskbar). Multi-monitor unplug / resolution change recoveries are handled by the same clamp.
+- **Grey out download / pop-out buttons** when not applicable. Download Pop-up PNG, Download Side Profile PNG, and the Pop-out buttons on both diagrams fade to grey when the current ENTRY is not a POP entry. Clicking a greyed button still shows "only available for pop-up entries" so the user who misses the greying still gets an explanation.
+
+### Tooltips
+
+- **Tooltips on every field, output and toolbar button.** 62 tooltips total. For inputs the tooltip names the units; for TTP abbreviations (AOD / IHP / IPP / IAA / DTOF / MTOF / MALT / HOF / SPIN / SEM) the tooltip expands the acronym. Hover any field label for a one-sentence definition without opening the FAQ.
+- **FLOOR OVRD tooltip** explains the field (override the TTP MALT with a training-rule floor in ft AGL; checkbox + nonzero value enables it).
 
 ## v1.0.0 — 2026-12-04
 
-Initial public release. Standalone Windows app (.NET 8 WPF + WebView2 host
-for the web app) that replaces the DAPS Excel tool with live solvers which
-re-derive every altitude and sight picture when target elevation changes.
+Initial public release. Standalone Windows app (.NET 8 WPF + WebView2 host for the web app) that replaces the DAPS Excel tool with live solvers which re-derive every altitude and sight picture when target elevation changes.
 
 ### Munitions supported
 
 - **Low-drag bombs**: Mk-82LD, Mk-84LDGP, BDU-33, BDU-50LD
-- **High-drag bombs**: Mk-82AIR / BDU-50HD / Mk-82 Snakeye (measured ballute
-  drag, `Cd·A 0.80 m²`, ~100× the clean bomb)
+- **High-drag bombs**: Mk-82AIR / BDU-50HD / Mk-82 Snakeye (measured ballute drag, `Cd·A 0.80 m²`, ~100× the clean bomb)
 - **DSU-33 airburst** on Mk-82LD / BDU-50LD (`X` profile marker)
 - **Paveway II LGBs**: GBU-10, GBU-12, BDU-50LGB (diving-CCIP release sled)
-- **Clusters**: CBU-87 (CEM), CBU-97 (SFW) with HOF / RPM / spin / mode
-  settings
+- **Clusters**: CBU-87 (CEM), CBU-97 (SFW) with HOF / RPM / spin / mode settings
 - **Rockets**: Hydra-70 M151 HE (CCIP solution)
-- **APKWS**: AGR-20A (reuses the validated M151 CCIP for the sight; guided
-  launch envelope flown doctrinally)
+- **APKWS**: AGR-20A (reuses the validated M151 CCIP for the sight; guided launch envelope flown doctrinally)
 - **Guns**: GAU-8/A (PGU-13/14) strafe
 
-JDAMs (GBU-31 / GBU-38 / GBU-54) and WCMD CBUs (CBU-103 / CBU-105) are
-**not** supported in v1.0.
+JDAMs (GBU-31 / GBU-38 / GBU-54) and WCMD CBUs (CBU-103 / CBU-105) are **not** supported in v1.0.
 
 ### Solvers & ballistics
 
-- DCS-ballistics-calibrated drag curves measured from live DCS test flights
-  (DART drop logger and/or Tacview ACMI recordings) for every unguided
-  munition — see the `Weapon calibration` table in the README.
+- DCS-ballistics-calibrated drag curves measured from live DCS test flights (DART drop logger and/or Tacview ACMI recordings) for every unguided munition — see the `Weapon calibration` table in the README.
 - Point-mass A-10 airspeed-bleed model for the pop-up solver.
 - 76 vFS profile-naming convention (e.g. `A 15HD2`, `87G45HA1`, `50A10HD6`).
-- Default SEM by dive angle per 476 TTP 3-3 §5.6: 30° or steeper → **CLM**;
-  TRN/TLT flagged if planned above 20° of dive; 20° or shallower → CLM for
-  low-drag, TLT for high-drag. Planner can override.
-- **Head/Tail (H/T)** and **Crosswind (XW)** corrections for bombs, guns,
-  rockets, and APKWS.
+- Default SEM by dive angle per 476 TTP 3-3 §5.6: 30° or steeper → **CLM**; TRN/TLT flagged if planned above 20° of dive; 20° or shallower → CLM for low-drag, TLT for high-drag. Planner can override.
+- **Head/Tail (H/T)** and **Crosswind (XW)** corrections for bombs, guns, rockets, and APKWS.
 - **FUZE N/A** for guns, rockets, and APKWS.
 
 ### Diagrams
 
-- **Z-sled card** with full 76 vFS Battle Book field alignment — BASE DIST,
-  H/T, XW now present for every munition family.
-- **Pop-up diagram** (plan view) — direct and indirect modes, with the
-  run-in / offset / attack heading triangle.
-- **Side-profile diagram** for the pop — APEX, PDP, PUP, ACTION, RA, MRA,
-  target labels; climb / dive angle arrows positioned between the arrowheads;
-  ACTION information auto-hides and the run-in line restores when the
-  profile is Indirect.
-- **PNG downloads** for Z-sled and pop-up cards; downloads are now
-  self-contained (background images inlined via base64 so the saved PNG
-  shows the full diagram).
+- **Z-sled card** with full 76 vFS Battle Book field alignment — BASE DIST, H/T, XW now present for every munition family.
+- **Pop-up diagram** (plan view) — direct and indirect modes, with the run-in / offset / attack heading triangle.
+- **Side-profile diagram** for the pop — APEX, PDP, PUP, ACTION, RA, MRA, target labels; climb / dive angle arrows positioned between the arrowheads; ACTION information auto-hides and the run-in line restores when the profile is Indirect.
+- **PNG downloads** for Z-sled and pop-up cards; downloads are now self-contained (background images inlined via base64 so the saved PNG shows the full diagram).
 - **Pop-out diagrams** for kneeboard capture.
 
 ### User interface
 
 - Live silver-form layout: green fields edit, blue fields compute.
-- **ABOUT dialog** (top-right in the toolbar, under the window controls)
-  with GPLv3 credit.
-- **FAQ**: two per-section buttons — `Z-SLED DIAGRAM DEFINITIONS` and
-  `POP-UP DIAGRAM DEFINITIONS` — next to their respective section headers.
-  Each opens a modal with the reference diagram above numbered field
-  definitions (Z-sled 1-22, Pop-up 1-19) that correspond 1:1 to the
-  diagram labels.
-- **Saved Profiles** with per-row Delete and Delete All, persisted in
-  browser local storage.
-- **MUNITION** dropdown, delivery **TYPE** menu per category, CBU
-  **WEAPON CONFIG** (HOF, RPM, spin, mode, timer) when applicable.
+- **ABOUT dialog** (top-right in the toolbar, under the window controls) with GPLv3 credit.
+- **FAQ**: two per-section buttons — `Z-SLED DIAGRAM DEFINITIONS` and `POP-UP DIAGRAM DEFINITIONS` — next to their respective section headers. Each opens a modal with the reference diagram above numbered field definitions (Z-sled 1-22, Pop-up 1-19) that correspond 1:1 to the diagram labels.
+- **Saved Profiles** with per-row Delete and Delete All, persisted in browser local storage.
+- **MUNITION** dropdown, delivery **TYPE** menu per category, CBU **WEAPON CONFIG** (HOF, RPM, spin, mode, timer) when applicable.
 - **DESCRIPTION** column widened so weapon descriptions fit on one line.
 
 ### Export to JAFDTC
 
-- Export to the 442 vWG JAFDTC fork format (A10CConfiguration /
-  CustomProfiles / MunitionSettings shape).
-- JAFDTC v1.5.3 munition IDs, with `HOFOption` / `RPMOption` / `FuzeOption`
-  defaults set to the jet defaults (NoseTail / HOF_1800 / RPM_1500) rather
-  than `-1` (earlier builds silently produced empty profile fields).
+- Export to the 442 vWG JAFDTC fork format (A10CConfiguration / CustomProfiles / MunitionSettings shape).
+- JAFDTC v1.5.3 munition IDs, with `HOFOption` / `RPMOption` / `FuzeOption` defaults set to the jet defaults (NoseTail / HOF_1800 / RPM_1500) rather than `-1` (earlier builds silently produced empty profile fields).
 - CCIP vs CCRP `DeliveryMode` chosen per munition (LGBs → CCIP).
-- TOF bucket (`DesTOF` / `HDTOF` / `LDTOF`) selected per munition and
-  delivery type.
+- TOF bucket (`DesTOF` / `HDTOF` / `LDTOF`) selected per munition and delivery type.
 - `AutoLase` + `LaseSeconds` set for the LGB family.
 - `MinAlt` / `MinTOF` / `DesTOF` populated from DART's running solve.
 
 ### Packaging
 
-- Visual Studio 2022 Setup Project builds `DART Installer.msi` for
-  per-user install (no admin required).
+- Visual Studio 2022 Setup Project builds `DART Installer.msi` for per-user install (no admin required).
 - Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime.
 - Released under **GPLv3**.
 
 ### Known issues
 
-- **Desktop / Start Menu shortcut shows a generic page icon instead of
-  the DART crosshair.** Caused by Visual Studio Installer Projects
-  "advertised" MSI shortcuts on Windows 11. The app launches correctly
-  and `DART.exe` itself has the proper icon embedded — only the
-  installed shortcut's icon doesn't render. Cosmetic only. **Fixed in
-  v1.0.1 by switching the installer to Inno Setup.**
+- **Desktop / Start Menu shortcut shows a generic page icon instead of the DART crosshair.** Caused by Visual Studio Installer Projects "advertised" MSI shortcuts on Windows 11. The app launches correctly and `DART.exe` itself has the proper icon embedded — only the installed shortcut's icon doesn't render. Cosmetic only. **Fixed in v1.0.1 by switching the installer to Inno Setup.**
