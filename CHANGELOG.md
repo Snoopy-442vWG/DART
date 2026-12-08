@@ -1,6 +1,6 @@
 # DART Changelog
 
-## v1.0.1 — 2026-12-07
+## v1.0.1 — 2026-12-08
 
 Patch release from v1.0.0 internal testing. Headline fix is the installer
 swap to Inno Setup -- shortcut icons, Start Menu icon, and Add-or-Remove
@@ -111,6 +111,51 @@ diagram visibility.
 - **Save Profile button** text white on blue to match Export to JAFDTC
   (the primary action style). Other accent buttons (modal OK / Close)
   are black on blue so they visually recede.
+
+### Pop-out windows
+
+- **Pop-out buttons on all three diagrams (Z-Sled, Pop-up, Side Profile)**
+  open the diagram in its own OS window, sized to the diagram's aspect
+  ratio, so it can live on a second monitor while the main form stays
+  interactive.
+- **FAQ / Definition pop-outs.** `Z-SLED FAQ`, `POP-UP FAQ`, and the
+  `DEFINITION` button (Profile Naming Convention) open as their own OS
+  windows now instead of inline modals. Same reasoning as the diagram
+  pop-outs -- lets the pilot keep the reference up while editing.
+- **Inlined images.** Pop-out windows embed the diagram's background
+  image (Side Profile's aircraft/terrain base, FAQ reference screenshots)
+  as base64 so the pop-out renders standalone with no network access.
+
+### AGL / MSL convention
+
+- **Pop-up card now shows PD / APEX / PICKLE all as MSL** with explicit
+  `MSL` labels. v1.0.0 showed PD and APEX unlabeled (internally AGL) and
+  PICKLE unlabeled (internally MSL), which was ambiguous and inconsistent
+  with the Z-Sled card's MSL convention.
+- **FAQ definitions clarified** to explicitly state AGL or MSL where
+  DART's cards show a specific unit: Z-Sled FAQ Base Altitude / Track
+  Altitude / Release Altitude / Abort Altitude -> MSL; MIN ALT / MALT
+  -> ft AGL. Pop-up FAQ Release / APEX / PDP Altitude -> MSL.
+- **Side Profile card** continues to show both AGL and MSL side by side
+  at each waypoint.
+- **Window fits the user's screen.** Main window clamps Width / Height
+  to 96% of `SystemParameters.WorkArea` in `OnLoaded`, so the title bar
+  stays reachable on small laptop displays (1366x768 was a reported
+  case where the window was undraggable because the title bar sat
+  behind the taskbar). Multi-monitor unplug / resolution change
+  recoveries are handled by the same clamp.
+- **Grey out download / pop-out buttons** when not applicable. Download
+  Pop-up PNG, Download Side Profile PNG, and the Pop-out buttons on
+  both diagrams fade to grey when the current ENTRY is not a POP entry.
+  Clicking a greyed button still shows "only available for pop-up entries"
+  so the user who misses the greying still gets an explanation.
+- **Tooltips on every field, output and toolbar button.** 62 tooltips
+  total. For inputs the tooltip names the units; for TTP abbreviations
+  (AOD / IHP / IPP / IAA / DTOF / MTOF / MALT / HOF / SPIN / SEM) the
+  tooltip expands the acronym. Hover any field label for a one-sentence
+  definition without opening the FAQ.
+- **FLOOR OVRD tooltip** explains the field (override the TTP MALT with
+  a training-rule floor in ft AGL; checkbox + nonzero value enables it).
 
 ## v1.0.0 — 2026-12-04
 
