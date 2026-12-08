@@ -33,7 +33,9 @@ namespace DART
                 _webViewEnv = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
                 await webView.EnsureCoreWebView2Async(_webViewEnv);
 
-                webView.CoreWebView2.Settings.AreDevToolsEnabled = false;
+                // DevTools temporarily enabled for the v1.0.1 diagnostic build so
+                // the user can hit F12 and see any JS error that is breaking the UI.
+                webView.CoreWebView2.Settings.AreDevToolsEnabled = true;
                 webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
                 webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
 
