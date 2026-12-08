@@ -172,9 +172,9 @@
   <div class="tools">
     <div class="grp"><label for="munSel">MUNITION</label>
       <select class="g" id="munSel"></select></div>
-    <div class="grp"><button class="btn accent jafdtc">Export to JAFDTC</button>
-      <button class="btn" id="dlZSledBtn">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn">Download Pop-up PNG</button><button class="btn" id="dlSideBtn">Download Side Profile PNG</button></div>
-    <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART" style="font-weight:bold">ABOUT</button></div>
+    <div class="grp"><button class="btn accent jafdtc" title="Export the current profile to a JAFDTC .jafdtc file (442 vWG fork schema). Adds CustomProfiles entry under the matching munition.">Export to JAFDTC</button>
+      <button class="btn" id="dlZSledBtn" title="Download the Z-Sled card as a PNG, suitable for a kneeboard or Battle Book insert.">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn" title="Download the Pop-up diagram (direct or indirect) as a PNG. Only available for pop-up entries.">Download Pop-up PNG</button><button class="btn" id="dlSideBtn" title="Download the Side Profile diagram as a PNG. Only available for pop-up entries.">Download Side Profile PNG</button></div>
+    <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn" title="Open the Saved Profiles list. Review, delete or export profiles you have saved from the WEAPON CONFIGURATION panel.">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART -- version, credits, links and update status." style="font-weight:bold">ABOUT</button></div>
   </div>
 
   <div class="callout">
@@ -190,50 +190,50 @@
       <!-- WEAPON CONFIGURATION -->
       <div class="sec"><div class="tab">WEAPON CONFIGURATION</div><button class="btn accent jafdtc" id="saveProfileBtn" title="Save this profile to the Saved Profiles list" style="position:absolute;top:4px;right:8px;font-size:11px;font-weight:bold">Save Profile</button>
         <div class="row">
-          <div class="fg" style="width:260px"><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
-          <div class="fg" id="ammoFg" style="width:130px;display:none"><span class="lbl">AMMO</span><select class="g" id="ammoSel"><option value="TP" selected>TP</option><option value="HEI">HEI</option><option value="MIX">COMBAT MIX</option></select></div>
-          <div class="fg" id="nFuzeFg" style="width:120px"><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
-          <div class="fg" id="plugFg" style="width:120px"><span class="lbl">PLUG</span><select class="g" id="plugSel"><option>Long Conical</option><option>Short Conical</option><option selected>MXU-735</option></select></div>
-          <div class="fg" id="nArmFg"><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="nArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
-          <div class="fg" id="nFdlyFg"><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="nFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
-          <div class="fg" id="hofFg"><span class="lbl">HOF</span><span class="vr">
+          <div class="fg" style="width:260px" title="Weapon or delivery type. Top row shows the munition; middle row shows the delivery (LD/HD/DB/HA/HB/LAHD/VLD) selected below."><span class="lbl">TYPE</span><span class="b" id="wcType">MK-82AIR</span></div>
+          <div class="fg" id="ammoFg" style="width:130px;display:none" title="GAU-8/A ammunition type. TP = M1026 Target Practice; HEI = PGU-14 High-Explosive Incendiary; COMBAT MIX = 5:1 API:HEI load (standard A-10C combat ammunition)."><span class="lbl">AMMO</span><select class="g" id="ammoSel"><option value="TP" selected>TP</option><option value="HEI">HEI</option><option value="MIX">COMBAT MIX</option></select></div>
+          <div class="fg" id="nFuzeFg" style="width:120px" title="Fuze device fitted in the bomb nose well. Choose the installed hardware or Plugged for an unused well. Nose + tail choices decide the DSMS FUZE field (N / T / NT)."><span class="lbl">NOSE FUZE WELL</span><select class="g" id="nFuzeSel"></select></div>
+          <div class="fg" id="plugFg" style="width:120px" title="Impact-extender plug on an M904 nose fuze. Long Conical and Short Conical extend the fuze arming time; MXU-735 is the standard delay plug."><span class="lbl">PLUG</span><select class="g" id="plugSel"><option>Long Conical</option><option>Short Conical</option><option selected>MXU-735</option></select></div>
+          <div class="fg" id="nArmFg" title="Fuze arming delay (seconds). Time from release until the fuze arms and can function. 476 TTP §5.6 for recommended values per delivery."><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="nArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
+          <div class="fg" id="nFdlyFg" title="Fuze function delay (seconds). Post-impact delay before detonation -- 0.00 for instant, longer for penetration deliveries."><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="nFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
+          <div class="fg" id="hofFg" title="CBU-87 / CBU-97 Height of Function in feet AGL (A=300, B=500, C=700, D=900, E=1,200, F=1,500, G=1,800, H=2,200, J=2,600, K=3,000)."><span class="lbl">HOF</span><span class="vr">
             <select class="g" id="hofSel"></select><span class="b" id="hofFt">1800</span><span class="u">FT</span></span></div>
-          <div class="fg" id="spinFg"><span class="lbl">SPIN</span><span class="vr">
+          <div class="fg" id="spinFg" title="CBU dispenser spin rate (RPM). Higher RPM widens the submunition pattern; lower RPM tightens it."><span class="lbl">SPIN</span><span class="vr">
             <select class="g" id="spinSel"></select><span class="b" id="spinRpm">1000</span><span class="u">RPM</span></span></div>
         </div>
         <div class="row">
-          <div class="fg" style="width:260px"><span class="lbl">DESCRIPTION</span><span class="b" id="wcDesc" style="white-space:nowrap">500 LB GP — HIGH DRAG</span></div>
-          <div class="fg" id="tFuzeFg" style="width:120px"><span class="lbl">TAIL FUZE WELL</span><select class="g" id="tFuzeSel"></select></div>
-          <div class="fg" id="tArmFg"><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="tArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
-          <div class="fg" id="tFdlyFg"><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="tFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
-          <div class="fg" id="laserFg"><span class="lbl">LASER CODE</span><input class="g" id="laserInp" style="width:50px" value="1688"></div>
-          <div class="fg" id="timerFg"><span class="lbl">TIMER</span><span class="vr">
+          <div class="fg" style="width:260px" title="Plain-text description of the selected munition or delivery."><span class="lbl">DESCRIPTION</span><span class="b" id="wcDesc" style="white-space:nowrap">500 LB GP — HIGH DRAG</span></div>
+          <div class="fg" id="tFuzeFg" style="width:120px" title="Fuze device fitted in the bomb tail well. Choose the installed hardware or Plugged for an unused well."><span class="lbl">TAIL FUZE WELL</span><select class="g" id="tFuzeSel"></select></div>
+          <div class="fg" id="tArmFg" title="Fuze arming delay (seconds). Time from release until the fuze arms and can function. 476 TTP §5.6 for recommended values per delivery."><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="tArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
+          <div class="fg" id="tFdlyFg" title="Fuze function delay (seconds). Post-impact delay before detonation -- 0.00 for instant, longer for penetration deliveries."><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="tFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
+          <div class="fg" id="laserFg" title="Laser designator code (1111 to 1788) matched between the LGB seeker head and the designating laser. Must match the designator."><span class="lbl">LASER CODE</span><input class="g" id="laserInp" style="width:50px" value="1688"></div>
+          <div class="fg" id="timerFg" title="GBU-10/12 Paveway II free-flight timer. Seconds of delayed-fuze arming after release; coordinate with the delivery profile."><span class="lbl">TIMER</span><span class="vr">
             <select class="g" id="timerSel"></select><span class="b" id="timerSec">2.23</span><span class="u">SEC</span></span></div>
-          <div class="fg" id="modeFg"><span class="lbl">MODE</span><span class="b" id="modeVal">RS/2</span></div>
+          <div class="fg" id="modeFg" title="DSMS delivery mode derived from entry + type. RS/2 = Ripple Single, two per pickle. Informational, driven by the fields above."><span class="lbl">MODE</span><span class="b" id="modeVal">RS/2</span></div>
         </div>
       </div>
 
       <!-- DELIVERY PARAMETERS -->
       <div class="sec"><div class="tab">DELIVERY PARAMETERS</div>
         <div class="row">
-          <div class="fg"><span class="lbl">TYPE</span><select class="g" id="typeSel"></select></div>
-          <div class="fg"><span class="lbl">DESCRIPTION</span><span class="b" id="typeDesc">LOW ANGLE LOW DRAG</span></div>
-          <div class="fg"><span class="lbl">ENTRY</span>
+          <div class="fg" title="Weapon or delivery type. Top row shows the munition; middle row shows the delivery (LD/HD/DB/HA/HB/LAHD/VLD) selected below."><span class="lbl">TYPE</span><select class="g" id="typeSel"></select></div>
+          <div class="fg" title="Plain-text description of the selected munition or delivery."><span class="lbl">DESCRIPTION</span><span class="b" id="typeDesc">LOW ANGLE LOW DRAG</span></div>
+          <div class="fg" title="Attack geometry entry. DIRECT POP / INDIRECT POP enable the pop-up planning diagrams; BOX PATTERN and STRAIGHT-IN hide them."><span class="lbl">ENTRY</span>
             <select class="g" id="entrySel"><option>DIRECT POP</option><option>INDIRECT POP</option><option>BOX PATTERN</option><option>STRAIGHT-IN</option></select></div>
-          <div class="fg"><span class="lbl" id="angLbl">DIVE ANGLE</span><span class="vr"><select class="g" id="diveSel"></select><span class="u" id="angUnit">DEG</span></span></div>
-          <div class="fg"><span class="lbl">REL SPEED</span><span class="vr"><select class="g" id="airSel"></select><span class="u">KTS</span></span></div>
-          <div class="fg"><span class="lbl">QUANTITY</span><select class="g" id="qtySel" style="width:46px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></div>
-          <div class="fg"><span class="lbl">SEM</span>
+          <div class="fg" title="Planned dive angle at release (degrees). Sets the whole Z-sled: higher dive -> higher base, longer AOD, steeper geometry. Shallow <20 LD; 30/45 DB; 60 HA."><span class="lbl" id="angLbl">DIVE ANGLE</span><span class="vr"><select class="g" id="diveSel"></select><span class="u" id="angUnit">DEG</span></span></div>
+          <div class="fg" title="Planned RELEASE indicated airspeed (KIAS). Carried into MILS, AOD, IPP and the Z-sled geometry."><span class="lbl">REL SPEED</span><span class="vr"><select class="g" id="airSel"></select><span class="u">KTS</span></span></div>
+          <div class="fg" title="Number of munitions released per pickle (stick length = (QTY-1) x spacing). Spacing is 75' for Mk-82 class, 150' for Mk-84 class."><span class="lbl">QUANTITY</span><select class="g" id="qtySel" style="width:46px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></div>
+          <div class="fg" title="Safe Escape Maneuver. CLM = Climbing (4 G pull to 20 deg climb); TLT = Turning Level Turn (4 G loaded roll to 60 deg of turn). Default by dive: <30 deg TLT, >=30 deg CLM."><span class="lbl">SEM</span>
             <select class="g" id="semSel"><option>CLM</option><option>TLT</option><option>TRN</option></select></div>
-          <div class="fg"><span class="lbl">DESCRIPTION</span><span class="b" id="semDesc">CLIMBING</span></div>
+          <div class="fg" title="Plain-text description of the selected munition or delivery."><span class="lbl">DESCRIPTION</span><span class="b" id="semDesc">CLIMBING</span></div>
         </div>
         <div class="row">
-          <div class="fg"><span class="lbl">MIN RECOVERY</span><span class="vr"><span class="b" data-f="minAlt">800</span><span class="u">AGL</span></span></div>
-          <div class="fg" id="runinFg"><span class="lbl">RUN-IN ALT</span><span class="vr"><select class="g" id="runinSel"></select><span class="u">AGL</span></span></div>
-          <div class="fg" id="runHdgFg"><span class="lbl">RUN-IN HDG</span><span class="vr"><input class="g" id="runHdg" style="width:44px" value="360"><span class="u">&#176;</span></span></div>
-          <div class="fg" id="offDirFg"><span class="lbl">OFFSET DIR</span><select class="g" id="offDirSel"><option selected>LEFT</option><option>RIGHT</option></select></div>
+          <div class="fg" title="Minimum recovery altitude AGL = TTP MALT (476 TTP 3-3 §5.5.2) unless FLOOR OVRD is set. Everything above REC ALT is cleared by the SEM."><span class="lbl">MIN RECOVERY</span><span class="vr"><span class="b" data-f="minAlt">800</span><span class="u">AGL</span></span></div>
+          <div class="fg" id="runinFg" title="Altitude AGL flown from IP to ACTION in a pop delivery. Typically 300-500 ft AGL for low-level ingress."><span class="lbl">RUN-IN ALT</span><span class="vr"><select class="g" id="runinSel"></select><span class="u">AGL</span></span></div>
+          <div class="fg" id="runHdgFg" title="Heading flown from IP to the target (degrees true). Attack heading rolls out on this bearing."><span class="lbl">RUN-IN HDG</span><span class="vr"><input class="g" id="runHdg" style="width:44px" value="360"><span class="u">&#176;</span></span></div>
+          <div class="fg" id="offDirFg" title="Side the pop-up offset is flown to (LEFT or RIGHT of the run-in). Drives which way the ACTION / PUP / dive trajectory curves."><span class="lbl">OFFSET DIR</span><select class="g" id="offDirSel"><option selected>LEFT</option><option>RIGHT</option></select></div>
 <div class="fg" title="FLOOR OVRD -- override the TTP minimum altitude (MALT) for this delivery with a training-rule floor. Tick the checkbox and enter the floor in feet AGL. When set, the computed MIN RECOVERY altitude, abort altitude and release altitude are all raised to clear this floor (useful for squadron training rules such as 'no lower than 2,000' AGL on BDU drops'). Leave unchecked to use the TTP default MALT for the selected delivery type."><span class="lbl">FLOOR OVRD</span><span class="vr"><input type="checkbox" class="c" id="floorChk" title="Enable training-rule floor override"><input class="g" id="floorVal" style="width:40px" value="0" title="Training floor altitude (ft AGL). Must be greater than 0 to take effect."><span class="u">AGL</span></span></div>
-          <div class="fg"><span class="lbl">TARGET ELEV</span><span class="vr"><input class="g" id="tgtElev" style="width:56px" value="0"><span class="u">MSL</span></span></div>
+          <div class="fg" title="Target MSL elevation in feet. Enter the target's field elevation; every MSL altitude on the Z-sled re-derives live."><span class="lbl">TARGET ELEV</span><span class="vr"><input class="g" id="tgtElev" style="width:56px" value="0"><span class="u">MSL</span></span></div>
           <div class="fg"><span class="wbtn" id="profDefBtn" title="Profile naming convention (476 TTP 3-3 §5.4.1)" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;cursor:pointer;align-self:flex-start">DEFINITION</span><span class="lbl">PROFILE NAME</span><span class="b" data-f="profName">A 15HD2</span></div>
         </div>
       </div>
@@ -241,40 +241,40 @@
       <!-- BASE / TRACK / REFS band -->
       <div class="band">
         <div class="sec"><div class="tab">BASE DATA</div>
-          <div class="row"><div class="fg"><span class="lbl">BASE ALTITUDE</span><span class="vr"><span class="b" data-f="baseMsl">4611</span><span class="u">MSL</span></span></div>
-            <div class="fg"><span class="lbl">BASE DIST</span><span class="vr"><span class="b" data-f="baseDist">6900</span><span class="u">FT</span></span></div></div>
-          <div class="row"><div class="fg"><span class="lbl">BASE AIRSPEED</span><span class="vr"><span class="b" data-f="baseKias">300</span><span class="u">KT</span></span></div></div>
+          <div class="row"><div class="fg" title="Altitude MSL at the start of the attack: apex of a pop, or roll-in altitude of a straight-in."><span class="lbl">BASE ALTITUDE</span><span class="vr"><span class="b" data-f="baseMsl">4611</span><span class="u">MSL</span></span></div>
+            <div class="fg" title="Horizontal distance from the BASE point to the target, in feet."><span class="lbl">BASE DIST</span><span class="vr"><span class="b" data-f="baseDist">6900</span><span class="u">FT</span></span></div></div>
+          <div class="row"><div class="fg" title="Indicated airspeed at the BASE point (apex of a pop or roll-in of a straight-in)."><span class="lbl">BASE AIRSPEED</span><span class="vr"><span class="b" data-f="baseKias">300</span><span class="u">KT</span></span></div></div>
         </div>
         <div class="sec"><div class="tab">TRACK DATA</div>
-          <div class="row"><div class="fg"><span class="lbl">TRACK ALTITUDE</span><span class="vr"><span class="b" data-f="trkMsl">3861</span><span class="u">MSL</span></span></div>
-            <div class="fg"><span class="lbl">AIM-OFF DIST</span><span class="vr"><span class="b" data-f="aod">2845</span><span class="u">FT</span></span></div></div>
-          <div class="row"><div class="fg"><span class="lbl">TRACK TIME</span><span class="vr"><span class="b" data-f="trackTime">3</span><span class="u">SEC</span></span></div></div>
+          <div class="row"><div class="fg" title="Altitude MSL after rolling in and stabilising on the planned dive line."><span class="lbl">TRACK ALTITUDE</span><span class="vr"><span class="b" data-f="trkMsl">3861</span><span class="u">MSL</span></span></div>
+            <div class="fg" title="Aim-Off Distance: no-wind horizontal projection of the dive path past the target at BASE altitude (where the jet would impact if the pilot never pulled)."><span class="lbl">AIM-OFF DIST</span><span class="vr"><span class="b" data-f="aod">2845</span><span class="u">FT</span></span></div></div>
+          <div class="row"><div class="fg" title="Seconds flown wings-level on the dive line between BASE/track and release."><span class="lbl">TRACK TIME</span><span class="vr"><span class="b" data-f="trackTime">3</span><span class="u">SEC</span></span></div></div>
         </div>
         <div class="sec"><div class="tab">TRACK REFERENCES</div>
-          <div class="row"><div class="fg"><span class="lbl">IHP</span><span class="vr"><span class="b" data-f="ihp">203</span><span class="u">MILS</span></span></div>
-            <div class="fg"><span class="lbl">IPP</span><span class="vr"><span class="b" data-f="ipp">106</span><span class="u">MILS</span></span></div></div>
-          <div class="row"><div class="fg"><span class="lbl">ITP</span><span class="vr"><span class="b" data-f="itp">24.4</span><span class="u">DEG</span></span></div>
-            <div class="fg"><span class="lbl">IAA</span><span class="vr"><span class="b" data-f="iaa">9.4</span><span class="u">DEG</span></span></div></div>
+          <div class="row"><div class="fg" title="Initial HUD Placement: pitch angle (mils) between the Zero Sight Line and the target at track altitude. Total CCRP solution = IHP + IPP."><span class="lbl">IHP</span><span class="vr"><span class="b" data-f="ihp">203</span><span class="u">MILS</span></span></div>
+            <div class="fg" title="Initial Pipper Placement: angle (mils) from the pipper to the target at track altitude. 1 mil = 1 ft at 1000 ft."><span class="lbl">IPP</span><span class="vr"><span class="b" data-f="ipp">106</span><span class="u">MILS</span></span></div></div>
+          <div class="row"><div class="fg" title="Initial Track Pitch: pitch of the aircraft at track altitude required to bring the pipper onto the target line."><span class="lbl">ITP</span><span class="vr"><span class="b" data-f="itp">24.4</span><span class="u">DEG</span></span></div>
+            <div class="fg" title="Initial Aim-off Angle: angle (degrees) between the aim-off point and the target at track altitude."><span class="lbl">IAA</span><span class="vr"><span class="b" data-f="iaa">9.4</span><span class="u">DEG</span></span></div></div>
         </div>
       </div>
 
       <!-- RELEASE / ABORT / CORR band -->
       <div class="band">
         <div class="sec"><div class="tab">RELEASE DATA</div>
-          <div class="row"><div class="fg"><span class="lbl">RELEASE ALT</span><span class="vr"><span class="b" data-f="relMsl">3400</span><span class="u">MSL</span></span></div>
-            <div class="fg"><span class="lbl">RECOVERY ALT</span><span class="vr"><span class="b" data-f="recMsl">2800</span><span class="u">MSL</span></span></div></div>
-          <div class="row"><div class="fg"><span class="lbl">STICK LENGTH</span><span class="vr"><span class="b" data-f="stick">75</span><span class="u">FT</span></span></div>
-            <div class="fg"><span class="lbl">DTOF</span><span class="vr"><span class="b" data-f="dtof">8.6</span><span class="u">SEC</span></span></div>
-            <div class="fg"><span class="lbl">ALT LOST</span><span class="vr"><span class="b" data-f="altLost">325</span><span class="u">FT</span></span></div></div>
+          <div class="row"><div class="fg" title="Altitude MSL at which weapons delivery is accomplished (pickle)."><span class="lbl">RELEASE ALT</span><span class="vr"><span class="b" data-f="relMsl">3400</span><span class="u">MSL</span></span></div>
+            <div class="fg" title="Altitude MSL at the bottom of the SEM pull-out. MIN ALT + target elevation."><span class="lbl">RECOVERY ALT</span><span class="vr"><span class="b" data-f="recMsl">2800</span><span class="u">MSL</span></span></div></div>
+          <div class="row"><div class="fg" title="Total ground distance (feet) covered by a ripple release: (QTY-1) x spacing."><span class="lbl">STICK LENGTH</span><span class="vr"><span class="b" data-f="stick">75</span><span class="u">FT</span></span></div>
+            <div class="fg" title="Desired Time of Fall (seconds): time between release and impact for the chosen profile."><span class="lbl">DTOF</span><span class="vr"><span class="b" data-f="dtof">8.6</span><span class="u">SEC</span></span></div>
+            <div class="fg" title="Altitude lost (feet) during the Safe Escape Maneuver from release to minimum recovery altitude."><span class="lbl">ALT LOST</span><span class="vr"><span class="b" data-f="altLost">325</span><span class="u">FT</span></span></div></div>
         </div>
         <div class="sec"><div class="tab">ABORT DATA</div>
-          <div class="row"><div class="fg"><span class="lbl">ABORT ALT</span><span class="vr"><span class="b" data-f="abortMsl">3200</span><span class="u">MSL</span></span></div>
-            <div class="fg"><span class="lbl">REASON</span><span class="b" id="abortReason">MIN ALT</span></div></div>
-          <div class="row"><div class="fg"><span class="lbl">MTOF</span><span class="vr"><span class="b" data-f="mtof">3.9</span><span class="u">SEC</span></span></div></div>
+          <div class="row"><div class="fg" title="Altitude MSL at or above which the attack must be aborted to meet the SEM floor + 100 ft rounding."><span class="lbl">ABORT ALT</span><span class="vr"><span class="b" data-f="abortMsl">3200</span><span class="u">MSL</span></span></div>
+            <div class="fg" title="Why ABORT ALT is where it is: MIN ALT when driven by the TTP MALT, TRAINING RULES when driven by FLOOR OVRD."><span class="lbl">REASON</span><span class="b" id="abortReason">MIN ALT</span></div></div>
+          <div class="row"><div class="fg" title="Minimum Time of Fall (seconds): frag-clearance-driven minimum time between release and impact for safe escape."><span class="lbl">MTOF</span><span class="vr"><span class="b" data-f="mtof">3.9</span><span class="u">SEC</span></span></div></div>
         </div>
         <div class="sec"><div class="tab">CORRECTIONS</div>
-          <div class="row"><div class="fg"><span class="lbl">HW+ / TW−</span><span class="vr"><span class="b" data-f="ht">2.8</span><span class="u">MILS/KT</span></span></div></div>
-          <div class="row"><div class="fg"><span class="lbl">X-WIND</span><span class="vr"><span class="b" data-f="xwFt">14.6</span><span class="u" data-f="xwUnits">FT/KT</span></span></div></div>
+          <div class="row"><div class="fg" title="Head/Tail wind sight correction. Mils of pitch per knot of head wind (+) or tail wind (−) to adjust the pipper up/down."><span class="lbl">HW+ / TW−</span><span class="vr"><span class="b" data-f="ht">2.8</span><span class="u">MILS/KT</span></span></div></div>
+          <div class="row"><div class="fg" title="Crosswind sight correction. Feet per knot of crosswind for bombs (CCRP aim-off); mils per knot for guns/rockets (CCIP sight depression)."><span class="lbl">X-WIND</span><span class="vr"><span class="b" data-f="xwFt">14.6</span><span class="u" data-f="xwUnits">FT/KT</span></span></div></div>
         </div>
       </div>
 
@@ -757,10 +757,10 @@
       <div id="savedList"></div>
     </div>
     <div class="mfoot">
-      <button class="btn danger" id="savedDeleteAll">Delete All</button>
+      <button class="btn danger" id="savedDeleteAll" title="Delete every saved profile. Prompts for confirmation.">Delete All</button>
       <span style="flex:1"></span>
-      <button class="btn" id="savedCancel">Close</button>
-      <button class="btn accent jafdtc">Export to JAFDTC</button>
+      <button class="btn" id="savedCancel" title="Close this overlay and return to the planner.">Close</button>
+      <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema).">Export to JAFDTC</button>
     </div>
   </div>
 </div>
