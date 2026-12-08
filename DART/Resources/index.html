@@ -31,6 +31,12 @@
     border-bottom-color:#404040;padding:3px 10px;font-size:11px;font-weight:bold;cursor:pointer}
   .btn.accent{background:#1d6fb8;color:#000;border-color:#6fb0e8;border-right-color:#0b335c;border-bottom-color:#0b335c}
   .btn.accent.jafdtc{color:#fff}
+  /* Visually greyed out but still clickable -- clicking still fires the
+     "only available for pop-up entries" alert, so the user who does not
+     notice the greying still gets an explanation. */
+  .btn.ghosted,.wbtn.ghosted{color:#888;background:#d0d0d0;cursor:default}
+  .btn.ghosted{border-color:#c0c0c0 #808080 #808080 #c0c0c0}
+  .wbtn.ghosted{opacity:0.55}
   .tabs{display:flex;gap:2px;margin-left:auto}
   .ptab{background:#b4b4b4;border:1px solid var(--line);border-bottom:none;padding:3px 10px;
     font-size:11px;font-weight:bold;color:#444}
@@ -167,7 +173,7 @@
     <div class="grp"><label for="munSel">MUNITION</label>
       <select class="g" id="munSel"></select></div>
     <div class="grp"><button class="btn accent jafdtc">Export to JAFDTC</button>
-      <button class="btn">Download Z-Sled PNG</button><button class="btn">Download Pop-up PNG</button><button class="btn">Download Side Profile PNG</button></div>
+      <button class="btn" id="dlZSledBtn">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn">Download Pop-up PNG</button><button class="btn" id="dlSideBtn">Download Side Profile PNG</button></div>
     <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART" style="font-weight:bold">ABOUT</button></div>
   </div>
 
@@ -226,7 +232,7 @@
           <div class="fg" id="runinFg"><span class="lbl">RUN-IN ALT</span><span class="vr"><select class="g" id="runinSel"></select><span class="u">AGL</span></span></div>
           <div class="fg" id="runHdgFg"><span class="lbl">RUN-IN HDG</span><span class="vr"><input class="g" id="runHdg" style="width:44px" value="360"><span class="u">&#176;</span></span></div>
           <div class="fg" id="offDirFg"><span class="lbl">OFFSET DIR</span><select class="g" id="offDirSel"><option selected>LEFT</option><option>RIGHT</option></select></div>
-<div class="fg"><span class="lbl">FLOOR OVRD</span><span class="vr"><input type="checkbox" class="c" id="floorChk"><input class="g" id="floorVal" style="width:40px" value="0"><span class="u">AGL</span></span></div>
+<div class="fg" title="FLOOR OVRD -- override the TTP minimum altitude (MALT) for this delivery with a training-rule floor. Tick the checkbox and enter the floor in feet AGL. When set, the computed MIN RECOVERY altitude, abort altitude and release altitude are all raised to clear this floor (useful for squadron training rules such as 'no lower than 2,000' AGL on BDU drops'). Leave unchecked to use the TTP default MALT for the selected delivery type."><span class="lbl">FLOOR OVRD</span><span class="vr"><input type="checkbox" class="c" id="floorChk" title="Enable training-rule floor override"><input class="g" id="floorVal" style="width:40px" value="0" title="Training floor altitude (ft AGL). Must be greater than 0 to take effect."><span class="u">AGL</span></span></div>
           <div class="fg"><span class="lbl">TARGET ELEV</span><span class="vr"><input class="g" id="tgtElev" style="width:56px" value="0"><span class="u">MSL</span></span></div>
           <div class="fg"><span class="wbtn" id="profDefBtn" title="Profile naming convention (476 TTP 3-3 §5.4.1)" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;cursor:pointer;align-self:flex-start">DEFINITION</span><span class="lbl">PROFILE NAME</span><span class="b" data-f="profName">A 15HD2</span></div>
         </div>
@@ -371,9 +377,13 @@
             <text x="478" y="648"><tspan data-f="runinHdg">360</tspan>&#176; / <tspan data-f="popTime">66.9</tspan> SEC</text>
             <text x="498" y="956"><tspan data-f="ipNm">5.0</tspan> NM</text>
             <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text>
-            <text x="512" y="190">PD : <tspan data-f="pd">1673</tspan>'</text>
-            <text x="512" y="256">APEX : <tspan data-f="apex">2073</tspan>'</text>
-            <text x="512" y="322">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4700</tspan>'</text></g>
+            <!-- All three altitudes shown as MSL (matches the Z-Sled card and the
+                 altimeter the pilot actually reads). PICKLE kept underlined per the
+                 TTP convention. The side-profile card still shows both AGL and MSL
+                 side-by-side at each waypoint for a full picture. -->
+            <text x="512" y="190">PD : <tspan data-f="pdMsl">1673</tspan>' MSL</text>
+            <text x="512" y="256">APEX : <tspan data-f="apexMsl">2073</tspan>' MSL</text>
+            <text x="512" y="322">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4700</tspan>' MSL</text></g>
           <!-- IP -->
           <rect x="421" y="926" width="46" height="42" fill="none" stroke="#000" stroke-width="5"/>
           <circle cx="444" cy="944" r="6" fill="#000"/>
@@ -417,9 +427,10 @@
             <path d="M458,1045 L446,984"/><path d="M444,976 L437,1006"/><path d="M444,976 L462,1001"/></g>
           <text x="30" y="1032" font-family="Arial" font-size="28" font-weight="bold" fill="#000">INDIRECT</text>
           <g font-family="Arial" font-size="28" fill="#000">
-            <text x="498" y="196">PD : <tspan data-f="pd">830</tspan>'</text>
-            <text x="498" y="262">APEX : <tspan data-f="apex">1130</tspan>'</text>
-            <text x="498" y="328">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4000</tspan>'</text>
+            <!-- MSL for all three to match the direct card and Z-Sled; see note there. -->
+            <text x="498" y="196">PD : <tspan data-f="pdMsl">830</tspan>' MSL</text>
+            <text x="498" y="262">APEX : <tspan data-f="apexMsl">1130</tspan>' MSL</text>
+            <text x="498" y="328">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4000</tspan>' MSL</text>
             <text x="498" y="914"><tspan data-f="runinHdg">360</tspan>&#176;</text>
             <text x="498" y="950"><tspan data-f="ipNm">5.0</tspan> NM</text>
             <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text></g>
@@ -630,8 +641,8 @@
         <li style="margin-bottom:5px"><b>Approach Course / Timing</b> — the run-in heading plus the time from the ACTION point to pickle (in seconds).</li>
         <li style="margin-bottom:5px"><b>Action Point Distance from Target</b> — range ACTION → target, in NM (measured along the run-in).</li>
         <li style="margin-bottom:5px"><b>Release Altitude</b> — altitude MSL at pickle (PICKLE value in the data block).</li>
-        <li style="margin-bottom:5px"><b>APEX Altitude</b> — altitude at the top of the pullover arc (highest point of the pop trajectory).</li>
-        <li style="margin-bottom:5px"><b>Pull Down Point (PDP) Altitude</b> — altitude at the PDP, where the dive is established (PD value in the data block).</li>
+        <li style="margin-bottom:5px"><b>APEX Altitude</b> — altitude MSL at the top of the pullover arc (highest point of the pop trajectory).</li>
+        <li style="margin-bottom:5px"><b>Pull Down Point (PDP) Altitude</b> — altitude MSL at the PDP, where the dive is established (PD value in the data block). The side-profile card also shows AGL values at each waypoint alongside the MSL values.</li>
         <li style="margin-bottom:5px"><b>Target Elevation</b> — MSL elevation of the target.</li>
       </ol>
     </div>
@@ -1243,6 +1254,16 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // the max-height rule on Z-SLED / POP-UP SVGs equalises their heights.
     var sideEl=document.querySelector('.side');
     if(sideEl) sideEl.classList.toggle('side-solo', !popActive);
+    // Ghost (grey out) download/pop-out buttons that only make sense when a
+    // pop-up card is visible. The handlers still fire the "only available for
+    // pop-up entries" alert if the user clicks through, which preserves the
+    // explanation the alert gave before we added the greying.
+    var popGhost=!popActive;
+    [['dlPopBtn',popGhost],['popoutPopupBtn',popGhost],
+     ['dlSideBtn',popGhost],['sidePopBtn',popGhost]].forEach(function(p){
+      var el=document.getElementById(p[0]);
+      if(el) el.classList.toggle('ghosted', p[1]);
+    });
   }
   entrySel.addEventListener('change',syncEntry); if(offDirSel){offDirSel.addEventListener('change',syncEntry);} syncEntry();
   diveSel.addEventListener('change',function(){setSEMdefault(); syncEntry();});
