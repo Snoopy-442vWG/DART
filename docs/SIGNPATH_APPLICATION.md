@@ -1,5 +1,15 @@
 # SignPath.io Open-Source Code Signing Application — DART
 
+> **DORMANT — not currently submitted.** DART is shipping unsigned for
+> v1.0.x and testers have been installing fine through SmartScreen's
+> "Run anyway" click-through. This draft is kept on disk so that *if*
+> SmartScreen friction becomes a real problem for the user base later
+> (or if we just decide the ergonomics are worth the setup cost), the
+> work is already done and the application can be submitted in a few
+> minutes. See `ROADMAP.md` under "v1.0.2+ — Code signing via
+> SignPath.io" for the decision and the `.github/workflows/release.yml`
+> header for how to activate the pipeline when the time comes.
+
 Draft text for the SignPath application form at
 <https://signpath.io/open-source>. Copy the relevant fields into the form
 when applying. SignPath approval typically takes 1-2 weeks.

@@ -1,9 +1,17 @@
 # DART GitHub Actions workflows
 
-## `release.yml` — the release pipeline
+## `release.yml` — the release pipeline (DORMANT)
 
-Fires on a tag push matching `v*` (e.g. `v1.0.2`, `v1.1.0`). On every
-run it:
+> **Not active.** DART ships via the manual flow in
+> `BUILD_AND_PUBLISH_DART.md`. This workflow is checked in as a
+> ready-to-go pipeline we can turn on later if SmartScreen friction
+> becomes a real problem for the user base. The trigger is set to
+> `workflow_dispatch:` only, so tag pushes do not fire it. See
+> `ROADMAP.md` under "Code signing via SignPath.io" for the decision
+> and the activation checklist.
+
+When active, the workflow fires on a tag push matching `v*` (e.g.
+`v1.0.2`, `v1.1.0`). On every run it:
 
 1. Validates the tag is `vX.Y.Z` semver.
 2. Checks the version in `DART/DART.csproj`, `installer/DART.iss` and

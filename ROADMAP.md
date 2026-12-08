@@ -80,15 +80,39 @@ when the release is cut.
 
 ## From Paul / other sources
 
-### v1.0.2+ — Code signing via SignPath.io (in progress)
+### Code signing via SignPath.io (dormant -- parked, not scheduled)
 
-**Status (2026-12-08):** workflow + application draft committed on `main`.
-Awaiting Paul to submit the SignPath OSS application, SignPath approval
-(1-2 weeks), and SignPath portal setup. Once secrets are configured in
-GitHub, the next `vX.Y.Z` tag ships signed automatically.
+**Status (2026-12-08):** infrastructure ready, deliberately not activated.
+Workflow is checked in at `.github/workflows/release.yml` with a
+`workflow_dispatch`-only trigger so it does not fire on tag pushes.
+Application draft is at `docs/SIGNPATH_APPLICATION.md`. Both carry
+"DORMANT" headers explaining the current state.
 
-**Decision (2026-12-08):** v1.0.1 ships unsigned. Code signing comes in for
-v1.0.2 and every release after.
+**Decision (2026-12-08):** DART ships unsigned for v1.0.x, with the
+"Run anyway" click-through documented in the tester comms. Rationale:
+
+- v1.0.0 and v1.0.1 both shipped unsigned; testers have been installing
+  fine. SmartScreen is a one-click annoyance, not a blocker.
+- DART's user base (small, motivated A-10 DCS community) is seeking the
+  tool out; they are not drive-by downloads where SmartScreen actually
+  deters.
+- CI-gated releases add a failure surface during a phase where we want
+  to iterate fast on tester feedback.
+- SignPath OSS approval has a 1-2 week wall-clock lag.
+- The infrastructure cost (debug the YAML when it breaks, maintain the
+  SignPath project + token, keep three files in version sync so the
+  sanity-check does not fail) exceeds the current payoff.
+
+Revisit if: DART's user base grows past the SmartScreen-friction
+threshold (hundreds of installs per release), or testers start reporting
+that the warning is actually blocking adoption rather than just being
+annoying.
+
+When revisited, the flip-to-active work is: submit the application
+(`docs/SIGNPATH_APPLICATION.md`), portal setup after SignPath approves,
+set 1 secret + 3 variables in GitHub repo settings, change the workflow
+trigger from `workflow_dispatch:` to `push: tags: ['v*']`. All
+documented in the workflow file's header comment.
 
 Context: a fresh install of `DART Installer.exe` triggers Windows SmartScreen's
 "Windows protected your PC" warning because the file is unsigned and has no
@@ -107,46 +131,35 @@ at github.com/Snoopy-442vWG/DART, non-commercial hobby project. SignPath
 signs with their own EV cert and provides a signing API that plugs into
 GitHub Actions.
 
-Work to do:
+Already done and parked (ready for a future reactivation):
 
-1. [x] **Draft the SignPath application text.** Committed as
-   `docs/SIGNPATH_APPLICATION.md` — copy into the signpath.io/open-source
-   form when ready.
+- [x] SignPath OSS application text drafted in
+      `docs/SIGNPATH_APPLICATION.md`.
+- [x] GitHub Actions release pipeline drafted in
+      `.github/workflows/release.yml` (tag-validation, dotnet build,
+      ISCC compile, SignPath submission, signed-release publish).
+      Currently `workflow_dispatch`-only so it does not fire on tag
+      pushes.
+- [x] `.github/workflows/README.md` with the required secrets /
+      variables and the activation checklist.
 
-2. [x] **GitHub Actions workflow.** Committed as
-   `.github/workflows/release.yml` with a brief overview in
-   `.github/workflows/README.md`. Triggers on a `vX.Y.Z` tag push:
-   validates versions match the tag, builds DART, compiles the Inno
-   Setup installer, submits it to SignPath, waits for the signed
-   artifact, creates the GitHub Release with the signed installer
-   attached, and auto-populates the release body from the matching
-   CHANGELOG section.
+What would need to happen to activate signing later:
 
-3. [x] **Update `BUILD_AND_PUBLISH_DART.md`.** PART 3 now carries an
-   "AUTOMATIC in v1.0.2+" note at the top pointing to PART 5. PART 5
-   rewritten for the tag-push flow (bump versions in three files,
-   commit, tag, push, watch the Actions run). New PART 6 walks through
-   the one-time SignPath application + portal setup + GitHub secrets.
-
-4. [ ] **Paul: submit the SignPath application** at
-   signpath.io/open-source using the draft text. Approval 1-2 weeks.
-
-5. [ ] **Paul: SignPath portal setup after approval** — create the
-   DART project, create a `release-signing` policy, link the GitHub
-   repo, generate an API token. All documented in PART 6 of the
-   build guide.
-
-6. [ ] **Paul: set the four GitHub secrets/variables** (SIGNPATH_API_TOKEN
-   secret; SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG /
-   SIGNPATH_SIGNING_POLICY variables). Also documented in PART 6.
-
-7. [ ] **Test with `v1.0.2-test1` tag** once everything is wired. Delete
-   the test release and tag before the real `v1.0.2`.
-
-8. [ ] **Add a "First-time install" note to the tester message** once the
-   first signed release is out, so users expect the no-warning install
-   and know it is intentional (not the installer being replaced with
-   something dodgy).
+- [ ] Submit `docs/SIGNPATH_APPLICATION.md` to signpath.io/open-source.
+- [ ] After SignPath approves, set up the DART project + signing policy
+      in the SignPath portal, link the GitHub repo, generate an API
+      token.
+- [ ] In this repo on github.com: set `SIGNPATH_API_TOKEN` (secret),
+      `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and
+      `SIGNPATH_SIGNING_POLICY` (variables).
+- [ ] Flip the workflow trigger from `workflow_dispatch:` to
+      `push: tags: ['v*']` (one-line edit in
+      `.github/workflows/release.yml`).
+- [ ] Push a `vX.Y.Z-test1` tag end-to-end.
+- [ ] Rewrite PARTs 3, 5 of `BUILD_AND_PUBLISH_DART.md` for the new
+      automated flow, add a PART 6 for the SignPath/portal setup.
+- [ ] Note in the next release's tester comms that the installer is
+      now signed and SmartScreen should not appear.
 
 (Add new items here as they come up.)
 

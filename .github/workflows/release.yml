@@ -1,12 +1,36 @@
 # DART release pipeline: build + sign + publish.
 #
-# Trigger: pushing a tag like v1.0.2 (semver with a leading "v") to this
-# repository. The tag's version must match the version embedded in
-# DART/DART.csproj, installer/DART.iss, and DART/Resources/index.html;
-# a mismatch fails the build at the "version sanity check" step rather
-# than shipping a mislabelled release.
+# ============================================================================
+# DORMANT -- NOT WIRED UP FOR AUTOMATIC RELEASE.
 #
-# Flow:
+# DART ships via the manual flow in BUILD_AND_PUBLISH_DART.md (local VS
+# build + ISCC compile + drag-and-drop to the GitHub Releases page).
+# This workflow is checked in as a ready-to-go pipeline we can activate
+# later if SmartScreen friction becomes a real problem for the user
+# base, but we're not using it right now because:
+#
+#   - DART's user base (small, motivated A-10 DCS community) has been
+#     installing fine over v1.0.0 and v1.0.1's SmartScreen "Run anyway"
+#     click-through.
+#   - Gating releases through CI adds a failure surface (SignPath
+#     outage, GitHub Actions down, YAML drift) during a phase where
+#     we're iterating fast on tester feedback.
+#   - SignPath OSS approval takes 1-2 weeks of wall-clock time.
+#
+# The workflow is triggered only by `workflow_dispatch` (manual run from
+# the GitHub Actions UI), NOT by tag pushes, so tagging a new version
+# does nothing here. To activate signed releases later:
+#
+#   1. Submit docs/SIGNPATH_APPLICATION.md to signpath.io/open-source.
+#   2. After approval, set SIGNPATH_API_TOKEN secret and the three
+#      SIGNPATH_* variables in repo Settings -> Secrets and variables.
+#   3. Flip the `on:` block below from `workflow_dispatch:` back to
+#      `push: tags: ['v*']`.
+#   4. Push a `v1.0.N-test1` tag and watch the Actions run.
+#
+# ============================================================================
+#
+# Flow (when active):
 #   1. Build DART (.NET 8 publish to bin/x64/Release/net8.0-windows).
 #   2. Compile the Inno Setup installer -> installer/output/DART Installer.exe.
 #   3. Upload the unsigned installer as a workflow artifact.
@@ -14,10 +38,10 @@
 #      returns the signed installer.
 #   5. Create a GitHub Release for the tag and attach the signed installer.
 #
-# Required repository secrets:
+# Required (when active) repository secrets:
 #   SIGNPATH_API_TOKEN      -- API token minted in the SignPath portal,
 #                              scoped to the DART project.
-# Required repository variables:
+# Required (when active) repository variables:
 #   SIGNPATH_ORGANIZATION_ID -- the SignPath organisation ID that owns
 #                               the DART project.
 #   SIGNPATH_PROJECT_SLUG    -- the project slug in SignPath (usually
@@ -30,10 +54,15 @@
 
 name: Release
 
+# DORMANT: manual trigger only (see header). Flip to `push: tags: ['v*']`
+# to activate automatic signed releases once SignPath is set up.
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (e.g. v1.0.2). Must already exist and have matching versions in csproj / iss / html."
+        required: true
+        type: string
 
 permissions:
   id-token: write    # SignPath OIDC trust
@@ -48,19 +77,24 @@ jobs:
       - name: Checkout at tag
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1   # tag content only; CHANGELOG parsing below walks the tree too
+          # On a push-tag trigger this is the tag ref; on a workflow_dispatch
+          # the user supplies the tag as an input. Either way we check out
+          # the tag's tree so the build is from the exact released code.
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          fetch-depth: 1
 
       - name: Extract version from tag
         id: tag
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = "${{ github.event.inputs.tag || github.ref_name }}"
           if ($tag -notmatch '^v([0-9]+\.[0-9]+\.[0-9]+)$') {
             Write-Error "Tag '$tag' is not a vX.Y.Z semver tag. Aborting."
             exit 1
           }
           $version = $tag.Substring(1)
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           Write-Host "Release version: $version"
 
       - name: Version sanity check (csproj / iss / html must match tag)
@@ -194,7 +228,7 @@ jobs:
       - name: Create / update GitHub Release and attach the signed installer
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.tag.outputs.tag }}
           name: "DART ${{ steps.tag.outputs.version }}"
           body_path: ${{ steps.notes.outputs.body_path }}
           draft: false
