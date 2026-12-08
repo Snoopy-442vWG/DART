@@ -304,6 +304,18 @@ If something fails, see the Troubleshooting section at the end.
 
 ## PART 3 — Publish the GitHub release
 
+> **v1.0.2+: this part is now AUTOMATIC.** Once SignPath code-signing is
+> live, pushing a `vX.Y.Z` tag (see PART 5 step 4) runs
+> `.github/workflows/release.yml`, which builds DART, compiles the
+> installer with Inno Setup, submits it to SignPath for an EV signature,
+> and creates the GitHub Release with the signed `DART Installer.exe`
+> attached — no manual drag-and-drop. Skip this whole part and read
+> PART 5 instead.
+>
+> The manual procedure below still works for v1.0.1 (unsigned) and as a
+> fallback if the Actions workflow is unavailable (SignPath outage, API
+> token expired, etc.).
+
 The repository (`Snoopy-442vWG/DART`) and the `442-vWG-1.0.0` branch are
 already on GitHub. Your `DART Installer.exe` from PART 2 is the only new
 artifact that needs to get published.
@@ -379,12 +391,20 @@ mentioned one; it was dropped in favour of this live GitHub check.)
 
 ---
 
-## PART 5 — Releasing version 1.0.2, 1.0.3, etc.
+## PART 5 — Releasing version 1.0.2, 1.0.3, etc. (with signing)
 
 Each new release repeats a short cycle. Everything stays on the
-`442-vWG-1.0.0` release branch; only the tag changes.
+`442-vWG-1.0.0` release branch; only the tag changes. Once SignPath is
+set up (see PART 6), the build-and-publish half of this cycle is
+automatic — all you do is bump versions, commit, tag, push.
 
-1. **Bump the version** in TWO files (both are in your clone):
+**One-time, before your first signed release:** complete PART 6
+(SignPath setup). You only do that once. After that, every subsequent
+`vX.Y.Z` tag just works.
+
+### The release cycle
+
+1. **Bump the version in THREE files** (all are in your clone):
 
    **a. `DART\DART.csproj`** — change the three `<Version>` /
    `<FileVersion>` / `<AssemblyVersion>` lines (e.g. `1.0.1` → `1.0.2`).
@@ -395,36 +415,138 @@ Each new release repeats a short cycle. Everything stays on the
    treat the new version as a separate product and leave the old one
    behind.
 
-2. **Update the UI version** in `DART\Resources\index.html`. Search for
-   `DART_VERSION='` (near the top of the second `<script>` block) and
-   change the value (e.g. `'1.0.1'` → `'1.0.2'`). This one line drives
-   the upper-right version chip, the ABOUT dialog header, and the
-   ABOUT dialog build line — JavaScript populates all three on page
-   load. DO NOT change any other `v1.0.1` text you find in the HTML
-   (the fallback placeholders don't need editing).
+   **c. `DART\Resources\index.html`** — search for `DART_VERSION='`
+   (near the top of the second `<script>` block) and change the value
+   (e.g. `'1.0.1'` → `'1.0.2'`). This one line drives the upper-right
+   version chip, the ABOUT dialog header, and the ABOUT dialog build
+   line — JavaScript populates all three on page load. DO NOT change
+   any other `v1.0.1` text you find in the HTML (the fallback
+   placeholders don't need editing).
 
-3. **Add a new CHANGELOG entry** at the top of `CHANGELOG.md`:
+   The GitHub Actions workflow fails the build if these three don't
+   match the tag, so a typo here will stop the release early instead
+   of shipping a mislabelled binary.
+
+2. **Add a new CHANGELOG entry** at the top of `CHANGELOG.md`:
    `## v1.0.2 — YYYY-MM-DD` followed by a bullet list of what changed.
    Leave the existing v1.0.1 and v1.0.0 sections below it untouched.
+   The workflow extracts this section verbatim as the GitHub Release
+   body.
 
-4. **Build DART**: VS → **Build → Clean Solution** → **Build → Rebuild
-   Solution**. Confirm `1 succeeded, 0 failed`.
+3. **(Recommended) Smoke-test locally** by rebuilding in Visual Studio
+   as in PART 1 and running the installer once as in PART 2. This
+   catches any build break or basic UI regression before the tag goes
+   out.
 
-5. **Compile the installer**: open `installer\DART.iss` in the Inno
-   Setup Compiler → **F9**. Confirm `Successful compile`.
+4. **Commit everything** in GitHub Desktop (summary: `Bump to 1.0.2`)
+   and push to `442-vWG-1.0.0`.
 
-6. **Test the fresh `DART Installer.exe`** from `installer\output\`:
-   install it, confirm the version strings and desktop icon.
+5. **Tag the release and push the tag.** In GitHub Desktop: top menu
+   **Repository → Create Tag…** → enter `v1.0.2` → Create. Then
+   **Repository → Push**. Or from a terminal in your clone:
+   ```
+   git checkout 442-vWG-1.0.0
+   git pull
+   git tag -a v1.0.2 -m "DART v1.0.2"
+   git push origin v1.0.2
+   ```
 
-7. **Commit everything** in GitHub Desktop (summary: `Bump to 1.0.2`),
-   push.
+6. **Watch the workflow run.** Open
+   <https://github.com/Snoopy-442vWG/DART/actions> and click the run
+   that just started (named "Release"). It takes ~4-6 minutes end to
+   end:
+   - Version sanity check
+   - .NET build
+   - Inno Setup compile
+   - Upload unsigned installer
+   - Submit to SignPath for signing
+   - SignPath returns the signed `DART Installer.exe`
+   - GitHub Release created with the signed `.exe` attached
 
-8. **Draft a new GitHub release** → tag `v1.0.2` → target
-   **442-vWG-1.0.0** → title `DART 1.0.2` → paste the new CHANGELOG
-   section → attach the new `DART Installer.exe` → **Publish release**.
-   The in-app update checker will pick up the new tag within a minute
-   and show every v1.0.1 user the yellow "Update available" link on
-   their next launch.
+   On success, a new Release appears on
+   <https://github.com/Snoopy-442vWG/DART/releases> with the signed
+   installer attached. The in-app update checker picks up the new tag
+   within a minute and shows every v1.0.1+ user the yellow "Update
+   available" link on their next launch.
+
+7. **If the workflow fails**, the Actions UI shows which step. The
+   most common failure modes:
+   - **Version mismatch** → one of the three files (step 1) is out of
+     sync with the tag. Fix the file, commit, delete the local and
+     remote tag, retag. (Deleting a tag: `git tag -d v1.0.2` locally,
+     `git push origin :refs/tags/v1.0.2` on remote.)
+   - **SignPath API token invalid / expired** → regenerate in the
+     SignPath portal and update the `SIGNPATH_API_TOKEN` secret in
+     GitHub Settings → Secrets.
+   - **Signing policy mismatch** → the `SIGNPATH_SIGNING_POLICY`
+     variable doesn't match a policy in the DART project on SignPath.
+     Check the SignPath portal for the policy slug.
+
+   After fixing, re-push the tag to re-run the workflow (`git tag -d
+   v1.0.2 && git push origin :refs/tags/v1.0.2 && git tag -a v1.0.2
+   -m "DART v1.0.2" && git push origin v1.0.2`). The old failed run
+   stays in the Actions history for reference.
+
+---
+
+## PART 6 — One-time SignPath setup for signed releases
+
+Done once, before your first signed release. Covers applying to
+SignPath's open-source programme, wiring their service into this repo,
+and setting the GitHub secrets the workflow expects.
+
+### 6A. Apply to SignPath's OSS programme
+
+1. Open `docs/SIGNPATH_APPLICATION.md` in your clone. It is already
+   drafted for DART — project name, description, licence, why signing
+   matters, release process, EV-cert rationale.
+2. Go to <https://signpath.io/open-source> and fill in the application
+   form, copying from the drafted file.
+3. Submit. Approval typically takes 1-2 weeks; SignPath may ask follow
+   up questions by email.
+
+### 6B. SignPath portal setup (after approval)
+
+When SignPath approves, they will create an organisation for you and
+walk you through:
+
+1. **Creating the DART project.** Note the **project slug** (usually
+   `dart`) — the workflow passes this as `SIGNPATH_PROJECT_SLUG`.
+2. **Creating a signing policy** (usually `release-signing`). Note
+   the policy slug — the workflow passes this as
+   `SIGNPATH_SIGNING_POLICY`.
+3. **Linking the GitHub repository.** SignPath needs a trust policy
+   that references this repo (`Snoopy-442vWG/DART`) and workflow file
+   (`.github/workflows/release.yml`). They provide the setup UI; just
+   point it at this repo.
+4. **Generating an API token.** Under User → API tokens, create a
+   token scoped to the DART project. Copy it — you won't see it again.
+
+### 6C. Configure the GitHub secrets and variables
+
+In this repo on github.com:
+
+1. **Settings → Secrets and variables → Actions → New repository secret**:
+   - Name: `SIGNPATH_API_TOKEN`
+   - Value: the API token from step 6B.4.
+2. **Settings → Secrets and variables → Actions → Variables tab →
+   New repository variable** (three of them):
+   - Name: `SIGNPATH_ORGANIZATION_ID` — Value: your SignPath org UUID
+     from the portal.
+   - Name: `SIGNPATH_PROJECT_SLUG` — Value: the project slug
+     (usually `dart`).
+   - Name: `SIGNPATH_SIGNING_POLICY` — Value: the policy slug
+     (usually `release-signing`).
+
+### 6D. Test it
+
+Push a test tag (e.g. `v1.0.2-test1`) and watch the Actions run. On
+success, delete the test release and test tag before proceeding with
+the real `v1.0.2`.
+
+Once everything checks out, the rest of DART's life is just PART 5
+(bump versions, commit, tag, push) — SignPath and GitHub Actions
+handle the rest.
 
 ---
 

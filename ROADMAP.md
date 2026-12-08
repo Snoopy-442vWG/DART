@@ -80,7 +80,12 @@ when the release is cut.
 
 ## From Paul / other sources
 
-### v1.0.2+ — Code signing via SignPath.io
+### v1.0.2+ — Code signing via SignPath.io (in progress)
+
+**Status (2026-12-08):** workflow + application draft committed on `main`.
+Awaiting Paul to submit the SignPath OSS application, SignPath approval
+(1-2 weeks), and SignPath portal setup. Once secrets are configured in
+GitHub, the next `vX.Y.Z` tag ships signed automatically.
 
 **Decision (2026-12-08):** v1.0.1 ships unsigned. Code signing comes in for
 v1.0.2 and every release after.
@@ -104,42 +109,44 @@ GitHub Actions.
 
 Work to do:
 
-1. **Apply to SignPath** at signpath.io/open-source. Approval typically takes
-   1-2 weeks. Needs a short write-up of the project (what DART does, who the
-   442 vWG is, why pilots need a signed installer) and confirmation of the
-   licence + repo URL. Paul does this when he wants to kick it off; the
-   checklist agent can draft the application text on request.
+1. [x] **Draft the SignPath application text.** Committed as
+   `docs/SIGNPATH_APPLICATION.md` — copy into the signpath.io/open-source
+   form when ready.
 
-2. **Convert the manual Inno Setup compile into a GitHub Actions workflow.**
-   Current PART 2 of `BUILD_AND_PUBLISH_DART.md` has the user double-click
-   `installer\DART.iss` and press F9. For signing to be in the loop, the
-   build has to run on a GitHub-hosted runner (so the SignPath integration
-   can pick up the unsigned exe from the workflow's artifact store, sign
-   it, and push the signed exe back into the release). The workflow:
+2. [x] **GitHub Actions workflow.** Committed as
+   `.github/workflows/release.yml` with a brief overview in
+   `.github/workflows/README.md`. Triggers on a `vX.Y.Z` tag push:
+   validates versions match the tag, builds DART, compiles the Inno
+   Setup installer, submits it to SignPath, waits for the signed
+   artifact, creates the GitHub Release with the signed installer
+   attached, and auto-populates the release body from the matching
+   CHANGELOG section.
 
-   - Triggered by pushing a tag like `v1.0.2`
-   - Builds `DART.exe` (`dotnet publish -c Release -r win-x64 --self-contained false`)
-   - Runs the Inno Setup compiler against `installer\DART.iss` (there is an
-     Inno Setup GitHub Action available)
-   - Uploads the unsigned installer as a workflow artifact
-   - SignPath picks up the artifact, signs it, and uploads the signed exe
-     as a release asset on the triggering tag
+3. [x] **Update `BUILD_AND_PUBLISH_DART.md`.** PART 3 now carries an
+   "AUTOMATIC in v1.0.2+" note at the top pointing to PART 5. PART 5
+   rewritten for the tag-push flow (bump versions in three files,
+   commit, tag, push, watch the Actions run). New PART 6 walks through
+   the one-time SignPath application + portal setup + GitHub secrets.
 
-   Net change for Paul once set up: push a tag, wait a few minutes, the
-   signed `DART Installer.exe` lands on the release page automatically.
-   No more local VS + Inno Setup compile for releases. (Local builds still
-   work for day-to-day development; they just won't be signed.)
+4. [ ] **Paul: submit the SignPath application** at
+   signpath.io/open-source using the draft text. Approval 1-2 weeks.
 
-3. **Update `BUILD_AND_PUBLISH_DART.md`** to document the new workflow. PART
-   1 (local build for testing) stays as-is. PART 2 (installer compile) is
-   replaced by "push a tag; the signed installer lands on the release page".
-   PART 3 (publish) collapses into a verify-step. PART 5 (release cycle)
-   simplifies to: bump version strings, commit, tag, push.
+5. [ ] **Paul: SignPath portal setup after approval** — create the
+   DART project, create a `release-signing` policy, link the GitHub
+   repo, generate an API token. All documented in PART 6 of the
+   build guide.
 
-4. **Add a "First-time install" note to the tester message** once the first
-   signed release is out, so users expect the no-warning install and know
-   it is intentional (not the installer being replaced with something
-   dodgy).
+6. [ ] **Paul: set the four GitHub secrets/variables** (SIGNPATH_API_TOKEN
+   secret; SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG /
+   SIGNPATH_SIGNING_POLICY variables). Also documented in PART 6.
+
+7. [ ] **Test with `v1.0.2-test1` tag** once everything is wired. Delete
+   the test release and tag before the real `v1.0.2`.
+
+8. [ ] **Add a "First-time install" note to the tester message** once the
+   first signed release is out, so users expect the no-warning install
+   and know it is intentional (not the installer being replaced with
+   something dodgy).
 
 (Add new items here as they come up.)
 
