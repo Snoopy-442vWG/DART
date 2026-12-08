@@ -128,8 +128,16 @@
   .ocnote{font-size:11px;color:#333;margin-top:8px;line-height:1.5}
   .foot{font-size:10.5px;color:#555;padding:6px 12px;border-top:1px solid var(--line);background:#cacaca;margin-top:12px}
   .wmark{position:relative}
-  .wmark .wm{position:absolute;top:16px;left:50%;transform:translateX(-50%);
-    width:575px;max-width:88%;height:auto;opacity:.09;pointer-events:none;
+  /* Watermark sits inside .form (left pane) and is absolutely positioned
+     relative to it. Vertically placed around the DELIVERY PARAMETERS +
+     output-boxes band (below WEAPON CONFIGURATION) so it reads as a backdrop
+     to the busy part of the form rather than hiding behind the top header.
+     62% / translate(-50%, -50%) puts the watermark's centre about 62% of
+     the way down the .form column, which lands between the two output-box
+     rows at the default 1480x980 window size -- comfortably below the
+     WEAPON CONFIGURATION header and comfortably above the pane's bottom. */
+  .wmark .wm{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);
+    width:400px;max-width:75%;height:auto;opacity:.09;pointer-events:none;
     user-select:none;z-index:6}
   .wmark-unused::before{content:'';background:url('data:image/png;base64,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') center/contain no-repeat}
   /* saved-profiles review modal */
