@@ -22,6 +22,25 @@ namespace DART
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
+            // Clamp the window to the monitor's working area so the title bar
+            // is never pushed behind the taskbar (reported by the 442 vWG tester
+            // on a 1366x768 laptop: our XAML Height=980 / Width=1480 is bigger
+            // than that screen, so CenterScreen left the title bar inaccessible
+            // and the whole app undraggable). SystemParameters.WorkArea excludes
+            // the taskbar on whichever edge the user has placed it. We use at
+            // most 96% of each dimension so the resize chrome shows through.
+            var work = SystemParameters.WorkArea;
+            var capW = Math.Floor(work.Width * 0.96);
+            var capH = Math.Floor(work.Height * 0.96);
+            if (Width > capW) Width = capW;
+            if (Height > capH) Height = capH;
+            // Nudge back inside the work area in case a prior position stuck
+            // the window off-screen (multi-monitor unplug, resolution change).
+            if (Left < work.Left) Left = work.Left;
+            if (Top < work.Top) Top = work.Top;
+            if (Left + Width > work.Right) Left = Math.Max(work.Left, work.Right - Width);
+            if (Top + Height > work.Bottom) Top = Math.Max(work.Top, work.Bottom - Height);
+
             try
             {
                 var userDataFolder = Path.Combine(
