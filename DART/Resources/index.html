@@ -63,15 +63,30 @@
   .b{color:var(--blue);font-weight:bold;font-size:14px}
   .u{color:var(--lbl);font-size:11px;font-weight:bold}
   .oc{flex:1 1 250px;min-width:244px}
-  /* Z-SLED stands alone when the pop-up and side-profile diagrams are hidden
-     (BOX PATTERN / STRAIGHT-IN entry, or a type where POP isn't valid). The SVG's
-     natural viewBox is 620 x 840 (aspect ~0.74). In the default 1480 x 980 window
-     the right pane has roughly 820 px of vertical room after the title bar / tools
-     bar / callout / padding, and the Z-SLED card needs the SVG + a ~25 px header +
-     a ~40 px "Pop-out diagram" button underneath -- so the SVG can be at most ~755
-     px tall, which at the natural aspect means width <= ~555 px. Cap at 540 px so
-     the whole Z-SLED card including the Pop-out button fits without scrolling. */
-  #zSledOc{max-width:540px}
+
+  /* FAQ + Pop-out buttons sit inline with the diagram's h4 ledge header,
+     to the right of the title. The .ocbtn class normalises their size. */
+  .oc .ocbtn{width:auto;padding:0 8px;font-size:10px;font-weight:bold;cursor:pointer;
+    margin-left:4px;height:20px;display:inline-flex;align-items:center;justify-content:center;
+    vertical-align:top}
+
+  /* SIDE PROFILE always wraps to its own row below Z-SLED + POP-UP (per the
+     v1.0.1 right-pane layout). */
+  #sideProfileOc{flex-basis:100%;min-width:100%}
+
+  /* When no POP entry is selected (BOX PATTERN / STRAIGHT-IN, or a type where
+     POP isn't valid), the Z-SLED is the only diagram visible. syncEntry adds
+     the .side-solo class to the .side container in that case; here we cap the
+     Z-SLED container so its SVG + the Pop-out button underneath fit in the
+     default 1480 x 980 window without vertical scrolling. */
+  .side.side-solo #zSledOc{max-width:540px}
+
+  /* When both Z-SLED and POP-UP are visible (DIRECT POP / INDIRECT POP entry
+     on a POP-valid type), JS equalises the two SVG heights so the pair look
+     balanced side-by-side. The max-height cap keeps the row from pushing the
+     SIDE PROFILE row (which wraps below) off-screen. */
+  .side:not(.side-solo) #zSledOc svg.card,
+  .side:not(.side-solo) #popupOc svg.card{max-height:400px;max-width:100%;display:block;margin:0 auto}
   .oc h4{margin:0 0 6px;background:#000;color:#fff;font-size:11px;letter-spacing:1px;
     display:inline-block;padding:3px 18px 4px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
   .card{background:#fff;border:1px solid #000;width:100%;display:block}
@@ -233,7 +248,7 @@
 
     <div class="side">
       <!-- Z-SLED -->
-      <div class="oc" id="zSledOc"><h4>Z-SLED</h4><span class="wbtn" id="faqZSledBtn" title="Z-Sled diagram definitions" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;vertical-align:top;margin-left:4px;cursor:pointer">Z-SLED DIAGRAM DEFINITIONS</span>
+      <div class="oc" id="zSledOc"><h4>Z-SLED</h4><span class="wbtn ocbtn" id="faqZSledBtn" title="Z-Sled diagram definitions">Z-SLED FAQ</span><span class="wbtn ocbtn" id="popoutZSledBtn" title="Open Z-sled in a new window">Pop-out</span>
         <svg class="card" viewBox="0 0 620 840" xmlns="http://www.w3.org/2000/svg" aria-label="Z-sled BDU-33 B2 15LD2">
           <rect width="620" height="840" fill="#fff"/>
           <rect id="sledTitleBg" x="7" y="5" width="606" height="54" fill="#cfe8ff"/>
@@ -280,11 +295,10 @@
             <text data-f="ipp" x="300" y="828" font-weight="bold" text-anchor="middle">106</text>
             <text x="366" y="828">XW:</text><text data-f="xwFt" x="545" y="828" font-weight="bold" text-anchor="middle">15</text></g>
         </svg>
-        <div class="exp"><button class="btn">Pop-out diagram</button></div>
       </div>
 
       <!-- POP-UP DIAGRAM -->
-      <div class="oc"><h4>POP-UP DIAGRAM</h4><span class="wbtn" id="faqPopupBtn" title="Pop-up diagram definitions" style="width:auto;padding:0 8px;font-size:10px;font-weight:bold;vertical-align:top;margin-left:4px;cursor:pointer">POP-UP DIAGRAM DEFINITIONS</span>
+      <div class="oc" id="popupOc"><h4>POP-UP DIAGRAM</h4><span class="wbtn ocbtn" id="faqPopupBtn" title="Pop-up diagram definitions">POP-UP FAQ</span><span class="wbtn ocbtn" id="popoutPopupBtn" title="Open pop-up diagram in a new window">Pop-out</span>
         <svg class="card card-direct" viewBox="0 0 835 1061" xmlns="http://www.w3.org/2000/svg" aria-label="Direct pop-up pattern (plan view)">
           <rect width="835" height="1061" fill="#fff"/>
           <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#000" data-f="popTitle">15&#176; LAHD</text>
@@ -382,11 +396,10 @@
             <text x="498" y="950"><tspan data-f="ipNm">5.0</tspan> NM</text>
             <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text></g>
         </svg>
-        <div class="exp"><button class="btn">Pop-out diagram</button></div>
       </div>
 
       <!-- SIDE PROFILE (indirect pop) -->
-      <div class="oc" id="sideProfileOc" style="display:none"><h4>SIDE PROFILE</h4>
+      <div class="oc" id="sideProfileOc" style="display:none"><h4>SIDE PROFILE</h4><span class="wbtn ocbtn" id="sidePopBtn" title="Open side profile in a new window">Pop-out</span>
         <svg class="card card-side" viewBox="0 0 3600 1240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Pop-up side profile (indirect)">
           <!-- ============================================================================= -->
           <!-- Base diagram image: the unlabeled side profile supplied by the user. All the  -->
@@ -497,7 +510,6 @@
           <!-- Redraw the outer border on top of everything so the top-left corner stays continuous after the title white-out. -->
           <rect x="6" y="6" width="3588" height="1228" fill="none" stroke="#000" stroke-width="4"/>
         </svg>
-        <div class="exp"><button class="btn" id="sidePopBtn">Pop-out diagram</button></div>
       </div>
     </div><!-- /side -->
   </div><!-- /body -->
@@ -528,7 +540,7 @@
 
 <div class="ovl" id="faqZSledOvl">
   <div class="modal" style="width:min(1000px,96vw);max-height:92vh">
-    <div class="mtitle"><span class="mk">Z-Sled Diagram Definitions</span><span class="wbtn" id="faqZSledClose">✕</span></div>
+    <div class="mtitle"><span class="mk">Z-Sled FAQ</span><span class="wbtn" id="faqZSledClose">✕</span></div>
     <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
       <div style="text-align:center;margin-bottom:12px">
         <img src="zsled_ref.png" alt="Weapon Z-Sled reference" style="max-width:100%;height:auto;border:1px solid #000">
@@ -566,7 +578,7 @@
 
 <div class="ovl" id="faqPopupOvl">
   <div class="modal" style="width:min(1000px,96vw);max-height:92vh">
-    <div class="mtitle"><span class="mk">Pop-up Diagram Definitions</span><span class="wbtn" id="faqPopupClose">✕</span></div>
+    <div class="mtitle"><span class="mk">Pop-up FAQ</span><span class="wbtn" id="faqPopupClose">✕</span></div>
     <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
       <div style="text-align:center;margin-bottom:12px">
         <img src="popup_ref.png" alt="Pop-up Diagram reference" style="max-width:100%;height:auto;border:1px solid #000">
@@ -1197,6 +1209,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var mirror=(offDirSel && (offDirSel.value==='RIGHT'||offDirSel.value==='R'));
     if(dCard) dCard.classList.toggle('mirror', mirror);
     if(iCard) iCard.classList.toggle('mirror', mirror);
+    // Right-pane layout mode: .side-solo when the Z-SLED is the only diagram
+    // visible (so its container gets capped at max-width 540 to fit the default
+    // window), otherwise all three containers share the pane via flexbox and
+    // the max-height rule on Z-SLED / POP-UP SVGs equalises their heights.
+    var sideEl=document.querySelector('.side');
+    if(sideEl) sideEl.classList.toggle('side-solo', !popActive);
   }
   entrySel.addEventListener('change',syncEntry); if(offDirSel){offDirSel.addEventListener('change',syncEntry);} syncEntry();
   diveSel.addEventListener('change',function(){setSEMdefault(); syncEntry();});
@@ -1542,6 +1560,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   (function(){
     var dl=document.getElementById('sideDlBtn'); if(dl && !dl.__wired){dl.__wired=true; dl.addEventListener('click', downloadSidePng);}
     var po=document.getElementById('sidePopBtn'); if(po && !po.__wired){po.__wired=true; po.addEventListener('click', function(){popoutDiagram(sideProfileCard());});}
+    // New (v1.0.1) header-row Pop-out buttons for Z-SLED and POP-UP DIAGRAM --
+    // the per-card Pop-out buttons moved from below each diagram into the title row.
+    var pz=document.getElementById('popoutZSledBtn'); if(pz && !pz.__wired){pz.__wired=true; pz.addEventListener('click', function(){popoutDiagram(zSledCard());});}
+    var pp=document.getElementById('popoutPopupBtn'); if(pp && !pp.__wired){pp.__wired=true; pp.addEventListener('click', function(){popoutDiagram(activePopCard());});}
   })();
   function popoutDiagram(svgEl){
     if(!svgEl){ dartAlert('Diagram not available'); return; }
