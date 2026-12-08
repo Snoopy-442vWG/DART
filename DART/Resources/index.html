@@ -82,11 +82,11 @@
   .side.side-solo #zSledOc{max-width:540px}
 
   /* When both Z-SLED and POP-UP are visible (DIRECT POP / INDIRECT POP entry
-     on a POP-valid type), JS equalises the two SVG heights so the pair look
-     balanced side-by-side. The max-height cap keeps the row from pushing the
-     SIDE PROFILE row (which wraps below) off-screen. */
-  .side:not(.side-solo) #zSledOc svg.card,
-  .side:not(.side-solo) #popupOc svg.card{max-height:400px;max-width:100%;display:block;margin:0 auto}
+     on a POP-valid type), the two flex children stretch to the same container
+     height (default align-items:stretch). The Z-SLED SVG renders at its
+     natural aspect and sets the row height; the POP-UP SVG renders at its own
+     natural aspect (shorter) and leaves whitespace below inside its container,
+     so both cards look the same visual height. */
   .oc h4{margin:0 0 6px;background:#000;color:#fff;font-size:11px;letter-spacing:1px;
     display:inline-block;padding:3px 18px 4px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
   .card{background:#fff;border:1px solid #000;width:100%;display:block}
@@ -102,9 +102,17 @@
     user-select:none;z-index:6}
   .wmark-unused::before{content:'';background:url('data:image/png;base64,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') center/contain no-repeat}
   /* saved-profiles review modal */
+  /* FAQ / About / DART-dialog overlays. The .ovl covers the viewport but is
+     click-through (pointer-events:none) when the modal is draggable, so the
+     user can still edit form fields behind the open FAQ. .draggable overlays
+     have no backdrop dimming so the form is fully usable while the FAQ is up.
+     The dartDlg overlay (yes/no dialogs) stays modal and dim-backdrop'd. */
   .ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
   .ovl.on{display:flex}
+  .ovl.draggable{background:transparent;pointer-events:none}
+  .ovl.draggable .modal{pointer-events:auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}
   .modal{background:var(--silver);border:2px solid #dfdfdf;border-right-color:#404040;border-bottom-color:#404040;width:min(580px,94vw);max-height:86vh;display:flex;flex-direction:column}
+  .ovl.draggable .mtitle{cursor:move;user-select:none}
   .mtitle{display:flex;align-items:center;height:28px;padding:0 4px 0 9px;color:#fff;
     background:linear-gradient(90deg,#0a246a,#3a6ea5 55%,#a6caf0)}
   .mtitle .mk{font-weight:bold;font-size:12px;flex:1}
@@ -538,7 +546,7 @@
   </div>
 </div>
 
-<div class="ovl" id="faqZSledOvl">
+<div class="ovl draggable" id="faqZSledOvl">
   <div class="modal" style="width:min(1000px,96vw);max-height:92vh">
     <div class="mtitle"><span class="mk">Z-Sled FAQ</span><span class="wbtn" id="faqZSledClose">✕</span></div>
     <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
@@ -550,7 +558,7 @@
       <ol style="margin:0 0 0 24px;padding:0;line-height:1.55">
         <li style="margin-bottom:5px"><b>DSMS Profile Name/Delivery Type</b> — DSMS profile identifier (e.g. <b>A 15HD2</b>). First 1–3 characters denote the weapon (e.g. <b>82</b> = MK-82LD, <b>A</b> = MK-82AIR, <b>B2</b> = BDU-33, <b>50</b> = BDU-50LD). Next two characters are the dive angle. The following two characters identify the delivery type (LD, HD, DB, HA, HB, etc.). Last character is the release quantity. Add <b>N</b> for night and <b>H</b> for HARS. An <b>X</b> after the dive angle marks a DSU-33 airburst fuze.</li>
         <li style="margin-bottom:5px"><b>Weapon Type</b> — the munition model (e.g. MK-82AIR, MK-82LD, BDU-33, BDU-50LD, GAU-8, Hydra-70, APKWS).</li>
-        <li style="margin-bottom:5px"><b>Base Altitude</b> — altitude AGL at which the attack begins (apex of a pop, or starting altitude for a straight-in).</li>
+        <li style="margin-bottom:5px"><b>Base Altitude</b> — altitude MSL at which the attack begins (apex of a pop, or starting altitude for a straight-in).</li>
         <li style="margin-bottom:5px"><b>Base Distance</b> — range from the target at the start of the attack.</li>
         <li style="margin-bottom:5px"><b>Aim Off Distance (AOD)</b> — distance beyond the target along the no-wind projected flight path (where the aircraft would hit the ground if the pilot did not recover).</li>
         <li style="margin-bottom:5px"><b>Initial HUD Placement (IHP)</b> — angle at track altitude between the Zero Sight Line and the target, in mils. Total mils = IHP + IPP.</li>
@@ -563,7 +571,7 @@
         <li style="margin-bottom:5px"><b>Initial Pipper Placement and MILS (MILS/IPP)</b> — angle from the target to the total solution at track altitude, in mils. 1 mil = 1 ft at 1000 ft; 1° ≈ 17.45 mils.</li>
         <li style="margin-bottom:5px"><b>Base Airspeed (IAS)</b> — indicated airspeed at the base (apex of a pop, or roll-in airspeed for a straight-in).</li>
         <li style="margin-bottom:5px"><b>Track Altitude</b> — altitude after rolling in and stabilizing on the planned dive.</li>
-        <li style="margin-bottom:5px"><b>Release Altitude</b> — altitude AGL at which weapons delivery is accomplished.</li>
+        <li style="margin-bottom:5px"><b>Release Altitude</b> — altitude MSL at which weapons delivery is accomplished.</li>
         <li style="margin-bottom:5px"><b>Release Airspeed (IAS)</b> — indicated airspeed at which weapons delivery is accomplished.</li>
         <li style="margin-bottom:5px"><b>Abort Altitude</b> — altitude at which the attack run should be aborted / called off.</li>
         <li style="margin-bottom:5px"><b>DSMS Minimum Altitude Setting (MIN ALT / MALT)</b> — hard-deck setting entered in the DSMS Minimum Altitude field. Lowest altitude safely cleared by the Safe Escape Maneuver.</li>
@@ -576,7 +584,7 @@
   </div>
 </div>
 
-<div class="ovl" id="faqPopupOvl">
+<div class="ovl draggable" id="faqPopupOvl">
   <div class="modal" style="width:min(1000px,96vw);max-height:92vh">
     <div class="mtitle"><span class="mk">Pop-up FAQ</span><span class="wbtn" id="faqPopupClose">✕</span></div>
     <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
@@ -611,7 +619,7 @@
   </div>
 </div>
 
-<div class="ovl" id="profDefOvl">
+<div class="ovl draggable" id="profDefOvl">
   <div class="modal" style="width:min(820px,96vw);max-height:92vh">
     <div class="mtitle"><span class="mk">Profile Name — Naming Convention</span><span class="wbtn" id="profDefClose">✕</span></div>
     <div class="mbody" style="font-size:12px;line-height:1.5;overflow:auto">
@@ -1383,10 +1391,47 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   // ABOUT and FAQ modals
   function wireOvl(id, btnId, closeIds){
     var ov=document.getElementById(id);
-    function toggle(v){ ov.classList.toggle('on',v); }
+    function toggle(v){
+      ov.classList.toggle('on',v);
+      // Reset drag position when re-opening so the modal centres each time.
+      if(v && ov.classList.contains('draggable')){
+        var modal=ov.querySelector('.modal');
+        if(modal){ modal.style.position=''; modal.style.left=''; modal.style.top=''; modal.style.margin=''; }
+      }
+    }
     document.getElementById(btnId).addEventListener('click',function(){toggle(true);});
     closeIds.forEach(function(cid){ var c=document.getElementById(cid); if(c) c.addEventListener('click',function(){toggle(false);}); });
+    // Non-draggable overlays close on background click. Draggable overlays are
+    // click-through (pointer-events:none on the backdrop) so this listener
+    // never fires for them -- which is what we want: the user edits form
+    // fields with the FAQ open.
     ov.addEventListener('click',function(e){ if(e.target===ov) toggle(false); });
+    // Make draggable overlays actually draggable by their title bar.
+    if(ov.classList.contains('draggable')){
+      var modal=ov.querySelector('.modal'), title=ov.querySelector('.mtitle');
+      if(modal && title){
+        var dragging=false, offX=0, offY=0;
+        title.addEventListener('mousedown',function(e){
+          // Ignore clicks on the close X button inside the title.
+          if(e.target && e.target.closest && e.target.closest('.wbtn')) return;
+          dragging=true;
+          var r=modal.getBoundingClientRect();
+          offX=e.clientX-r.left; offY=e.clientY-r.top;
+          modal.style.position='fixed';
+          modal.style.margin='0';
+          modal.style.left=r.left+'px';
+          modal.style.top=r.top+'px';
+          e.preventDefault();
+        });
+        document.addEventListener('mousemove',function(e){
+          if(!dragging) return;
+          var x=Math.max(0, Math.min(window.innerWidth-40, e.clientX-offX));
+          var y=Math.max(0, Math.min(window.innerHeight-40, e.clientY-offY));
+          modal.style.left=x+'px'; modal.style.top=y+'px';
+        });
+        document.addEventListener('mouseup',function(){ dragging=false; });
+      }
+    }
   }
   wireOvl('aboutOvl','aboutBtn',['aboutClose','aboutOk']);
   wireOvl('faqZSledOvl','faqZSledBtn',['faqZSledClose','faqZSledOk']);
@@ -2016,9 +2061,43 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       var xwMils=Math.round((514.44*sol.dtof/slantM)*10)/10;
       o.mtof=NA; o.ht=htMils.toFixed(1); o.xwFt=xwMils.toFixed(1); o.xwUnits='MILS/KT';
       o.mils=Math.round(sol.mils); o.qty=NA; o.intv=NA;
-      ['pd','apex','pickleMsl','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
-       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]=NA;});
-      setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:false,entry:entrySel.value,sled:null,pop:null};
+      // Pop-up + side profile for guns and rockets. solvePopup needs release AGL
+      // and a horizontal "bomb range" (ground projection from release to impact).
+      // For CCIP guns/rockets the impact is directly on the pipper, so the
+      // ground projection from the release point = relAgl / tan(dive).
+      var isPopG=/POP/.test(entrySel.value), indirectG=/INDIRECT/.test(entrySel.value);
+      if(isPopG && POP_VALID_TYPES[type]){
+        var runInG=parseFloat(runinSel.value)||300;
+        var brG=relAgl/Math.tan(mrad);
+        var P=WDP.solvePopup({dive:dv,kias:baseKias,run_in_agl:runInG,tgt_elev:e,rel_agl:relAgl,br:brG,pop_type:indirectG?'indirect':'direct'},AC);
+        o.climbDeg=Math.round(P.gamma_c); o.turnDeg=Math.round(P.turn_deg); o.offsetDeg=Math.round(P.offset_solved_deg);
+        var rhG=((parseFloat(runHdg.value)||360)%360+360)%360, isLG=(offDirSel.value!=='RIGHT' && offDirSel.value!=='R');
+        var ohG=((rhG+(isLG?-1:1)*P.offset_solved_deg)%360+360)%360;
+        var ahG=((ohG+(isLG?1:-1)*P.turn_deg)%360+360)%360;
+        o.runinHdg=hdg3(rhG); o.offsetHdg=hdg3(ohG); o.attackHdg=hdg3(ahG);
+        o.actionNm=P.ip_to_ap_nm.toFixed(1); o.popTime=P.t_drive.toFixed(1);
+        o.pd=Math.round(P.pd_agl); o.apex=Math.round(P.apex_agl); o.pickleMsl=Math.round(P.pickle_agl+e);
+        o.ipNm=P.ip_nm.toFixed(1); o.popGs=Math.round(P.V0_ktas);
+        // Side-profile fields (altitudes AGL+MSL at each pop-up waypoint).
+        o.runinAgl=Math.round(runInG);
+        o.actionAgl=Math.round(runInG); o.actionMsl=Math.round(runInG+e);
+        o.pupAgl=Math.round(runInG);   o.pupMsl=Math.round(runInG+e);
+        o.pdMsl=Math.round(P.pd_agl+e);
+        o.apexMsl=Math.round(P.apex_agl+e);
+        o.relAgl=Math.round(P.pickle_agl);
+        o.actionInplaneNm=P.action_inplane_nm.toFixed(1);
+        o.pupInplaneNm=P.pup_inplane_nm.toFixed(1);
+        o.pdpNm=P.pdp_nm.toFixed(1);
+        o.apexNm=P.apex_nm.toFixed(1);
+        o.relNm=P.rel_nm.toFixed(2);
+        var tasRelG=WDP.Atmos.forSurfaceTemp(e,15-0.0019812*e).tas(relKias,e+relAgl);
+        var pulloutHorizG=(tasRelG*1.68781*2.0)*Math.cos(mrad);
+        o.mraNm=(Math.max(0, pulloutHorizG/6076.12 - 0.1)).toFixed(1);
+      } else {
+        ['pd','apex','pickleMsl','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
+         'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]=NA;});
+      }
+      setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:false,entry:entrySel.value,sled:null,pop:(typeof P!=='undefined'?P:null)};
       // Guns, rockets and APKWS carry no fuze (self-contained warhead/projectile) -> N/A on the Z-sled.
       if(sledFuzeVal) sledFuzeVal.textContent='N/A';
       abortReason.textContent=floorOn?'TRAINING RULES':'MIN ALT'; if(sledReason)sledReason.textContent=abortReason.textContent; return;
