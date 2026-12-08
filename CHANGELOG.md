@@ -138,12 +138,23 @@ diagram visibility.
   -> ft AGL. Pop-up FAQ Release / APEX / PDP Altitude -> MSL.
 - **Side Profile card** continues to show both AGL and MSL side by side
   at each waypoint.
-- **Window fits the user's screen.** Main window clamps Width / Height
-  to 96% of `SystemParameters.WorkArea` in `OnLoaded`, so the title bar
-  stays reachable on small laptop displays (1366x768 was a reported
-  case where the window was undraggable because the title bar sat
-  behind the taskbar). Multi-monitor unplug / resolution change
-  recoveries are handled by the same clamp.
+- **Window launches maximized** by default now instead of at a
+  fixed 1480x980 that left a letterbox around the tool on larger
+  monitors. The user can hit the restore button in the title bar to
+  go windowed.
+- **Overflow area matches the tool.** Body background changed from
+  `#9a9a9a` (darker) to `var(--silver)` (`#c0c0c0`, matching the main
+  `.win` container) so when the window is bigger than the laid-out
+  content, the empty area blends with the tool instead of showing a
+  dark frame. The WPF Window Background is also set to `#c0c0c0` so
+  the brief pre-WebView2 flash on launch matches too.
+- **Window still fits the user's screen** when the user restores to
+  windowed. Main window clamps Width / Height to 96% of
+  `SystemParameters.WorkArea` in `OnLoaded`, so the title bar stays
+  reachable on small laptop displays (1366x768 was a reported case
+  where the window was undraggable because the title bar sat behind
+  the taskbar). Multi-monitor unplug / resolution change recoveries
+  are handled by the same clamp.
 - **Grey out download / pop-out buttons** when not applicable. Download
   Pop-up PNG, Download Side Profile PNG, and the Pop-out buttons on
   both diagrams fade to grey when the current ENTRY is not a POP entry.
