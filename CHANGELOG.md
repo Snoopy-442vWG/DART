@@ -1,5 +1,23 @@
 # DART Changelog
 
+## v1.0.2 — in progress
+
+Accumulating as features land. Date and ship notes finalised when the tag is cut.
+
+### Saved Profiles
+
+- **Click-to-load.** Clicking a profile row in Saved Profiles now reloads every form field back to what it was when the profile was saved (munition, delivery type, entry, dive, airspeed, quantity, SEM, run-in, floor override, target elevation, ammo, fuze settings, CBU HOF / SPIN, LGB laser / timer). The Saved Profiles overlay closes on load and a toast confirms which profile was loaded. Profiles saved before this release (no snapshot) stay in the list with a muted hover and show a one-line note on click explaining they need to be deleted and re-saved to enable loading.
+- **Saved toast.** The "Save Profile" button now shows a brief green ✓ toast at the top of the window confirming "Saved profile: X" instead of silently updating the count. (Same toast surface the PNG downloads have used all along; cleaned up so profile saves don't read "Saving: Saved profile: X" any more.)
+
+### UI / cosmetic
+
+- **Zoom-out background.** Ctrl-- in DART (WebView2 zoom-out) used to expose a `#f0f0f0` strip around the laid-out body because the `<html>` element's default background showed through. `<html>` is now explicitly `var(--silver)` to match the body, so zooming out is seamless.
+- **About dialog credits Claude** as a development contributor alongside Noodle (DAPS), 476 vFG (TTP) and the 76 vFS Battle Book.
+
+### Docs
+
+- **README** updated for the Inno Setup installer (`DART Installer.exe`, no admin, in-place upgrade) and SmartScreen "Run anyway" expectation. New Troubleshooting subsection documents the Windows icon-cache workaround (`ie4uinit.exe -show`) for users who still see a generic icon after an upgrade install.
+
 ## v1.0.1 — 2026-12-08
 
 Patch release from v1.0.0 internal testing. Headline fix is the installer swap to Inno Setup -- shortcut icons, Start Menu icon, and Add-or-Remove Programs icon all show the DART crosshair correctly now. Plus a correctness fix for HADB / HARB bomb sleds, TTP-aligned gun minimum recovery altitudes, a GAU-8 ammo-type selector, pop-out windows for every diagram and FAQ, tooltips on every field and button, AGL/MSL consistency across cards and FAQ, and UI polish around delivery-type / entry / diagram visibility.

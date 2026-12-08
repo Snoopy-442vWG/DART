@@ -9,11 +9,41 @@ the jet's DSMS.
 
 ## Install the Windows app
 
-Download `DART Installer.msi` from the **Releases** page and double-click it.
+Download `DART Installer.exe` from the **Releases** page and double-click it.
+The installer upgrades an older DART in place — no need to uninstall first.
+Installs per-user by default (no admin required); the wizard offers elevation
+to all-users if preferred.
+
 Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime (pre-installed
 on Windows 11 and up-to-date Windows 10). If DART opens blank, install the
 Evergreen Standalone WebView2 Runtime from
 <https://developer.microsoft.com/microsoft-edge/webview2/>.
+
+The first time you download `DART Installer.exe`, Windows SmartScreen may
+show "Windows protected your PC" because the installer is unsigned and has
+no download reputation yet. Click **More info → Run anyway** to continue.
+(Code-signing via SignPath.io is on the roadmap for a future release, which
+will remove the warning.)
+
+### Troubleshooting
+
+**Icon still shows as a generic page after upgrading from v1.0.0.** Windows
+caches shortcut icons aggressively, so an upgrade can keep the old (generic)
+icon even when the new installer places a correct one. Fix:
+
+1. **Uninstall DART** via Windows Settings → Apps → Installed apps. Confirm the
+   DART entry disappears from the list.
+2. Open a Command Prompt (Win+R → `cmd` → Enter) and run:
+   ```
+   ie4uinit.exe -show
+   ```
+   This forces Windows to rebuild its icon cache.
+3. **Reinstall** `DART Installer.exe` from the Releases page.
+4. The desktop, Start Menu and Add-or-Remove-Programs icons should all now
+   show the DART crosshair.
+
+If the icon is still generic after that, sign out and back in (or reboot) and
+the cache rebuild completes.
 
 Build from source: see [BUILD_AND_PUBLISH_DART.md](BUILD_AND_PUBLISH_DART.md).
 

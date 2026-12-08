@@ -7,9 +7,12 @@
 <style>
   :root{--silver:#c0c0c0;--line:#808080;--green:#17c017;--blue:#0a1aa0;--lbl:#363636}
   *{box-sizing:border-box}
-  /* Body background matches the .win silver so, when the DART window is
-     resized wider or taller than the laid-out content, the overflow area
-     reads as one surface with the tool instead of a darker frame. */
+  /* Body AND html background both match the .win silver. body covers the
+     case where the DART window is resized wider or taller than the laid-out
+     content; html covers the case where the user Ctrl-- zooms out in
+     WebView2, which shrinks the body and exposes the html element's area
+     (default #f0f0f0 in Edge/Chromium) around the shrunken content. */
+  html{background:var(--silver)}
   body{margin:0;background:var(--silver);font-family:Arial,Helvetica,sans-serif;color:#222}
   .win{max-width:1560px;margin:0 auto;background:var(--silver);
     border:2px solid #dfdfdf;border-right-color:#404040;border-bottom-color:#404040}
@@ -130,7 +133,13 @@
   .warn b{color:#7a5a00}
   .mgrp{margin-bottom:10px}
   .mgrp .mh{font-weight:bold;font-size:12px;color:#0a1aa0;border-bottom:1px solid var(--line);padding-bottom:2px;margin-bottom:5px}
-  .prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+  .prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 6px;border-radius:2px}
+  /* Rows saved with a form snapshot (v1.0.2+) are clickable -- hover highlight
+     makes that discoverable. Legacy v1.0.1 rows have no snapshot; they skip
+     the .prow-click class so the hover cue doesn't lie about them being
+     reloadable. */
+  .prow.prow-click{cursor:pointer}
+  .prow.prow-click:hover{background:#dfe8f5}
   .prow .pdel{margin-left:auto;background:#d9534f;color:#fff;border:1px solid #a33;padding:0 7px;font-size:11px;font-weight:bold;cursor:pointer;line-height:17px;height:19px}
   .prow .pdel:hover{background:#c9302c}
   .mfoot .danger{background:#d9534f;color:#fff;border-color:#a33 #a33 #a33 #a33}
@@ -555,6 +564,7 @@
       <p style="margin:0 0 10px 0">Plan delivery parameters, pop-up information, and export data to JAFDTC to include in the DSMS tab.</p>
       <p style="margin:0 0 10px 0">DART is free software released under GPLv3 (see <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener" style="color:#0a1aa0">gnu.org</a> for more information) — plan, share, and enjoy.</p>
       <p style="margin:0 0 10px 0">Brought to you by the 442nd Virtual Wing - visit our Discord at <a href="https://discord.gg/442vwg" target="_blank" rel="noopener" style="color:#0a1aa0">https://discord.gg/442vwg</a>.</p>
+      <p style="margin:0 0 10px 0;color:#555;font-size:11px">Development assisted by <a href="https://www.anthropic.com/claude" target="_blank" rel="noopener" style="color:#0a1aa0">Claude (Anthropic)</a>.</p>
     </div>
     <div class="mfoot"><span style="flex:1"></span><button class="btn accent" id="aboutOk">OK</button></div>
   </div>
@@ -1372,13 +1382,66 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       savedList=document.getElementById('savedList'), savedCount=document.getElementById('savedCount'),
       savedDeleteAll=document.getElementById('savedDeleteAll');
   function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  // Fields captured when saving a profile and restored on click-to-load. Covers
+  // every editable input / select in the WEAPON CONFIGURATION and DELIVERY
+  // PARAMETERS sections. Order matters only for munSel (restored first so
+  // dependent dropdowns repopulate before we set them). floorChk is a
+  // checkbox so it's handled separately in capture/apply.
+  var SNAP_FIELDS=['munSel','typeSel','entrySel','diveSel','airSel','qtySel','semSel',
+                   'runinSel','runHdg','offDirSel','floorVal','tgtElev',
+                   'ammoSel','nFuzeSel','plugSel','nArm','nFdly',
+                   'tFuzeSel','tArm','tFdly','hofSel','spinSel','laserInp','timerSel'];
+  function captureFormSnapshot(){
+    var s={};
+    SNAP_FIELDS.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) s[id]=el.value;
+    });
+    var fc=document.getElementById('floorChk'); if(fc) s.floorChk=!!fc.checked;
+    return s;
+  }
+  function applyFormSnapshot(snap){
+    if(!snap) return false;
+    // Munition first: changing it repopulates TYPE, shows/hides AMMO, etc.
+    var m=document.getElementById('munSel');
+    if(m && snap.munSel!==undefined){
+      m.value=snap.munSel;
+      m.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    // Remaining fields in SNAP_FIELDS order (munSel already applied above).
+    SNAP_FIELDS.forEach(function(id){
+      if(id==='munSel' || snap[id]===undefined) return;
+      var el=document.getElementById(id);
+      if(!el) return;
+      el.value=snap[id];
+      var evName=(el.tagName==='INPUT' && el.type!=='checkbox') ? 'input' : 'change';
+      el.dispatchEvent(new Event(evName,{bubbles:true}));
+    });
+    var fc=document.getElementById('floorChk');
+    if(fc && snap.floorChk!==undefined){
+      fc.checked=!!snap.floorChk;
+      fc.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    // Belt-and-suspenders: any computed output that depends on multiple fields
+    // re-derives here even if a change event got swallowed somewhere.
+    if(typeof recompute==='function') try{ recompute(); }catch(e){}
+    return true;
+  }
   function buildSaved(){
     var n=0, html='';
     SAVED.forEach(function(g, gi){
       html+='<div class="mgrp"><div class="mh">'+escHtml(g.mun)+'</div>';
       g.profiles.forEach(function(p, pi){
         n++;
-        html+='<div class="prow"><span class="pn">'+escHtml(p[0])+'</span><span class="pd">'+escHtml(p[1])+'</span>'+
+        // Rows that carry a snapshot (v1.0.2+ saves) are clickable to reload;
+        // legacy v1.0.1 rows have no snapshot and get a hint on hover instead
+        // of a false-positive click cue.
+        var hasSnap = p.length>=3 && p[2];
+        var cls = hasSnap ? 'prow prow-click' : 'prow';
+        var tip = hasSnap ? 'Click to load '+escHtml(p[0])+' into the form'
+                          : 'Saved before click-to-load support -- delete and re-save to enable loading';
+        html+='<div class="'+cls+'" data-g="'+gi+'" data-p="'+pi+'" title="'+tip+'">'+
+              '<span class="pn">'+escHtml(p[0])+'</span><span class="pd">'+escHtml(p[1])+'</span>'+
               '<button class="pdel" type="button" data-g="'+gi+'" data-p="'+pi+'" title="Delete '+escHtml(p[0])+'">Delete</button></div>';
       });
       html+='</div>';
@@ -1400,6 +1463,24 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       if(g.profiles.length===0) SAVED.splice(gi,1);
       persistSaved(); buildSaved();
     });
+  });
+  // Per-row click-to-load (separate handler so it's independent of delete).
+  // Skip if the click landed on the Delete button -- that handler takes it.
+  savedList.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('.pdel')) return;
+    var row=e.target.closest ? e.target.closest('.prow-click') : null;
+    if(!row) return;
+    var gi=parseInt(row.getAttribute('data-g'),10), pi=parseInt(row.getAttribute('data-p'),10);
+    var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
+    var p=g.profiles[pi];
+    if(p.length<3 || !p[2]){
+      dartAlert('This profile was saved before DART v1.0.2 added click-to-load. Delete it and re-save to enable loading.');
+      return;
+    }
+    if(applyFormSnapshot(p[2])){
+      showSaved(false);              // close the overlay so the user sees the form
+      showToast('Loaded profile: '+p[0]);
+    }
   });
   savedDeleteAll.addEventListener('click', function(){
     if(SAVED.length===0) return;
@@ -1515,15 +1596,22 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   function dartAlert(message, title){ dartDialog({message:message, title:title||'DART', confirm:false}); }
   function dartConfirm(message, title, onYes, onNo){ dartDialog({message:message, title:title||'Confirm', confirm:true, okLabel:'Yes', onYes:onYes, onNo:onNo}); }
 
-  function showSaveToast(filename){
+  // Generic transient toast at the top of the window. Caller supplies the
+  // full message (e.g. "Saving: my_file.png" or "Saved profile: GN 10LAS").
+  // The check-mark ✓ and the fade-in / 2.8 s fade-out are the same for all
+  // uses; only the text differs.
+  function showToast(message){
     var t=document.getElementById('saveToast');
     if(!t){ t=document.createElement('div'); t.id='saveToast'; t.className='save-toast'; document.body.appendChild(t); }
-    t.innerHTML='<span class="ok">✓</span>Saving: '+filename;
+    t.innerHTML='<span class="ok">✓</span>'+message;
     void t.offsetWidth;                              // force reflow so the opacity transition runs
     t.classList.add('show');
     clearTimeout(t._hideTimer);
     t._hideTimer=setTimeout(function(){ t.classList.remove('show'); }, 2800);
   }
+  // Back-compat wrapper so the file-download call sites don't have to change
+  // their phrasing. New call sites should prefer showToast directly.
+  function showSaveToast(filename){ showToast('Saving: '+filename); }
   function triggerDownload(blob, filename){
     getDownloads().then(function(dl){
       // Running inside the claude.ai artifact sandbox? Use the Claude SDK.
@@ -2012,19 +2100,20 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if((mun==='CBU-87'||mun==='CBU-97') && hofSel) descBits.push('HOF '+hofSel.value);
     descBits.push(String(qty));
     var desc=descBits.join(' · ');
+    var snap=captureFormSnapshot();
     var group=null;
     for(var i=0;i<SAVED.length;i++){ if(SAVED[i].mun===mun){ group=SAVED[i]; break; } }
     if(!group){ group={mun:mun, profiles:[]}; SAVED.push(group); }
     var existing=-1;
     for(var j=0;j<group.profiles.length;j++){ if(group.profiles[j][0]===name){ existing=j; break; } }
-    function finish(){ persistSaved(); buildSaved(); showSaveToast('Saved profile: '+name); }
+    function finish(){ persistSaved(); buildSaved(); showToast('Saved profile: '+name); }
     if(existing>=0){
       dartConfirm('"'+name+'" already exists under '+mun+'. Overwrite?', 'Overwrite profile', function(){
-        group.profiles[existing]=[name, desc];
+        group.profiles[existing]=[name, desc, snap];
         finish();
       });
     } else {
-      group.profiles.push([name, desc]);
+      group.profiles.push([name, desc, snap]);
       finish();
     }
   }
