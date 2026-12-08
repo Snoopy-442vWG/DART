@@ -1454,9 +1454,26 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     }
   }
   wireOvl('aboutOvl','aboutBtn',['aboutClose','aboutOk']);
-  wireOvl('faqZSledOvl','faqZSledBtn',['faqZSledClose','faqZSledOk']);
-  wireOvl('faqPopupOvl','faqPopupBtn',['faqPopupClose','faqPopupOk']);
-  wireOvl('profDefOvl','profDefBtn',['profDefClose','profDefOk']);
+  // Z-Sled FAQ, Pop-up FAQ and Profile Name Definition now open as separate
+  // OS windows (same path as the diagram Pop-out buttons) instead of inline
+  // modals -- the user wanted to leave them open while editing the main form,
+  // and a floating OS window moves to another monitor and stays out of the way.
+  // The <div class="ovl draggable" id="faq..."> markup stays in the document as
+  // the source of truth for the content; popoutModal() reads its .mbody.
+  (function(){
+    var zb=document.getElementById('faqZSledBtn');
+    if(zb) zb.addEventListener('click', function(){
+      popoutModal(document.getElementById('faqZSledOvl'), 'DART — Z-Sled FAQ');
+    });
+    var pb=document.getElementById('faqPopupBtn');
+    if(pb) pb.addEventListener('click', function(){
+      popoutModal(document.getElementById('faqPopupOvl'), 'DART — Pop-up FAQ');
+    });
+    var pd=document.getElementById('profDefBtn');
+    if(pd) pd.addEventListener('click', function(){
+      popoutModal(document.getElementById('profDefOvl'), 'DART — Profile Name Convention');
+    });
+  })();
 
   // ====================== PNG export / JAFDTC export ======================
   function profileSlug(){
@@ -1551,32 +1568,11 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var w=vb[2], h=vb[3];
     clone.setAttribute('width',w); clone.setAttribute('height',h);
 
-    // Inline any <image> references as base64 data URLs. Without this step the browser
-    // renders an SVG blob with no access to the artifact's own files, so the background
-    // image (e.g. the side-profile base) silently disappears from the downloaded PNG.
-    var images=Array.prototype.slice.call(clone.querySelectorAll('image'));
-    var pending=images.map(function(ie){
-      var href=ie.getAttribute('href')||ie.getAttribute('xlink:href');
-      if(!href || href.indexOf('data:')===0) return Promise.resolve();
-      return new Promise(function(resolve){
-        var t=new Image(); t.crossOrigin='anonymous';
-        t.onload=function(){
-          try{
-            var cv=document.createElement('canvas');
-            cv.width=t.naturalWidth; cv.height=t.naturalHeight;
-            cv.getContext('2d').drawImage(t,0,0);
-            var dataUrl=cv.toDataURL('image/png');
-            ie.setAttribute('href',dataUrl);
-            ie.setAttribute('xlink:href',dataUrl);
-          }catch(e){ /* ignore */ }
-          resolve();
-        };
-        t.onerror=function(){ resolve(); };
-        t.src=href;
-      });
-    });
-
-    Promise.all(pending).then(function(){
+    // Inline any <image>/<img> references as base64 data URLs so the serialised
+    // output renders standalone (SVG blob for PNG export, data: URL for pop-out).
+    // Without this step the browser has no access to the artifact's own files
+    // and the background image (e.g. the side-profile base) silently disappears.
+    inlineEmbeddedImages(clone).then(function(){
       var ser=new XMLSerializer().serializeToString(clone);
       var sblob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+ser],{type:'image/svg+xml;charset=utf-8'});
       var url=URL.createObjectURL(sblob);
@@ -1649,49 +1645,56 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var pz=document.getElementById('popoutZSledBtn'); if(pz && !pz.__wired){pz.__wired=true; pz.addEventListener('click', function(){popoutDiagram(zSledCard());});}
     var pp=document.getElementById('popoutPopupBtn'); if(pp && !pp.__wired){pp.__wired=true; pp.addEventListener('click', function(){popoutDiagram(activePopCard());});}
   })();
-  function popoutDiagram(svgEl){
-    if(!svgEl){ dartAlert('Diagram not available for this entry'); return; }
-    var clone=svgEl.cloneNode(true); clone.removeAttribute('style');
-    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-    var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
-    var vbW=vb[2], vbH=vb[3];
-    clone.setAttribute('width',vbW); clone.setAttribute('height',vbH);
-    var ser=new XMLSerializer().serializeToString(clone);
-    // Build a useful window title: "DART — <diagram type> — <profile name>"
-    var profName=(document.querySelector('[data-f="profName"]')||{textContent:''}).textContent.trim();
-    var typeLabel = svgEl.classList.contains('card-side')     ? 'Side Profile'
-                  : svgEl.classList.contains('card-direct')   ? 'Pop-up (Direct)'
-                  : svgEl.classList.contains('card-indirect') ? 'Pop-up (Indirect)'
-                  : /z-?sled/i.test(svgEl.getAttribute('aria-label')||'') ? 'Z-Sled'
-                  : (svgEl.getAttribute('aria-label')||'Diagram');
-    var winTitle = 'DART — ' + typeLabel + (profName ? ' — ' + profName : '');
-    var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>html,body{margin:0;background:#fff;height:100%}svg{width:100%;height:100vh;display:block}</style></head><body>'+ser+'</body></html>';
-    // Size the pop-out window to the diagram's own aspect ratio so wide diagrams
-    // (SIDE PROFILE, viewBox 3600x1240) and tall ones (Z-SLED, 620x840) both
-    // open at their native shape instead of a fixed 900x1100.
-    var scrW=(window.screen&&window.screen.availWidth)||1600,
-        scrH=(window.screen&&window.screen.availHeight)||1000,
-        maxW=Math.floor(scrW*0.85), maxH=Math.floor(scrH*0.85);
-    var scale=Math.min(maxW/vbW, maxH/vbH);
-    // readable minimum for small diagrams, but never bigger than the screen allows
-    if(vbW*scale<700) scale=Math.min(700/vbW, maxH/vbH);
-    var winW=Math.min(maxW, Math.round(vbW*scale)+20),
-        winH=Math.min(maxH, Math.round(vbH*scale)+80);
-    // ---- Pop-out transport ------------------------------------------------
-    // Original approach was window.open('about:blank') + document.write, but
-    // that fires WebView2's NewWindowRequested and the main WebView2 blocks
-    // waiting for the popup to be ready to receive document.open/write. On
-    // the user's machine that deadlock left the whole main window inert --
-    // every subsequent button click and dropdown change was silently dropped.
-    //
-    // New approach: hand the full HTML to the host over chrome.webview and
-    // let MainWindow.xaml.cs's OnWebMessageReceived open the new WPF window
-    // with its own WebView2 and navigate it to a data:text/html URL. The main
-    // WebView2's JS thread never waits on anything -- the postMessage returns
-    // immediately and the popup opens asynchronously on the UI thread.
-    //
-    // Fallback: when the page is loaded outside WebView2 (e.g. opened in a
-    // regular browser for testing), fall back to the old window.open path.
+  // ---- Pop-out helpers ----------------------------------------------------
+  // Walk an element's descendants and rewrite every <image href="..."> (SVG)
+  // or <img src="..."> that points to a relative URL as a base64 data URL.
+  // Needed for both the PNG export (SVG blob has no base) and the pop-out
+  // window (data:text/html URL has no base either -- the Z-Sled FAQ's
+  // zsled_ref.png and the side profile's side_profile_base.png both get
+  // dropped otherwise). Returns a Promise that resolves once every image has
+  // been converted or has failed; a failed load is left alone, not aborted.
+  function inlineEmbeddedImages(root){
+    var hits=[];
+    // SVG <image href=...>
+    Array.prototype.slice.call(root.querySelectorAll('image')).forEach(function(ie){
+      hits.push({el:ie, src:ie.getAttribute('href')||ie.getAttribute('xlink:href'), kind:'svg'});
+    });
+    // HTML <img src=...>
+    Array.prototype.slice.call(root.querySelectorAll('img')).forEach(function(im){
+      hits.push({el:im, src:im.getAttribute('src'), kind:'html'});
+    });
+    // Also check the root itself (in case root is an <img>)
+    if(root.tagName && root.tagName.toLowerCase()==='img'){
+      hits.push({el:root, src:root.getAttribute('src'), kind:'html'});
+    }
+    return Promise.all(hits.map(function(h){
+      if(!h.src || h.src.indexOf('data:')===0 || /^https?:\/\//i.test(h.src)) return Promise.resolve();
+      return new Promise(function(resolve){
+        var t=new Image(); t.crossOrigin='anonymous';
+        t.onload=function(){
+          try{
+            var cv=document.createElement('canvas');
+            cv.width=t.naturalWidth; cv.height=t.naturalHeight;
+            cv.getContext('2d').drawImage(t,0,0);
+            var dataUrl=cv.toDataURL('image/png');
+            if(h.kind==='svg'){
+              h.el.setAttribute('href',dataUrl);
+              h.el.setAttribute('xlink:href',dataUrl);
+            }else{
+              h.el.setAttribute('src',dataUrl);
+            }
+          }catch(e){ /* best effort -- leave the original href alone */ }
+          resolve();
+        };
+        t.onerror=function(){ resolve(); };
+        t.src=h.src;
+      });
+    }));
+  }
+  // Hand a complete HTML document to the WebView2 host, which opens a new
+  // WPF window with its own WebView2 and navigates it to a data: URL. In a
+  // non-WebView2 browser (e.g. direct file:// test), falls back to window.open.
+  function sendPopout(winTitle, html, winW, winH){
     if(window.chrome && chrome.webview && typeof chrome.webview.postMessage==='function'){
       try{
         chrome.webview.postMessage({cmd:'popout', title:winTitle, html:html, w:winW, h:winH});
@@ -1704,6 +1707,74 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(!w){ dartAlert('Popup blocked — allow popups to use Pop-out'); return; }
     w.document.open(); w.document.write(html); w.document.close();
     try{ w.document.title = winTitle; }catch(e){}
+  }
+
+  function popoutDiagram(svgEl){
+    if(!svgEl){ dartAlert('Diagram not available for this entry'); return; }
+    var clone=svgEl.cloneNode(true); clone.removeAttribute('style');
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+    var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
+    var vbW=vb[2], vbH=vb[3];
+    clone.setAttribute('width',vbW); clone.setAttribute('height',vbH);
+    // Build a useful window title: "DART — <diagram type> — <profile name>"
+    var profName=(document.querySelector('[data-f="profName"]')||{textContent:''}).textContent.trim();
+    var typeLabel = svgEl.classList.contains('card-side')     ? 'Side Profile'
+                  : svgEl.classList.contains('card-direct')   ? 'Pop-up (Direct)'
+                  : svgEl.classList.contains('card-indirect') ? 'Pop-up (Indirect)'
+                  : /z-?sled/i.test(svgEl.getAttribute('aria-label')||'') ? 'Z-Sled'
+                  : (svgEl.getAttribute('aria-label')||'Diagram');
+    var winTitle = 'DART — ' + typeLabel + (profName ? ' — ' + profName : '');
+    // Size the pop-out window to the diagram's own aspect ratio so wide diagrams
+    // (SIDE PROFILE, viewBox 3600x1240) and tall ones (Z-SLED, 620x840) both
+    // open at their native shape instead of a fixed 900x1100.
+    var scrW=(window.screen&&window.screen.availWidth)||1600,
+        scrH=(window.screen&&window.screen.availHeight)||1000,
+        maxW=Math.floor(scrW*0.85), maxH=Math.floor(scrH*0.85);
+    var scale=Math.min(maxW/vbW, maxH/vbH);
+    if(vbW*scale<700) scale=Math.min(700/vbW, maxH/vbH);
+    var winW=Math.min(maxW, Math.round(vbW*scale)+20),
+        winH=Math.min(maxH, Math.round(vbH*scale)+80);
+    // Inline image references before serialising so the pop-out window shows
+    // the side profile's base-image aircraft/terrain (not just the labels).
+    inlineEmbeddedImages(clone).then(function(){
+      var ser=new XMLSerializer().serializeToString(clone);
+      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>html,body{margin:0;background:#fff;height:100%}svg{width:100%;height:100vh;display:block}</style></head><body>'+ser+'</body></html>';
+      sendPopout(winTitle, html, winW, winH);
+    });
+  }
+
+  // Pop out one of the FAQ / definition modals as its own OS window. Takes
+  // the modal's root overlay element (so we can still reach .mtitle for the
+  // window title) and clones its .mbody. Any embedded <img> is inlined so
+  // the screenshots (zsled_ref.png, popup_ref.png) show up in the pop-out
+  // instead of broken-image icons.
+  function popoutModal(ovlEl, winTitle){
+    if(!ovlEl){ dartAlert('Reference not available'); return; }
+    var body=ovlEl.querySelector('.mbody');
+    if(!body){ dartAlert('Reference not available'); return; }
+    var clone=body.cloneNode(true);
+    // Remove scroll clamping -- the pop-out window provides its own scrollbar
+    // and max-height on the inner body just leaves two scrollbars.
+    clone.style.overflow='visible'; clone.style.maxHeight='';
+    inlineEmbeddedImages(clone).then(function(){
+      var styles=''
+        +'html,body{margin:0;padding:0;background:#f0f0f0;color:#000;font:12px Verdana,Geneva,sans-serif}'
+        +'.mbody{padding:14px 20px}'
+        +'.warn{background:#fff6e0;border:1px solid #c89a00;padding:8px 10px;font-size:11.5px;line-height:1.5;margin-bottom:12px}'
+        +'.warn b{color:#7a5a00}'
+        +'.mgrp{margin-bottom:12px}'
+        +'.mgrp .mh{font-weight:bold;font-size:12px;color:#0a1aa0;border-bottom:1px solid #999;padding-bottom:2px;margin-bottom:5px}'
+        +'ol,ul{line-height:1.55;margin:0 0 0 24px;padding:0}'
+        +'li{margin-bottom:5px}'
+        +'code{background:#e4e4e4;padding:1px 4px;font-family:Consolas,monospace;font-size:11px}'
+        +'a{color:#0a1aa0}'
+        +'table{border-collapse:collapse;font-size:11px}'
+        +'th,td{border:1px solid #999;padding:4px}'
+        +'img{max-width:100%;height:auto}';
+      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>'+styles+'</style></head><body>'+clone.outerHTML+'</body></html>';
+      sendPopout(winTitle, html, 1000, 820);
+    });
   }
 
   // ---- JAFDTC export (442 vWG fork schema) --------------------------------
