@@ -135,6 +135,26 @@
 </style>
 </head>
 <body>
+<!-- On-screen error catcher for the v1.0.1 diagnostic build. If anything throws
+     while the main script is wiring up event handlers, the error lands in this
+     red strip at the very top instead of silently disabling every button. -->
+<div id="jsErrBar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#c00;color:#fff;padding:6px 10px;font:12px/1.4 Consolas,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
+<script>
+(function(){
+  function show(msg){
+    var bar=document.getElementById('jsErrBar');
+    if(!bar) return;
+    bar.style.display='block';
+    bar.textContent=(bar.textContent?bar.textContent+'\n\n':'')+msg;
+  }
+  window.addEventListener('error',function(e){
+    show('JS ERROR: '+(e.message||'')+'\n  at '+(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+(e.error&&e.error.stack?'\n'+e.error.stack:''));
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    show('PROMISE REJECTION: '+((e.reason&&e.reason.message)||e.reason||''));
+  });
+})();
+</script>
 <div class="win">
   <div class="title"><img class="tico" src="dart_icon_128.png" alt="DART">
     <div class="tstack">
