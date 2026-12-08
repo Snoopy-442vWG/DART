@@ -1593,11 +1593,30 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       img.src=url;
     });
   }
+  // Returns the currently-visible pop-up diagram card (direct or indirect).
+  // Returns null when NEITHER card is visible -- that is, when the current
+  // entry is not a pop entry, or the munition has no pop-up diagram. The
+  // download and pop-out buttons use this to show a "not available" alert
+  // rather than exporting a blank/stale card or opening an empty window.
+  //
+  // visibleOnPage walks up the ancestor chain because the pop cards' own
+  // inline style is unset when they are hidden; what's hidden is their
+  // containing .oc wrapper. We can't use offsetParent/offsetWidth here
+  // because the diagram cards are <svg> elements, and SVGElement does not
+  // expose those HTMLElement properties -- a hidden SVG looks "visible"
+  // by that check. Walking computed display up to <body> works for both.
+  function visibleOnPage(el){
+    for(var n=el; n && n!==document; n=n.parentNode){
+      if(n.nodeType!==1) continue;
+      if(getComputedStyle(n).display==='none') return false;
+    }
+    return !!el;
+  }
   function activePopCard(){
     var d=document.querySelector('.card-direct'), i=document.querySelector('.card-indirect');
-    if(i && i.style.display!=='none') return i;
-    if(d && d.style.display!=='none') return d;
-    return d||i;
+    if(visibleOnPage(i)) return i;
+    if(visibleOnPage(d)) return d;
+    return null;
   }
   function zSledCard(){
     var all=document.querySelectorAll('svg.card');
@@ -1606,12 +1625,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   }
   function downloadZSledPng(){ svgToPng(zSledCard(), profileSlug()+'_zsled.png'); }
   function downloadPopPng(){
-    var c=activePopCard(); if(!c){ dartAlert('No pop-up diagram for this entry'); return; }
+    var c=activePopCard(); if(!c){ dartAlert('Pop-up diagram only available for pop-up entries'); return; }
     svgToPng(c, profileSlug()+'_pop.png');
   }
   function sideProfileCard(){ return document.querySelector('.card-side'); }
   function downloadSidePng(){
-    var c=sideProfileCard(); if(!c || c.closest('[style*="display:none"]') || getComputedStyle(c).display==='none'){ dartAlert('Side profile only available for pop-up entries'); return; }
+    var c=sideProfileCard(); if(!visibleOnPage(c)){ dartAlert('Side profile only available for pop-up entries'); return; }
     svgToPng(c, profileSlug()+'_side.png');
   }
   // side-profile buttons (download + pop-out). Both the IIFE below and the
@@ -1631,7 +1650,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var pp=document.getElementById('popoutPopupBtn'); if(pp && !pp.__wired){pp.__wired=true; pp.addEventListener('click', function(){popoutDiagram(activePopCard());});}
   })();
   function popoutDiagram(svgEl){
-    if(!svgEl){ dartAlert('Diagram not available'); return; }
+    if(!svgEl){ dartAlert('Diagram not available for this entry'); return; }
     var clone=svgEl.cloneNode(true); clone.removeAttribute('style');
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
     var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
@@ -1639,9 +1658,6 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     clone.setAttribute('width',vbW); clone.setAttribute('height',vbH);
     var ser=new XMLSerializer().serializeToString(clone);
     // Build a useful window title: "DART — <diagram type> — <profile name>"
-    // (WebView2 keeps the initial "about:blank" URL as the title until the
-    // document.title is explicitly set after document.close(), so we both
-    // write a <title> tag AND assign document.title below.)
     var profName=(document.querySelector('[data-f="profName"]')||{textContent:''}).textContent.trim();
     var typeLabel = svgEl.classList.contains('card-side')     ? 'Side Profile'
                   : svgEl.classList.contains('card-direct')   ? 'Pop-up (Direct)'
@@ -1661,6 +1677,29 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(vbW*scale<700) scale=Math.min(700/vbW, maxH/vbH);
     var winW=Math.min(maxW, Math.round(vbW*scale)+20),
         winH=Math.min(maxH, Math.round(vbH*scale)+80);
+    // ---- Pop-out transport ------------------------------------------------
+    // Original approach was window.open('about:blank') + document.write, but
+    // that fires WebView2's NewWindowRequested and the main WebView2 blocks
+    // waiting for the popup to be ready to receive document.open/write. On
+    // the user's machine that deadlock left the whole main window inert --
+    // every subsequent button click and dropdown change was silently dropped.
+    //
+    // New approach: hand the full HTML to the host over chrome.webview and
+    // let MainWindow.xaml.cs's OnWebMessageReceived open the new WPF window
+    // with its own WebView2 and navigate it to a data:text/html URL. The main
+    // WebView2's JS thread never waits on anything -- the postMessage returns
+    // immediately and the popup opens asynchronously on the UI thread.
+    //
+    // Fallback: when the page is loaded outside WebView2 (e.g. opened in a
+    // regular browser for testing), fall back to the old window.open path.
+    if(window.chrome && chrome.webview && typeof chrome.webview.postMessage==='function'){
+      try{
+        chrome.webview.postMessage({cmd:'popout', title:winTitle, html:html, w:winW, h:winH});
+      }catch(e){
+        dartAlert('Pop-out failed: '+(e.message||e));
+      }
+      return;
+    }
     var w=window.open('about:blank','_blank','width='+winW+',height='+winH);
     if(!w){ dartAlert('Popup blocked — allow popups to use Pop-out'); return; }
     w.document.open(); w.document.write(html); w.document.close();

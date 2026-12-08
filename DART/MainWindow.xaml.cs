@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Text;
+using System.Text.Json;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -9,10 +11,7 @@ namespace DART
     public partial class MainWindow : Window
     {
         // Shared WebView2 environment used by both the main window and any
-        // pop-out diagram windows that the HTML's popoutDiagram() opens via
-        // window.open(). Capturing it as a field (instead of a local var in
-        // OnLoaded) lets OnNewWindowRequested wire pop-out WebView2s to the
-        // same WebView2 user-data folder.
+        // pop-out diagram windows the HTML asks for via chrome.webview.postMessage.
         private CoreWebView2Environment? _webViewEnv;
 
         public MainWindow()
@@ -33,13 +32,14 @@ namespace DART
                 _webViewEnv = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
                 await webView.EnsureCoreWebView2Async(_webViewEnv);
 
-                // DevTools temporarily enabled for the v1.0.1 diagnostic build so
-                // the user can hit F12 and see any JS error that is breaking the UI.
+                // DevTools stays enabled for the v1.0.1 shakedown. Remove before
+                // cutting the release tag -- see BUILD_AND_PUBLISH_DART.md.
                 webView.CoreWebView2.Settings.AreDevToolsEnabled = true;
                 webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
                 webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
 
                 webView.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
+                webView.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
 
                 var resourcesPath = Path.Combine(AppContext.BaseDirectory, "Resources");
                 webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
@@ -59,25 +59,19 @@ namespace DART
             }
         }
 
-        // Two paths for new-window requests from DART's HTML:
-        //
-        // 1. https:// URLs (ABOUT dialog links to Discord / gnu.org / 476 vFG /
-        //    the GitHub release page, "Update available" badge, etc.) open in
-        //    the user's default web browser via the Windows shell. Restricted
-        //    to https:// so a hostile page couldn't push file://, javascript:,
-        //    etc. at us.
-        //
-        // 2. Everything else (about:blank from the Pop-out buttons on the
-        //    diagram cards -- popoutDiagram() in index.html calls
-        //    window.open('about:blank', ...) then writes the diagram HTML into
-        //    the new window via document.write) opens in a NEW WPF window with
-        //    its own WebView2 so the write succeeds.
-        private async void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs args)
+        // Only external https:// links come through here now. The ABOUT dialog's
+        // links to Discord, GNU, 476 vFG, GitHub releases, etc. open in the
+        // user's default web browser via the Windows shell. Anything else is
+        // blocked -- the page uses chrome.webview.postMessage for pop-outs
+        // instead of window.open, so no non-https request should ever appear
+        // here; blocking it defensively keeps file://, javascript:, data: and
+        // similar schemes out of surprise new windows.
+        private void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs args)
         {
+            args.Handled = true;
             if (!string.IsNullOrEmpty(args.Uri) &&
                 args.Uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                args.Handled = true;
                 try
                 {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -90,54 +84,78 @@ namespace DART
                 {
                     // best effort -- don't crash DART if link opening fails
                 }
-                return;
             }
+        }
 
-            // Internal popup (about:blank, blob:, etc.) -> open in a new WPF
-            // window hosting its own WebView2. popoutDiagram() in index.html
-            // writes its HTML content into the returned window after
-            // window.open() returns, so we need to supply a real WebView2 via
-            // args.NewWindow before the Deferral completes.
+        // Pop-out diagrams. popoutDiagram() in index.html serialises the SVG
+        // to a self-contained HTML document and sends it here as a webMessage.
+        // We open a new WPF window hosting its own WebView2, navigate it to a
+        // data:text/html URL, and show it. No NewWindowRequested round-trip,
+        // no document.write across windows, no async deferrals in UI threads.
+        private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
+        {
             if (_webViewEnv == null) return;
-            args.Handled = true;
-            var deferral = args.GetDeferral();
+            string json;
+            try { json = args.WebMessageAsJson; }
+            catch { return; }
+
+            string cmd, title, html;
+            int width, height;
             try
             {
-                int width = 1200, height = 800;
-                if (args.WindowFeatures != null && args.WindowFeatures.HasSize)
-                {
-                    width = (int)args.WindowFeatures.Width;
-                    height = (int)args.WindowFeatures.Height;
-                }
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) return;
+                cmd = root.TryGetProperty("cmd", out var c) && c.ValueKind == JsonValueKind.String
+                        ? (c.GetString() ?? "") : "";
+                if (cmd != "popout") return;
+                title = root.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String
+                        ? (t.GetString() ?? "DART Diagram") : "DART Diagram";
+                html = root.TryGetProperty("html", out var h) && h.ValueKind == JsonValueKind.String
+                        ? (h.GetString() ?? "") : "";
+                width = root.TryGetProperty("w", out var w) && w.ValueKind == JsonValueKind.Number
+                        ? w.GetInt32() : 1200;
+                height = root.TryGetProperty("h", out var hp) && hp.ValueKind == JsonValueKind.Number
+                        ? hp.GetInt32() : 800;
+            }
+            catch
+            {
+                return;
+            }
+            if (string.IsNullOrEmpty(html)) return;
 
+            try
+            {
                 var popupWindow = new Window
                 {
-                    Title = "DART Diagram",
-                    Width = width,
-                    Height = height,
+                    Title = title,
+                    Width = Math.Max(400, width),
+                    Height = Math.Max(300, height),
                     Owner = this,
                     Icon = this.Icon,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner
                 };
                 var popView = new WebView2();
                 popupWindow.Content = popView;
-                await popView.EnsureCoreWebView2Async(_webViewEnv);
+                popupWindow.Show();
 
+                await popView.EnsureCoreWebView2Async(_webViewEnv);
+                popView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
+                popView.CoreWebView2.Settings.AreDevToolsEnabled = true;
                 // Any https:// link clicked inside the pop-out window also
-                // routes to the system default browser via the same handler.
+                // routes to the system default browser via the main handler.
                 popView.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
 
-                args.NewWindow = popView.CoreWebView2;
-                popupWindow.Show();
+                // base64-encoded data URL so the HTML (which contains the full
+                // SVG markup, quotes and all) does not need URL-escaping and
+                // the 2 MB Navigate() URL cap stays comfortable even for the
+                // large SIDE PROFILE diagram.
+                var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(html));
+                popView.CoreWebView2.Navigate("data:text/html;charset=utf-8;base64," + b64);
             }
             catch
             {
-                // Don't crash DART if the popup setup fails; the user will
-                // just see nothing happen when they click Pop-out.
-            }
-            finally
-            {
-                deferral.Complete();
+                // Don't crash DART if the popup setup fails.
             }
         }
     }
