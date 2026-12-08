@@ -51,9 +51,7 @@ namespace DART
                 _webViewEnv = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
                 await webView.EnsureCoreWebView2Async(_webViewEnv);
 
-                // DevTools stays enabled for the v1.0.1 shakedown. Remove before
-                // cutting the release tag -- see BUILD_AND_PUBLISH_DART.md.
-                webView.CoreWebView2.Settings.AreDevToolsEnabled = true;
+                webView.CoreWebView2.Settings.AreDevToolsEnabled = false;
                 webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
                 webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
 
@@ -160,7 +158,7 @@ namespace DART
 
                 await popView.EnsureCoreWebView2Async(_webViewEnv);
                 popView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
-                popView.CoreWebView2.Settings.AreDevToolsEnabled = true;
+                popView.CoreWebView2.Settings.AreDevToolsEnabled = false;
                 // Any https:// link clicked inside the pop-out window also
                 // routes to the system default browser via the main handler.
                 popView.CoreWebView2.NewWindowRequested += OnNewWindowRequested;

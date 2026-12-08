@@ -141,26 +141,6 @@
 </style>
 </head>
 <body>
-<!-- On-screen error catcher for the v1.0.1 diagnostic build. If anything throws
-     while the main script is wiring up event handlers, the error lands in this
-     red strip at the very top instead of silently disabling every button. -->
-<div id="jsErrBar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#c00;color:#fff;padding:6px 10px;font:12px/1.4 Consolas,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
-<script>
-(function(){
-  function show(msg){
-    var bar=document.getElementById('jsErrBar');
-    if(!bar) return;
-    bar.style.display='block';
-    bar.textContent=(bar.textContent?bar.textContent+'\n\n':'')+msg;
-  }
-  window.addEventListener('error',function(e){
-    show('JS ERROR: '+(e.message||'')+'\n  at '+(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+(e.error&&e.error.stack?'\n'+e.error.stack:''));
-  });
-  window.addEventListener('unhandledrejection',function(e){
-    show('PROMISE REJECTION: '+((e.reason&&e.reason.message)||e.reason||''));
-  });
-})();
-</script>
 <div class="win">
   <div class="title"><img class="tico" src="dart_icon_128.png" alt="DART">
     <div class="tstack">
@@ -601,11 +581,11 @@
         <li style="margin-bottom:5px"><b>Release Quantity and Interval (QTY/INT)</b> — number of munitions released and the spacing (feet or time).</li>
         <li style="margin-bottom:5px"><b>Initial Pipper Placement and MILS (MILS/IPP)</b> — angle from the target to the total solution at track altitude, in mils. 1 mil = 1 ft at 1000 ft; 1° ≈ 17.45 mils.</li>
         <li style="margin-bottom:5px"><b>Base Airspeed (IAS)</b> — indicated airspeed at the base (apex of a pop, or roll-in airspeed for a straight-in).</li>
-        <li style="margin-bottom:5px"><b>Track Altitude</b> — altitude after rolling in and stabilizing on the planned dive.</li>
+        <li style="margin-bottom:5px"><b>Track Altitude</b> — altitude MSL after rolling in and stabilizing on the planned dive.</li>
         <li style="margin-bottom:5px"><b>Release Altitude</b> — altitude MSL at which weapons delivery is accomplished.</li>
         <li style="margin-bottom:5px"><b>Release Airspeed (IAS)</b> — indicated airspeed at which weapons delivery is accomplished.</li>
-        <li style="margin-bottom:5px"><b>Abort Altitude</b> — altitude at which the attack run should be aborted / called off.</li>
-        <li style="margin-bottom:5px"><b>DSMS Minimum Altitude Setting (MIN ALT / MALT)</b> — hard-deck setting entered in the DSMS Minimum Altitude field. Lowest altitude safely cleared by the Safe Escape Maneuver.</li>
+        <li style="margin-bottom:5px"><b>Abort Altitude</b> — altitude MSL at or below which the attack run must be aborted / called off.</li>
+        <li style="margin-bottom:5px"><b>DSMS Minimum Altitude Setting (MIN ALT / MALT)</b> — hard-deck setting (ft AGL) entered in the DSMS Minimum Altitude field. Lowest altitude safely cleared by the Safe Escape Maneuver, per 476 TTP 3-3 §5.5.2.</li>
         <li style="margin-bottom:5px"><b>DSMS Fuze Setting (FUZE)</b> — N (Nose), T (Tail), N/T (Nose/Tail). Shown as <b>N/A</b> for guns, rockets and APKWS.</li>
         <li style="margin-bottom:5px"><b>Head/Tail Wind Adjustment (H/T)</b> — target placement offset in mils of pitch per knot of head (HW+) or tail (TW−) wind.</li>
         <li style="margin-bottom:5px"><b>Crosswind Adjustment (XW)</b> — lateral target placement offset. Feet-per-knot for bombs (CCRP aim-off), mils-per-knot for guns/rockets (CCIP sight depression).</li>
