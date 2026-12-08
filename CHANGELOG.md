@@ -11,6 +11,7 @@ Accumulating as features land. Date and ship notes finalised when the tag is cut
 
 ### UI / cosmetic
 
+- **Hover tooltips on sled abbreviations.** Hovering any labelled field on the Z-Sled, Pop-up or Side Profile diagram now shows a native tooltip expanding the acronym (AOD, IHP, IPP, ITP, IAA, SEM, MTOF, DTOF, MIN ALT, FUZE, QTY/INT, H/T, MILS/IPP, XW, PUP, ACTION, PDP, PD, APEX, PICKLE, RA, MRA). Same mechanism as the form-field tooltips added in v1.0.1, but attached as SVG `<title>` children on each `<text>` element so the tooltip works inside the inline SVG.
 - **Zoom-out background.** Ctrl-- in DART (WebView2 zoom-out) used to expose a `#f0f0f0` strip around the laid-out body because the `<html>` element's default background showed through. `<html>` is now explicitly `var(--silver)` to match the body, so zooming out is seamless.
 - **About dialog credits Claude** inline with the 442 vWG Discord line ("Brought to you by the 442nd Virtual Wing built by Claude - visit our Discord at ...").
 

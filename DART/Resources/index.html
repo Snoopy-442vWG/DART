@@ -2388,6 +2388,71 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   typeSel.value='LAS'; syncType(); diveSel.value='10'; setSEMdefault();
   entrySel.value='BOX PATTERN'; syncEntry(); airSel.value='325';
   recompute();
+
+  // ---- SVG abbreviation tooltips (v1.0.2) ----------------------------------
+  // Hover any labelled field on the Z-Sled, Pop-up or Side Profile card and
+  // get the acronym expansion as a native browser tooltip. Implemented by
+  // attaching an SVG <title> child to the matching <text> element -- SVG
+  // <title> is the equivalent of HTML's title attribute and renders through
+  // WebView2's native tooltip chrome.
+  var SVG_TOOLTIPS={
+    // Z-Sled card labels
+    'AOD':      'Aim Off Distance (AOD) -- no-wind horizontal projection of the dive path past the target at BASE altitude; where the aircraft would hit the ground if the pilot never pulled.',
+    'IHP':      'Initial HUD Placement (IHP) -- pitch angle (mils) between the Zero Sight Line and the target at track altitude. Total CCRP solution = IHP + IPP.',
+    'IAA':      'Initial Aim-Off Angle (IAA) -- angle between the Aim-Off Point and the target at track altitude.',
+    'SEM':      'Safe Escape Maneuver (SEM) -- planned post-release escape. CLM = Climbing (4 G pull to 20° climb); TLT = Turning Level Turn (4 G loaded roll to 60°+ of turn).',
+    'MTOF':     'Minimum Time of Fall (MTOF) -- frag-clearance-driven minimum time between release and impact for safe escape.',
+    'DTOF':     'Desired Time of Fall (DTOF) -- planned time from release to impact for this profile.',
+    'MIN ALT':  'Minimum Altitude (MALT) -- DSMS min-alt setting, ft AGL. Lowest altitude safely cleared by the SEM. FLOOR OVRD overrides when ticked.',
+    'FUZE':     'DSMS Fuze setting. N = Nose, T = Tail, N/T = both. N/A for guns, rockets and APKWS.',
+    'QTY/INT':  'Release Quantity / Interval -- number of weapons per pickle and the spacing (ft or sec).',
+    'H/T':      'Head / Tail wind adjustment. Mils of pitch per knot of head wind (HW+) or tail wind (TW-).',
+    'MILS/IPP': 'MILS / Initial Pipper Placement -- total CCRP mils solution at track altitude (MILS), and the IPP component.',
+    'XW':       'Crosswind adjustment. Feet per knot for bombs (CCRP aim-off); mils per knot for guns / rockets / APKWS (CCIP sight depression).',
+    // Pop-up card (plan view) labels
+    'PUP':      'Pull Up Point (PUP) -- where the climb is initiated. Max power + 3 G wings-level pull to the climb angle (dive + 5°).',
+    'ACTION':   'Action Point / Turn Point -- where the offset turn is initiated (indirect pop). For DIRECT POP this is the commit point.',
+    'PDP':      'Pull Down Point (PDP) -- top of the climb where the nose comes down to establish the planned dive angle.',
+    'PD':       'Pull Down Point altitude (ft MSL) -- altitude at the PDP where the dive is established.',
+    'APEX':     'APEX altitude -- highest altitude reached in the pop-up trajectory, ft MSL.',
+    'PICKLE':   'Release altitude at pickle, ft MSL.',
+    // Side-profile labels (RA and MRA are side-profile only)
+    'RA':       'Release Altitude (RA) at pickle -- shown AGL on the top line and MSL in red on the second.',
+    'MRA':      'Minimum Recovery Altitude (MRA) -- the TTP training-rule MRA. The SEM must clear this altitude.',
+    // Computed outputs on the Z-Sled card that also appear as labelled values
+    'ITP':      'Initial Track Pitch (ITP) -- pitch of the aircraft at track altitude required to put the pipper on the target line.',
+    'IPP':      'Initial Pipper Placement (IPP) -- angle (mils) from the pipper to the target at track altitude. 1 mil = 1 ft at 1000 ft.',
+    'TARGET':   'Target point -- MSL elevation shown alongside the symbol.'
+  };
+  // Keys sorted longest-first so "MIN ALT" matches before "MIN", "QTY/INT"
+  // before "QTY", "PDP" before "PD", etc.
+  var SVG_TT_KEYS=Object.keys(SVG_TOOLTIPS).sort(function(a,b){return b.length-a.length;});
+  function svgTtMatch(txt, key){
+    if(txt.indexOf(key)!==0) return false;
+    if(txt.length===key.length) return true;
+    // Next char must be a delimiter, not another word character.
+    var c=txt.charAt(key.length);
+    return !/[A-Za-z0-9_]/.test(c);
+  }
+  function attachSvgTooltips(){
+    var cards=document.querySelectorAll('svg.card, svg.card-direct, svg.card-indirect, svg.card-side');
+    cards.forEach(function(svg){
+      svg.querySelectorAll('text').forEach(function(text){
+        if(text.querySelector(':scope > title')) return; // already wired
+        var raw=(text.textContent||'').trim();
+        for(var i=0;i<SVG_TT_KEYS.length;i++){
+          var key=SVG_TT_KEYS[i];
+          if(svgTtMatch(raw, key)){
+            var t=document.createElementNS('http://www.w3.org/2000/svg','title');
+            t.textContent=SVG_TOOLTIPS[key];
+            text.appendChild(t);
+            break;
+          }
+        }
+      });
+    });
+  }
+  attachSvgTooltips();
 </script>
 </body>
 </html>

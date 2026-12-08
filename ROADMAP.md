@@ -24,21 +24,14 @@ when the release is cut.
 - [x] **Save toast** — refactored `showSaveToast` into generic `showToast`;
       profile saves and loads both toast now.
 
-## Next up — Medium effort (items 6-8)
-
-- [ ] **Hover tooltips on sled abbreviations** — add `<title>` children
-      to each `<text>` in the Z-Sled / Pop-up / Side Profile SVGs so
-      hovering AOD, IHP, IPP, ITP, IAA, MRA, PUP, PDP, etc. shows the
-      acronym expansion. Mechanical but repetitive — one pass per card,
-      roughly 20-30 abbreviations across the three cards.
-- [ ] **Resize the Z-Sled with the window** — relax max-width on the
-      Z-Sled container when the window is wide; let the SVG fill its
-      slot (the `viewBox` + `preserveAspectRatio` already handle the
-      scaling). Mostly a CSS layout change.
-- [ ] **Export FAQ page as PDF** — "Download PDF" button inside each
-      FAQ pop-out window that renders the current page as a PDF. Could
-      use `window.print()` to the PDF printer, or a client-side PDF
-      library (jsPDF or similar).
+### Medium effort (item 6)
+- [x] **Hover tooltips on sled abbreviations** — SVG `<title>` children
+      attached at page load via a JS sweep over the Z-Sled / Pop-up /
+      Side Profile `<text>` elements. Covers AOD, IHP, IPP, ITP, IAA,
+      SEM, MTOF, DTOF, MIN ALT, FUZE, QTY/INT, H/T, MILS/IPP, XW, PUP,
+      ACTION, PDP, PD, APEX, PICKLE, RA, MRA, TARGET. New abbreviations
+      only need a single entry in the `SVG_TOOLTIPS` map at the bottom
+      of the main script.
 
 ## Bigger projects (v1.0.2 stretch or v1.1 material)
 
@@ -128,3 +121,28 @@ Work to do:
    dodgy).
 
 (Add new items here as they come up.)
+
+## Unlikely to pursue
+
+Items considered during v1.0.2 planning but set aside as not worth the
+engineering cost vs. payoff. Not deleted outright -- if the need comes up
+again from testers or pilots, they can be revived from here.
+
+- **Resize the Z-Sled with the window** (was item 7 of the v1.0.2 queue).
+  Current behaviour caps the Z-SLED container at 540 px wide when it is
+  the only diagram visible, so the sled sits in the top-left of the right
+  pane rather than filling it on a wide monitor. A responsive variant
+  would let the SVG grow to fill the pane width capped by viewport height.
+  Set aside because the 540 px cap keeps the sled readable at sensible
+  sizes on every monitor we have seen, and growing it introduces its own
+  trade-offs (very tall sled on small monitors, awkward aspect on
+  ultra-wide). Revisit only if pilots on 4K / ultra-wide monitors ask for
+  it specifically.
+- **Export FAQ page as PDF** (was item 8 of the v1.0.2 queue). A "Download
+  PDF" button inside each FAQ pop-out window that renders the current page
+  as a PDF. Set aside because the FAQ pop-out windows are already open in
+  WebView2 and the user can Ctrl-P to print to any PDF printer they have
+  installed; a dedicated button would only save them one keystroke, at the
+  cost of a client-side PDF library in the bundle. Revisit if pilots ask
+  for it, or if we need a standalone FAQ handout that bundles the
+  reference images at known sizes.
