@@ -64,10 +64,14 @@
   .u{color:var(--lbl);font-size:11px;font-weight:bold}
   .oc{flex:1 1 250px;min-width:244px}
   /* Z-SLED stands alone when the pop-up and side-profile diagrams are hidden
-     (BOX PATTERN / STRAIGHT-IN entry or a type where POP isn't valid). Cap its
-     container at the SVG's natural 620px so it stays at its native size and the
-     whole card fits in the default 1480x980 window without vertical scrolling. */
-  #zSledOc{max-width:620px}
+     (BOX PATTERN / STRAIGHT-IN entry, or a type where POP isn't valid). The SVG's
+     natural viewBox is 620 x 840 (aspect ~0.74). In the default 1480 x 980 window
+     the right pane has roughly 820 px of vertical room after the title bar / tools
+     bar / callout / padding, and the Z-SLED card needs the SVG + a ~25 px header +
+     a ~40 px "Pop-out diagram" button underneath -- so the SVG can be at most ~755
+     px tall, which at the natural aspect means width <= ~555 px. Cap at 540 px so
+     the whole Z-SLED card including the Pop-out button fits without scrolling. */
+  #zSledOc{max-width:540px}
   .oc h4{margin:0 0 6px;background:#000;color:#fff;font-size:11px;letter-spacing:1px;
     display:inline-block;padding:3px 18px 4px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
   .card{background:#fff;border:1px solid #000;width:100%;display:block}
