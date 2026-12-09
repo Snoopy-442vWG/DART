@@ -20,7 +20,7 @@ Accumulating as features land. Date and ship notes finalised when the tag is cut
 ### UI / cosmetic
 
 - **Zoom-out background.** Ctrl-- in DART (WebView2 zoom-out) used to expose a `#f0f0f0` strip around the laid-out body because the `<html>` element's default background showed through. `<html>` is now explicitly `var(--silver)` to match the body, so zooming out is seamless.
-- **About dialog credits Claude** inline with the 442 vWG Discord line ("Brought to you by the 442nd Virtual Wing built by Claude - visit our Discord at ...").
+- **About dialog credits Claude** inline with the 442 vWG Discord line ("Brought to you by the 442nd Virtual Wing built with Claude - visit our Discord at ...").
 
 ### Docs
 
