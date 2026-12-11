@@ -7,7 +7,7 @@
 ; See BUILD_AND_PUBLISH_DART.md for the full build / publish walkthrough.
 
 #define MyAppName         "DART"
-#define MyAppVersion      "1.0.1"
+#define MyAppVersion      "1.1.0"
 #define MyAppPublisher    "442 vWG by Snoopy"
 #define MyAppURL          "https://github.com/Snoopy-442vWG/DART"
 #define MyAppExeName      "DART.exe"

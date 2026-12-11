@@ -423,8 +423,14 @@ Each new release repeats a short cycle. Everything stays on the
    **442-vWG-1.0.0** → title `DART 1.0.2` → paste the new CHANGELOG
    section → attach the new `DART Installer.exe` → **Publish release**.
    The in-app update checker will pick up the new tag within a minute
-   and show every v1.0.1 user the yellow "Update available" link on
+   and show every v1.0.1+ user the yellow "Update available" link on
    their next launch.
+
+> **Future: automated signed releases.** `.github/workflows/release.yml`
+> and `docs/SIGNPATH_APPLICATION.md` are checked in as a ready-to-go
+> SignPath + GitHub Actions pipeline we can activate later. See the
+> workflow file's header for how to flip it on. The manual flow above
+> is the primary release path for now.
 
 ---
 

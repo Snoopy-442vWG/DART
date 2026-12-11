@@ -7,9 +7,12 @@
 <style>
   :root{--silver:#c0c0c0;--line:#808080;--green:#17c017;--blue:#0a1aa0;--lbl:#363636}
   *{box-sizing:border-box}
-  /* Body background matches the .win silver so, when the DART window is
-     resized wider or taller than the laid-out content, the overflow area
-     reads as one surface with the tool instead of a darker frame. */
+  /* Body AND html background both match the .win silver. body covers the
+     case where the DART window is resized wider or taller than the laid-out
+     content; html covers the case where the user Ctrl-- zooms out in
+     WebView2, which shrinks the body and exposes the html element's area
+     (default #f0f0f0 in Edge/Chromium) around the shrunken content. */
+  html{background:var(--silver)}
   body{margin:0;background:var(--silver);font-family:Arial,Helvetica,sans-serif;color:#222}
   .win{max-width:1560px;margin:0 auto;background:var(--silver);
     border:2px solid #dfdfdf;border-right-color:#404040;border-bottom-color:#404040}
@@ -66,6 +69,10 @@
     font-size:13px;font-family:Arial,sans-serif;padding:2px 6px;height:24px}
   select.g{padding-right:2px}
   input.g:focus,select.g:focus{outline:2px solid #0a1aa0;outline-offset:0}
+  /* Yellow border on a fuze field means the sim would show INVALID FUZING for the current
+     munition / profile / wells combination. Mirrors DSMS Inventory page behavior where an
+     invalid fuze choice is highlighted in yellow. Tooltip on the wrapping .fg holds the reason. */
+  select.g.invalid-fuze{background:#fff5a1;border:2px solid #d9a200;padding:1px 5px}
   .gdisp{background:var(--green);border:1px solid #000;color:#000;font-weight:bold;
     font-size:13px;padding:3px 10px;display:inline-block}
   input[type=checkbox].c{width:14px;height:14px;accent-color:#17c017;margin:0}
@@ -101,12 +108,39 @@
   .card{background:#fff;border:1px solid #000;width:100%;display:block}
   .card.mirror{transform:scaleX(-1);transform-origin:center}
   .card.mirror text{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}
+  /* Night-kneeboard mode. Toggled by the "Night" button in the toolbar.
+     Uses CSS filter rather than restyling the SVG internals, so it applies
+     uniformly to the Z-Sled, both Pop-up cards, the Side Profile card, and
+     the embedded background images (side-profile aircraft, FAQ screenshots).
+     hue-rotate(180deg) after invert(1) keeps colored markers close to their
+     original hue (red TARGET stays red instead of flipping to cyan). The
+     outline stays black so the sled is still distinguishable from the
+     silver pane behind it in day mode; in night mode the invert flips that
+     to white on black, which is what a night-kneeboard needs. */
+  body.night-mode svg.card,
+  body.night-mode svg.card-direct,
+  body.night-mode svg.card-indirect,
+  body.night-mode svg.card-side{
+    filter:invert(1) hue-rotate(180deg);
+    border-color:#fff;
+  }
+  /* Night toolbar button -- inverts its own look when active so the user
+     has a clear state indicator. */
+  .btn#nightBtn.on{background:#1a1a1a;color:#ffbe3a;border-color:#000}
   .exp{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .exp .btn{text-align:center;padding:5px}
   .ocnote{font-size:11px;color:#333;margin-top:8px;line-height:1.5}
   .foot{font-size:10.5px;color:#555;padding:6px 12px;border-top:1px solid var(--line);background:#cacaca;margin-top:12px}
   .wmark{position:relative}
-  .wmark .wm{position:absolute;top:16px;left:50%;transform:translateX(-50%);
+  /* Watermark sits inside .form (left pane) and is absolutely positioned
+     relative to it. Vertically placed around the DELIVERY PARAMETERS +
+     output-boxes band (below WEAPON CONFIGURATION) so it reads as a backdrop
+     to the busy part of the form rather than hiding behind the top header.
+     62% / translate(-50%, -50%) puts the watermark's centre about 62% of
+     the way down the .form column, which lands between the two output-box
+     rows at the default 1480x980 window size -- comfortably below the
+     WEAPON CONFIGURATION header and comfortably above the pane's bottom. */
+  .wmark .wm{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);
     width:575px;max-width:88%;height:auto;opacity:.09;pointer-events:none;
     user-select:none;z-index:6}
   .wmark-unused::before{content:'';background:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAG8UlEQVR42kWWW2ykZQGGn+/7/uOcOp3OtDttp6ftHmBddhVJUMiCoCC4KichG6KGBLz0xsilBG+MxkMMMRpiNGAgaHQNCWjUhIB4KGdddFm2e2C27badtjOd9p/5//kP3+cFilfv1Zv36nnyCkAABiH46A2fvs9bvfSVXmfr6tVUl3QhL8YPjNJqbmF5FqnJ8HIOft4nDmMqo2WW3l7FdANTt0SvNFx9Mxxv/PiVF3//DFoDCAXIa7/3K2/PyvknrYuLj65tbM4249TbVb4ww3lu/v51BDqhcXODoSurjBwZZf/d+7h8vs2Be/bz2m/O0Mu06OvMSbfb07nN1j0Te6842Lj/a79bXvhjJpCSa644+rRavnDiVJKmfbcopVJSKoVwJI3jo/QXe3hVF51p4t0Eu2ix8Vab2nyV9htdtJVhjGaQae33d/QhS1nx2OQz/1z89wlx5Jpjd8rF0yf/FcVp4hcsZTJQCiklOhmQbYegAKGxSgqNQbf7gMR2SzjlPJmGNEsRQpBIiR0E6WHXssLpfXeqMcFj21E0m1RGKbu29H0HAbjSkPR2ccYk1ZkhatM1ikNFisMlKpNlnLJFpmJ0oLFtF9vNYaSFY9skbt7IsCeKaVRTeWV9h/JwsTw0JOpjZVErFCAZsLGxjjfuMjndoN009NZ3yZs+KgzZXEkwaZ7x+RqxSuhv9cl5LkraeEUXIYWIMoQd930rsB23mPcolhRjc3naSwGbG5vk6h5j1QYXFi5z/72Chx4o8l4zQwqYnFT84LEuz/+hy8zRCYxp4QUx9ckR7FGbS50dehTY2oykqtX2POxULT8b13T6gRB2SrcfUKvXOf/6Kj/8tseJe0ssvBrT6RiCwLC8ornpxhx75wzP/XabxoE6WgwoxDa+6yB7Ekt6wpKiJ42S9EXKrkho9/ssvnaZUq3Myrs9vnif5BM35Pn1yR4fu9ZBZwbpCiZnFL882ePqoz633worZ7qUR8rga8SEoDHrMjesyLkWEmGMsAUMDFmUQU0gcDBRwEMPFHnhpYg7jvu8/NKAvYdt9pzLqD/a47PHfc6cTfj6V4dIegGgMBXN3kvbXGEbrprJU/MUlhCCqC1INzPcVKAKLmkC1YrmYjMjDA1/eiFidtriF0/22f/3BPtzHmstjRTQXNLUKppeP6XoGdIwRaNJBglaZ8hizuXITI1rZmrsKeRwpEQKgYAP0gBIyHqac9fZmNtd4r4BAUIAgMEgB4ZgtoptuZRjReo4QkohSGJY2owZ6AwRJDiuYH0LZqYlrif41E0eKysZX/5SnhOf91l5J+WWm118TzDVUGxsCZQtCFoD/B2F07NZVS5BGCN3wpQ3LgRU8j6eq7i8FpLpGGHnefxnu3zimMezz4Vcd73LhYsp7zUzrj/mcvLZkBuPeTz+8x2M8nFcAVrQSVL+1hnQbAf4tjRyN0z1xEiR+XqJaJBRdHyIIxpXlnni6QEv/zXk7rvyLCzECCEQEhZeifnCPXle/HPIE09FzBweIe6HhEHEq+8sM4gNcWroRQmqWK48XKv4uZmxAjlLiI1OF2tgiOyESrXKU0+2iMKUz9yWAw2louTgQYsf/aTLt74bMH9kisj0cbsZhbyPtHwa1RJjJVecW9rqicnpuY35A/XqcG7IKGHEueYyca9HOIiIKi5lr8j5U5vILGS0ajAGWlsClM/Mh0YI04DgUpdqqYRXKvPhuTqZxpxebov2WmtDHKqPX85NjNXPdowxRosh36a10cLJBrgiozSdQzkeaapIB4Ax2J5AOYY4Cuk1d9Eo3KEi9akGIgh5t9U3rklFOehctiwtTq2fae4JCiU95HlqtdUl7acMooxdK6P/bpcsazGIB7hVH2UrsiAj2UlBg+sX0EWfsufj9Dt0owQptC4HHelb9imVVkZ3p012YjsKdS/LpGUZyrM5pm+dwqvm2TrdwfgepVGf+Vv2MXaoztJf3qM4N8q+uw4xeWyGtbfWkWMu7lUFoihCL2/rCSHVmpt7WADsn5o9WW1v33l6WMT7HvyIbYWpWPtHi83FLnOfnCU/5hO2+3SWukS9iPH9NepX19k8t83K6+uEnT7D8yWC3cT031xNjg4sZ9UvPLu4cvEO8QjIR4emSwdL6vlxE3/8bLfLcmIybAc7bzN21RDbzR2C5RBcwErI5T2inRidSDAW7ohD2kupbIbqYKXIei63cHYnu+2RbnNH8D7txoA3Pbv/mxNx+iBOMrxmG7pCkQ1SlGMhbYVwDDrLSIIUy7OxLEWmNYUoYTQCYeztNcf6afPiuW8AIf83yQcjMDU1u1e7x1WSHh7Y0kcII4wQBo1Avn9y/lcCo40WdpKGxrbePi+T57l06cJ//SUA8x8Bc0HeWVtDKwAAAABJRU5ErkJggg==') center/contain no-repeat}
@@ -130,7 +164,24 @@
   .warn b{color:#7a5a00}
   .mgrp{margin-bottom:10px}
   .mgrp .mh{font-weight:bold;font-size:12px;color:#0a1aa0;border-bottom:1px solid var(--line);padding-bottom:2px;margin-bottom:5px}
-  .prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+  .prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 6px;border-radius:2px}
+  /* Rows saved with a form snapshot (v1.0.2+) are clickable -- hover highlight
+     makes that discoverable. Legacy v1.0.1 rows have no snapshot; they skip
+     the .prow-click class so the hover cue doesn't lie about them being
+     reloadable. */
+  .prow.prow-click{cursor:pointer}
+  .prow.prow-click:hover{background:#dfe8f5}
+  /* v1.0.2 CSV export: per-row checkbox for multi-select. accent-color
+     matches the existing green form checkboxes so it looks native. */
+  .prow .psel{width:14px;height:14px;accent-color:#17c017;margin:0;cursor:pointer;flex-shrink:0}
+  .prow .psel:disabled{cursor:not-allowed;opacity:0.4}
+  /* v1.0.2 Saved Profiles footer: INCLUDE DIAGRAMS checkbox + label pair
+     sits between Export Selected and Export to JAFDTC. Letter-spacing and
+     weight match the mtitle/button type scale so the label does not feel
+     like a stray chunk of body text in the footer row. */
+  .savefoot-chk{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:bold;
+    letter-spacing:0.5px;color:#222;cursor:pointer;margin:0 4px;padding:0 2px;user-select:none}
+  .savefoot-chk input{width:14px;height:14px;accent-color:#17c017;margin:0;cursor:pointer}
   .prow .pdel{margin-left:auto;background:#d9534f;color:#fff;border:1px solid #a33;padding:0 7px;font-size:11px;font-weight:bold;cursor:pointer;line-height:17px;height:19px}
   .prow .pdel:hover{background:#c9302c}
   .mfoot .danger{background:#d9534f;color:#fff;border-color:#a33 #a33 #a33 #a33}
@@ -150,13 +201,13 @@
       <div class="tline"><span class="mk">DART</span><span class="sub">— Delivery Analysis &amp; Reference Tool — A-10C</span></div>
       <div class="tsub">Weapons Delivery Planning for DCS World</div>
     </div><span class="sp"></span>
-    <div class="twin"><span id="versionChip" class="sub" style="margin-right:4px;font-size:11px">v1.0.1</span><a id="updateBadge" href="#" target="_blank" rel="noopener" style="display:none;margin-right:4px;color:#ffe25f;font-weight:bold;font-size:11px;text-decoration:underline;cursor:pointer" title="Click to open the release on GitHub"></a></div></div>
+    <div class="twin"><span id="versionChip" class="sub" style="margin-right:4px;font-size:11px">v1.1.0</span><a id="updateBadge" href="#" target="_blank" rel="noopener" style="display:none;margin-right:4px;color:#ffe25f;font-weight:bold;font-size:11px;text-decoration:underline;cursor:pointer" title="Click to open the release on GitHub"></a></div></div>
 
   <div class="tools">
     <div class="grp"><label for="munSel">MUNITION</label>
       <select class="g" id="munSel"></select></div>
     <div class="grp"><button class="btn accent jafdtc" title="Export the current profile to a JAFDTC .jafdtc file (442 vWG fork schema). Adds CustomProfiles entry under the matching munition.">Export to JAFDTC</button>
-      <button class="btn" id="dlZSledBtn" title="Download the Z-Sled card as a PNG, suitable for a kneeboard or Battle Book insert.">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn" title="Download the Pop-up diagram (direct or indirect) as a PNG. Only available for pop-up entries.">Download Pop-up PNG</button><button class="btn" id="dlSideBtn" title="Download the Side Profile diagram as a PNG. Only available for pop-up entries.">Download Side Profile PNG</button></div>
+      <button class="btn" id="dlZSledBtn" title="Download the Z-Sled card as a PNG, suitable for a kneeboard or Battle Book insert.">Download Z-Sled PNG</button><button class="btn" id="dlPopBtn" title="Download the Pop-up diagram (direct or indirect) as a PNG. Only available for pop-up entries.">Download Pop-up PNG</button><button class="btn" id="dlSideBtn" title="Download the Side Profile diagram as a PNG. Only available for pop-up entries.">Download Side Profile PNG</button><button class="btn" id="nightBtn" title="Night-kneeboard mode. Inverts the diagram colors (black background, white lines) so the Z-Sled / Pop-up / Side Profile cards and their PNG downloads are easier to read on a night sortie. Form fields are unchanged.">Night: Off</button></div>
     <div class="grp" style="margin-left:auto"><button class="btn" id="savedBtn" title="Open the Saved Profiles list. Review, delete or export profiles you have saved from the WEAPON CONFIGURATION panel.">▣ Saved Profiles (<span id="savedCount">0</span>)</button><button class="btn" id="aboutBtn" title="About DART -- version, credits, links and update status." style="font-weight:bold">ABOUT</button></div>
   </div>
 
@@ -187,6 +238,7 @@
         <div class="row">
           <div class="fg" style="width:260px" title="Plain-text description of the selected munition or delivery."><span class="lbl">DESCRIPTION</span><span class="b" id="wcDesc" style="white-space:nowrap">500 LB GP — HIGH DRAG</span></div>
           <div class="fg" id="tFuzeFg" style="width:120px" title="Fuze device fitted in the bomb tail well. Choose the installed hardware or Plugged for an unused well."><span class="lbl">TAIL FUZE WELL</span><select class="g" id="tFuzeSel"></select></div>
+          <div class="fg" id="fuzeArmFg" style="width:100px" title="DSMS Profile Control page FUZE setting (OSB 7): which end(s) of the bomb arm on release. N/T = both nose and tail, N = nose only, T = tail only. Drives the JAFDTC FuzeOption export. For MK-82 Air / BDU-50HD this also sets drag mode (NOSE = low drag, TAIL / N/T = high drag with ballute). A yellow border means the sim would show INVALID FUZING for this combination."><span class="lbl">FUZE</span><select class="g" id="fuzeArmSel" style="font-weight:bold"><option value="N/T">N/T</option><option value="N">N</option><option value="T">T</option></select></div>
           <div class="fg" id="tArmFg" title="Fuze arming delay (seconds). Time from release until the fuze arms and can function. 476 TTP §5.6 for recommended values per delivery."><span class="lbl">ARM DELAY</span><span class="vr"><input class="g" id="tArm" style="width:30px" value="4"><span class="u">SEC</span></span></div>
           <div class="fg" id="tFdlyFg" title="Fuze function delay (seconds). Post-impact delay before detonation -- 0.00 for instant, longer for penetration deliveries."><span class="lbl">FUNC DELAY</span><span class="vr"><input class="g" id="tFdly" style="width:30px" value="0"><span class="u">SEC</span></span></div>
           <div class="fg" id="laserFg" title="Laser designator code (1111 to 1788) matched between the LGB seeker head and the designating laser. Must match the designator."><span class="lbl">LASER CODE</span><input class="g" id="laserInp" style="width:50px" value="1688"></div>
@@ -485,24 +537,28 @@
               <text x="757" y="724" text-anchor="middle"><tspan data-f="actionInplaneNm">2.3</tspan> nm</text>
               <text x="757" y="768" text-anchor="middle"><tspan data-f="actionAgl">300</tspan> AGL</text>
               <text x="757" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="actionMsl">300</tspan> MSL)</text>
+              <text x="757" y="640" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="actionG">1.0</tspan> G</text>
             </g>
             <!-- PUP — moved LEFT to x=1050 so the text block clears the climb line even for longer numbers. -->
             <text x="1050" y="680" text-anchor="middle" font-weight="bold">PUP</text>
             <text x="1050" y="724" text-anchor="middle"><tspan data-f="pupInplaneNm">1.8</tspan> nm</text>
             <text x="1050" y="768" text-anchor="middle"><tspan data-f="pupAgl">300</tspan> AGL</text>
             <text x="1050" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="pupMsl">300</tspan> MSL)</text>
+            <text x="1050" y="640" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="pupG">3.0</tspan> G</text>
 
             <!-- PDP — moved DOWN closer to the PDP tick, upper-left side. Centered under PDP header. -->
             <text x="1550" y="130" text-anchor="middle" font-weight="bold">PDP</text>
             <text x="1550" y="174" text-anchor="middle"><tspan data-f="pdpNm">1.0</tspan> nm</text>
             <text x="1550" y="218" text-anchor="middle"><tspan data-f="pd">1690</tspan> AGL</text>
             <text x="1550" y="262" text-anchor="middle" fill="#c00">(<tspan data-f="pdMsl">1690</tspan> MSL)</text>
+            <text x="1550" y="306" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="pdpG">3.0</tspan> G</text>
 
             <!-- APEX — moved UP (and kept slightly LEFT of tick center at x=1760) so the red (MSL) line clears the crest line. -->
             <text x="1760" y="80" text-anchor="middle" font-weight="bold">APEX</text>
             <text x="1760" y="124" text-anchor="middle"><tspan data-f="apexNm">0.8</tspan> nm</text>
             <text x="1760" y="168" text-anchor="middle"><tspan data-f="apex">1934</tspan> AGL</text>
             <text x="1760" y="212" text-anchor="middle" fill="#c00">(<tspan data-f="apexMsl">1634</tspan> MSL)</text>
+            <text x="1760" y="40" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="apexG">1.0</tspan> G</text>
 
             <!-- 20° — vertically centered in the white space BETWEEN the climb-angle arrow's two arrowheads.
                  Climb arrow: top arrowhead ≈ y=720, bottom arrowhead ≈ y=830; shaft midpoint ≈ y=780. -->
@@ -517,12 +573,14 @@
             <text x="2300" y="784" text-anchor="middle"><tspan data-f="relNm">0.38</tspan> nm</text>
             <text x="2300" y="828" text-anchor="middle"><tspan data-f="relAgl">1400</tspan> AGL</text>
             <text x="2300" y="872" text-anchor="middle" fill="#c00">(<tspan data-f="pickleMsl">1400</tspan> MSL)</text>
+            <text x="2300" y="916" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="relG">1.0</tspan> G</text>
 
             <!-- MRA — moved UP and LEFT so the full block clears the pull-out curve. Centered under MRA. -->
             <text x="2640" y="680" text-anchor="middle" font-weight="bold">MRA</text>
             <text x="2640" y="724" text-anchor="middle"><tspan data-f="mraNm">0.2</tspan> nm</text>
             <text x="2640" y="768" text-anchor="middle"><tspan data-f="minAlt">800</tspan> AGL</text>
             <text x="2640" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="recMsl">800</tspan> MSL)</text>
+            <text x="2640" y="860" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="mraG">4.0</tspan> G</text>
 
             <!-- Target — SINGLE LINE ABOVE the ground line so the ground line stays visible. White backing only covers the label footprint, not the ground line. -->
             <rect x="2660" y="935" width="430" height="42" fill="#fff"/>
@@ -546,15 +604,15 @@
       <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:10px">
         <img src="dart_icon_128.png" alt="DART" style="width:64px;height:64px;flex-shrink:0;image-rendering:crisp-edges">
         <div>
-          <div id="aboutVersionHeader" style="font-size:18px;font-weight:bold;color:#0a1aa0">DART v1.0.1</div>
-          <div id="aboutVersionBuild" style="color:#333;margin-top:2px">Delivery Analysis &amp; Reference Tool — v1.0.1 (442 vWG build)</div>
+          <div id="aboutVersionHeader" style="font-size:18px;font-weight:bold;color:#0a1aa0">DART v1.1.0</div>
+          <div id="aboutVersionBuild" style="color:#333;margin-top:2px">Delivery Analysis &amp; Reference Tool — v1.1.0 (442 vWG build)</div>
           <div id="aboutUpdateLine" style="color:#333;margin-top:4px;font-size:11px">Checking for updates…</div>
         </div>
       </div>
       <p style="margin:0 0 10px 0">Thank you Noodle for DAPS, his original Excel tool that DART stemmed from, the authors of the 476TTP 3-3.A-10C (<a href="https://www.476vfightergroup.com" target="_blank" rel="noopener" style="color:#0a1aa0">www.476vfightergroup.com</a>), and the 76 vFS Battle Book. DART is a standalone weapons planning tool for DCS World initially focusing only on the A-10C with the goal of adding additional modules.</p>
-      <p style="margin:0 0 10px 0">Plan delivery parameters, pop-up information, and export data to JAFDTC to include in the DSMS tab.</p>
+      <p style="margin:0 0 10px 0">Plan delivery parameters, pop-up information, and export data to <a href="https://github.com/Snoopy-442vWG/JAFDTC" target="_blank" rel="noopener" style="color:#0a1aa0">JAFDTC (442 vWG)</a> to include in the DSMS tab.</p>
       <p style="margin:0 0 10px 0">DART is free software released under GPLv3 (see <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener" style="color:#0a1aa0">gnu.org</a> for more information) — plan, share, and enjoy.</p>
-      <p style="margin:0 0 10px 0">Brought to you by the 442nd Virtual Wing - visit our Discord at <a href="https://discord.gg/442vwg" target="_blank" rel="noopener" style="color:#0a1aa0">https://discord.gg/442vwg</a>.</p>
+      <p style="margin:0 0 10px 0">Brought to you by the 442nd Virtual Wing built with <a href="https://www.anthropic.com/claude" target="_blank" rel="noopener" style="color:#0a1aa0">Claude</a> - visit our Discord at <a href="https://discord.gg/442vwg" target="_blank" rel="noopener" style="color:#0a1aa0">https://discord.gg/442vwg</a>.</p>
     </div>
     <div class="mfoot"><span style="flex:1"></span><button class="btn accent" id="aboutOk">OK</button></div>
   </div>
@@ -730,20 +788,19 @@
 
 <div class="ovl" id="savedOvl">
   <div class="modal">
-    <div class="mtitle"><span class="mk">Saved Profiles — Export to JAFDTC</span>
+    <div class="mtitle"><span class="mk">Saved Profiles</span>
       <span class="wbtn" id="savedClose">✕</span></div>
     <div class="mbody">
-      <div class="warn"><b>On JAFDTC import</b> these load into the jet's <b>DSMS tab</b> and
-        <b>replace the existing profiles for each munition listed below</b>. Munitions not
-        listed here are left untouched, and non-DSMS settings — including <b>laser codes</b>
-        where applicable — are never modified.</div>
+      <div class="warn" style="margin-bottom:8px"><b>Click a row</b> to load the profile back into the planner. <b>Tick the checkboxes</b> and use <b>Export Selected</b> for a CSV mission card, or <b>Export to JAFDTC</b> to push every saved profile into the jet's DSMS (replaces the existing profiles for each listed munition; non-DSMS settings and laser codes are not modified).</div>
       <div id="savedList"></div>
     </div>
     <div class="mfoot">
+      <button class="btn" id="savedCancel" title="Close this overlay and return to the planner.">Close</button>
       <button class="btn danger" id="savedDeleteAll" title="Delete every saved profile. Prompts for confirmation.">Delete All</button>
       <span style="flex:1"></span>
-      <button class="btn" id="savedCancel" title="Close this overlay and return to the planner.">Close</button>
-      <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema).">Export to JAFDTC</button>
+      <button class="btn" id="exportSelectedCsvBtn" title="Export the ticked profiles to a .csv mission card -- munition, dive, type, entry, altitudes, speeds, MIL, DTOF, MALT, SEM, fuze, G loading. Opens in Excel / Google Sheets / Numbers directly.">Export Selected (CSV)</button>
+      <label class="savefoot-chk" title="When ticked, Export to JAFDTC produces a .zip containing the .jafdtc file PLUS a Z-sled, Pop-up and Side Profile PNG for every saved profile (gun / rocket / APKWS included). Filename: DART_EXPORT_DDMMMYY.zip."><input type="checkbox" id="includeDiagramsChk"> INCLUDE DIAGRAMS</label>
+      <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema). Tick INCLUDE DIAGRAMS above to get a .zip with diagram PNGs as well.">Export to JAFDTC</button>
     </div>
   </div>
 </div>
@@ -963,6 +1020,14 @@ function solvePopup(o,ac){
   var pupInplaneNm = pupInplane / NM;                           // PUP distance projected onto the attack plane
   var actionInplaneNm = pupInplaneNm + commitNm;
   var hEop = o.run_in_agl + rTurn*(1-Math.cos(gc));
+  // Canonical G loading at each waypoint of the pop. pup_g and pdp_g come
+  // from nPop (the pullup / pulldown arc design G, 3.0 per 476 TTP 3-3
+  // 5.7.6.1 "3 G wings-level"). action_g is 1.5 for an indirect pop's offset
+  // turn (gentle), 1.0 for a direct pop (no turn). apex_g and rel_g are 1 G
+  // (unloaded arc crest and unloaded pickle), mra_g is 4 G (CLM/TLT SEM
+  // definition, floor for safe escape). These show on the side-profile card
+  // so pilots can check G budget at each waypoint before stepping.
+  var actionG = indirect ? 1.5 : 1.0;
   return {V0_ktas:V0/KT,V_rel_ktas:mr.V/KT,V_min_ktas:mr.Vmin/KT,r_turn:rTurn,gamma_c:gammaC,offset_deg:offset,pop_type:o.pop_type,
     turn_deg:turnDeg,offset_solved_deg:offSolved,a_ft:aSide,b_ft:bSide,c_ft:cSide,
     ip_to_ap_nm:ipToAp/NM,t_drive:tDrive,
@@ -971,6 +1036,7 @@ function solvePopup(o,ac){
     rel_nm:relNm,rollout_nm:rolloutNm,apex_nm:apexNm,pdp_nm:pdpNm,climb_start_nm:climbStartNm,
     pup_inplane_nm:pupInplaneNm,action_inplane_nm:actionInplaneNm,hEop_agl:hEop,
     run_in_agl:o.run_in_agl,
+    action_g:actionG, pup_g:nPop, apex_g:1.0, pdp_g:nPop, rel_g:1.0, mra_g:4.0,
     t_pop:mr.t,t_ingress:tIngress,t_commit:tCommit,t_ip_to_pickle:tTot};
 }
 root.WDP={Atmos:Atmos,drop:drop,solveSled:solveSled,solvePopup:solvePopup,WEAPONS:WEAPONS,fragMtof:fragMtof,altitudeLost:altitudeLost};
@@ -1041,7 +1107,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   // in the UI. On a release bump (v1.0.2, v1.0.3, ...) change this ONE line;
   // the upper-right version chip and the ABOUT dialog text are populated from
   // it on page load.
-  var DART_VERSION='1.0.1';
+  var DART_VERSION='1.1.0';
   var DART_REPO='Snoopy-442vWG/DART';
   var DART_RELEASES_URL='https://github.com/'+DART_REPO+'/releases';
   var DART_API_LATEST='https://api.github.com/repos/'+DART_REPO+'/releases/latest';
@@ -1166,6 +1232,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       tFuzeSel=document.getElementById('tFuzeSel'), tArm=document.getElementById('tArm'), tFdly=document.getElementById('tFdly'),
       nFuzeFg=document.getElementById('nFuzeFg'), nArmFg=document.getElementById('nArmFg'), nFdlyFg=document.getElementById('nFdlyFg'),
       tFuzeFg=document.getElementById('tFuzeFg'), tArmFg=document.getElementById('tArmFg'), tFdlyFg=document.getElementById('tFdlyFg'),
+      fuzeArmSel=document.getElementById('fuzeArmSel'), fuzeArmFg=document.getElementById('fuzeArmFg'),
       laserFg=document.getElementById('laserFg'), laserInp=document.getElementById('laserInp'), plugFg=document.getElementById('plugFg'),
       airSel=document.getElementById('airSel'), runinSel=document.getElementById('runinSel'),
       runinFg=document.getElementById('runinFg'), entrySel=document.getElementById('entrySel'),
@@ -1309,7 +1376,67 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // AMMO selector shown only for the gun (GAU-8/A). DCS A-10C loadouts: TP, HEI, Combat Mix.
     var ammoFg=document.getElementById('ammoFg');
     if(ammoFg) ammoFg.style.display=(m.cat==='guns')?'':'none';
+    // DSMS profile-level FUZE arming select (OSB 7): NOSE / TAIL / N/T. Applies to every A-10C
+    // bomb class (GP low/high drag, CBU, LGB, IAM, practice); the gun, unguided rockets, APKWS
+    // and Mavericks carry no DSMS fuze field and have it hidden. Defaults to N/T for everything
+    // except the MK-82 Air family where it is auto-picked by release type on syncType().
+    show(fuzeArmFg, m.cat==='bombs');
+    if(m.cat==='bombs' && fuzeArmSel) fuzeArmSel.value='N/T';
     syncWells();
+  }
+  // Pick N/T vs NOSE for MK-82 Air / BDU-50HD by release type, per the manual: LAHD is
+  // high-drag retarded (ballute deploys) so TAIL or N/T; everything else (LALD, DB, HADB,
+  // HARB, VLD) is low-drag (ballute locked) so NOSE. Called from syncType() and from the
+  // delivery-type listener. No-op for any other munition: the pilot's chosen fuze stays.
+  function autoFuzeForAirBomb(){
+    if(!fuzeArmSel) return;
+    var m=MUN.find(function(x){return x.c===munSel.value;});
+    if(!m || (m.c!=='MK-82AIR' && m.c!=='BDU-50HD')) return;
+    fuzeArmSel.value = (typeSel.value==='LAHD') ? 'N/T' : 'N';
+  }
+  // Build the one-line "INVALID FUZING" reason for the current munition / profile / wells
+  // combo, mirroring DCS A-10C II manual page 470 "INVALID FUZING" rules. Returns an empty
+  // string when the combination is valid.
+  function fuzeInvalidReason(){
+    if(!fuzeArmSel || fuzeArmFg.style.display==='none') return '';
+    var m=MUN.find(function(x){return x.c===munSel.value;});
+    if(!m) return '';
+    var arm=fuzeArmSel.value;
+    // CBU-87 / CBU-97 : TAIL-only arming means the submunition never functions ("Munition
+    // will dud" per IFG Hawgsmoke CBU-87 abort notes). NOSE = timed mode, N/T = FZU-39
+    // radar/proximity mode (normal HOF airburst). Only TAIL is called out as invalid here.
+    if((m.c==='CBU-87'||m.c==='CBU-97') && arm==='T')
+      return 'INVALID FUZING: TAIL-only arming duds the submunition dispense.';
+    // MK-82 Air family : NOSE fuze = low-drag release (ballute locked). High-drag release
+    // (LAHD) requires N/T or TAIL so the ballute deploys. See manual p.649 and p.470.
+    if((m.c==='MK-82AIR'||m.c==='BDU-50HD') && arm==='N' && typeSel.value==='LAHD')
+      return 'INVALID FUZING: LAHD is a high-drag release. Set fuze to N/T or T so the ballute deploys.';
+    // MK-82 Air family : TAIL/N/T fuze = high-drag release. LALD/DB/HADB/HARB/VLD are
+    // low-drag (ballute locked) and require NOSE. The sim throws INVALID FUZING when the
+    // FMU-139 tail fuze is set up for a non-FixedHigh config.
+    if((m.c==='MK-82AIR'||m.c==='BDU-50HD') && (arm==='T'||arm==='N/T') && typeSel.value!=='LAHD')
+      return 'INVALID FUZING: '+typeSel.value+' is a low-drag release. Set fuze to N (ballute locked) or switch to LAHD.';
+    // MK-82LD / MK-84LD / GBU-10 / GBU-12 : TAIL-only arming with the LD-model FMU-139 tail
+    // fuze is called out explicitly on p.470. DART's tail-well dropdown lists FMU-139 for
+    // every GP/LGB bomb, so any TAIL-only with FMU-139 on an LD GP or LGB triggers this.
+    if((m.c==='MK-82LD'||m.c==='MK-84LD'||m.c==='GBU-10'||m.c==='GBU-12'||m.c==='BDU-50LD'||m.c==='BDU-50LGB')
+        && arm==='T' && tFuzeSel && tFuzeSel.value==='FMU-139')
+      return 'INVALID FUZING: FMU-139 (LD) tail fuze does not support TAIL-only arming. Use N/T or change the tail well.';
+    return '';
+  }
+  // Paint or clear the yellow invalid-fuzing border + tooltip on the fuzeArmSel field.
+  // Called whenever anything that feeds fuzeInvalidReason() changes: munition, release
+  // type, fuze arm, tail well.
+  function syncFuzeInvalid(){
+    if(!fuzeArmSel || !fuzeArmFg) return;
+    var reason=fuzeInvalidReason();
+    if(reason){
+      fuzeArmSel.classList.add('invalid-fuze');
+      fuzeArmFg.setAttribute('title', reason);
+    } else {
+      fuzeArmSel.classList.remove('invalid-fuze');
+      fuzeArmFg.setAttribute('title', 'DSMS Profile Control page FUZE setting (OSB 7): which end(s) of the bomb arm on release. N/T = both nose and tail, N = nose only, T = tail only. Drives the JAFDTC FuzeOption export. For MK-82 Air / BDU-50HD this also sets drag mode (NOSE = low drag, TAIL / N/T = high drag with ballute). A yellow border means the sim would show INVALID FUZING for this combination.');
+    }
   }
 
   function syncType(){
@@ -1318,6 +1445,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     diveSel.innerHTML='';
     t.a.forEach(function(v){var o=document.createElement('option');o.textContent=v;if(''+v===''+t.s)o.selected=true;diveSel.appendChild(o);});
     setSEMdefault();
+    // MK-82 Air family: release type decides N/T vs NOSE (drag mode). Run this before
+    // syncEntry so the invalid-fuzing check picks up the new default value.
+    autoFuzeForAirBomb();
+    syncFuzeInvalid();
     syncEntry();
   }
   var sledName=document.getElementById('sledName'), sledProfile=document.getElementById('sledProfile'), sledTitleBg=document.getElementById('sledTitleBg');
@@ -1346,10 +1477,24 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   // DSU-33 nose fuze = airburst: DSMS inserts an 'X' after the dive-angle token
   // (e.g. A 15HD2 -> A 15XHD2). Full burst-height/DTOF re-solve happens in the solver build.
   var sledFuzeVal=document.getElementById('sledFuzeVal');
-  // airburst (DSU-33) fuze flag on the sled; the profile name (incl. its airburst X) is built by recompute.
-  function updateBurstLabel(burst){ if(sledFuzeVal) sledFuzeVal.textContent=burst?'N(A)':'NT'; }
+  // Z-sled FUZE readout. Reads the DSMS Profile-level FUZE arming select (N/T, N, T) and
+  // tags it with an (A) suffix when the nose well holds a DSU-33 airburst fuze AND the
+  // arming path includes the nose. For non-bomb munitions the field is hidden and the
+  // sled shows 'N/A' (handled by recompute's gun / rocket / APKWS branch).
+  function updateBurstLabel(burst){
+    if(!sledFuzeVal) return;
+    if(!fuzeArmSel || !fuzeArmFg || fuzeArmFg.style.display==='none'){ sledFuzeVal.textContent='NT'; return; }
+    var arm = fuzeArmSel.value;                                      // 'N/T' | 'N' | 'T'
+    var label = (arm==='N/T') ? 'NT' : arm;                          // compact sled form
+    var noseInPath = (arm==='N' || arm==='N/T');
+    sledFuzeVal.textContent = (burst && noseInPath) ? label+'(A)' : label;
+  }
   nFuzeSel.addEventListener('change',syncWells);
   tFuzeSel.addEventListener('change',syncWells);
+  // Tail-well change can affect the "FMU-139 LD tail on TAIL-only arming" invalid combo.
+  tFuzeSel.addEventListener('change',syncFuzeInvalid);
+  // DSMS Profile-level FUZE select: pilot override triggers a validation refresh.
+  if(fuzeArmSel) fuzeArmSel.addEventListener('change',syncFuzeInvalid);
   syncMunition();
 
   // ---- saved profiles review (export set for JAFDTC) ----
@@ -1372,13 +1517,72 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       savedList=document.getElementById('savedList'), savedCount=document.getElementById('savedCount'),
       savedDeleteAll=document.getElementById('savedDeleteAll');
   function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  // Fields captured when saving a profile and restored on click-to-load. Covers
+  // every editable input / select in the WEAPON CONFIGURATION and DELIVERY
+  // PARAMETERS sections. Order matters only for munSel (restored first so
+  // dependent dropdowns repopulate before we set them). floorChk is a
+  // checkbox so it's handled separately in capture/apply.
+  var SNAP_FIELDS=['munSel','typeSel','entrySel','diveSel','airSel','qtySel','semSel',
+                   'runinSel','runHdg','offDirSel','floorVal','tgtElev',
+                   'ammoSel','nFuzeSel','plugSel','nArm','nFdly',
+                   'tFuzeSel','tArm','tFdly','fuzeArmSel','hofSel','spinSel','laserInp','timerSel'];
+  function captureFormSnapshot(){
+    var s={};
+    SNAP_FIELDS.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) s[id]=el.value;
+    });
+    var fc=document.getElementById('floorChk'); if(fc) s.floorChk=!!fc.checked;
+    return s;
+  }
+  function applyFormSnapshot(snap){
+    if(!snap) return false;
+    // Munition first: changing it repopulates TYPE, shows/hides AMMO, etc.
+    var m=document.getElementById('munSel');
+    if(m && snap.munSel!==undefined){
+      m.value=snap.munSel;
+      m.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    // Remaining fields in SNAP_FIELDS order (munSel already applied above).
+    SNAP_FIELDS.forEach(function(id){
+      if(id==='munSel' || snap[id]===undefined) return;
+      var el=document.getElementById(id);
+      if(!el) return;
+      el.value=snap[id];
+      var evName=(el.tagName==='INPUT' && el.type!=='checkbox') ? 'input' : 'change';
+      el.dispatchEvent(new Event(evName,{bubbles:true}));
+    });
+    var fc=document.getElementById('floorChk');
+    if(fc && snap.floorChk!==undefined){
+      fc.checked=!!snap.floorChk;
+      fc.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    // Belt-and-suspenders: any computed output that depends on multiple fields
+    // re-derives here even if a change event got swallowed somewhere.
+    if(typeof recompute==='function') try{ recompute(); }catch(e){}
+    return true;
+  }
   function buildSaved(){
     var n=0, html='';
     SAVED.forEach(function(g, gi){
       html+='<div class="mgrp"><div class="mh">'+escHtml(g.mun)+'</div>';
       g.profiles.forEach(function(p, pi){
         n++;
-        html+='<div class="prow"><span class="pn">'+escHtml(p[0])+'</span><span class="pd">'+escHtml(p[1])+'</span>'+
+        // Rows that carry a snapshot (v1.0.2+ saves) are clickable to reload;
+        // legacy v1.0.1 rows have no snapshot and get a hint on hover instead
+        // of a false-positive click cue.
+        var hasSnap = p.length>=3 && p[2];
+        var cls = hasSnap ? 'prow prow-click' : 'prow';
+        var tip = hasSnap ? 'Click to load '+escHtml(p[0])+' into the form'
+                          : 'Saved before click-to-load support -- delete and re-save to enable loading';
+        // Checkbox for multi-profile CSV export (v1.0.2). Clickable rows still
+        // reload on click; a click on the checkbox itself is intercepted so it
+        // doesn't also fire the reload (stopPropagation in the click handler).
+        var cbTitle = hasSnap ? 'Tick to include this profile in the CSV export'
+                              : 'Cannot export this profile -- saved before v1.0.2';
+        html+='<div class="'+cls+'" data-g="'+gi+'" data-p="'+pi+'" title="'+tip+'">'+
+              '<input type="checkbox" class="psel" data-g="'+gi+'" data-p="'+pi+'" title="'+cbTitle+'"'+(hasSnap?'':' disabled')+'>'+
+              '<span class="pn">'+escHtml(p[0])+'</span><span class="pd">'+escHtml(p[1])+'</span>'+
               '<button class="pdel" type="button" data-g="'+gi+'" data-p="'+pi+'" title="Delete '+escHtml(p[0])+'">Delete</button></div>';
       });
       html+='</div>';
@@ -1401,6 +1605,26 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       persistSaved(); buildSaved();
     });
   });
+  // Per-row click-to-load (separate handler so it's independent of delete).
+  // Skip if the click landed on the Delete button or the CSV-export checkbox
+  // -- those handlers take it.
+  savedList.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('.pdel')) return;
+    if(e.target.closest && e.target.closest('.psel')) return;
+    var row=e.target.closest ? e.target.closest('.prow-click') : null;
+    if(!row) return;
+    var gi=parseInt(row.getAttribute('data-g'),10), pi=parseInt(row.getAttribute('data-p'),10);
+    var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
+    var p=g.profiles[pi];
+    if(p.length<3 || !p[2]){
+      dartAlert('This profile was saved before DART v1.0.2 added click-to-load. Delete it and re-save to enable loading.');
+      return;
+    }
+    if(applyFormSnapshot(p[2])){
+      showSaved(false);              // close the overlay so the user sees the form
+      showToast('Loaded profile: '+p[0]);
+    }
+  });
   savedDeleteAll.addEventListener('click', function(){
     if(SAVED.length===0) return;
     dartConfirm('Delete ALL saved profiles? This cannot be undone.', 'Delete all profiles', function(){
@@ -1412,6 +1636,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   document.getElementById('savedClose').addEventListener('click',function(){showSaved(false);});
   document.getElementById('savedCancel').addEventListener('click',function(){showSaved(false);});
   savedOvl.addEventListener('click',function(e){ if(e.target===savedOvl) showSaved(false); });
+  var _csvBtn=document.getElementById('exportSelectedCsvBtn');
+  if(_csvBtn) _csvBtn.addEventListener('click', exportSelectedCsv);
   // ABOUT and FAQ modals
   function wireOvl(id, btnId, closeIds){
     var ov=document.getElementById(id);
@@ -1515,15 +1741,22 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   function dartAlert(message, title){ dartDialog({message:message, title:title||'DART', confirm:false}); }
   function dartConfirm(message, title, onYes, onNo){ dartDialog({message:message, title:title||'Confirm', confirm:true, okLabel:'Yes', onYes:onYes, onNo:onNo}); }
 
-  function showSaveToast(filename){
+  // Generic transient toast at the top of the window. Caller supplies the
+  // full message (e.g. "Saving: my_file.png" or "Saved profile: GN 10LAS").
+  // The check-mark ✓ and the fade-in / 2.8 s fade-out are the same for all
+  // uses; only the text differs.
+  function showToast(message){
     var t=document.getElementById('saveToast');
     if(!t){ t=document.createElement('div'); t.id='saveToast'; t.className='save-toast'; document.body.appendChild(t); }
-    t.innerHTML='<span class="ok">✓</span>Saving: '+filename;
+    t.innerHTML='<span class="ok">✓</span>'+message;
     void t.offsetWidth;                              // force reflow so the opacity transition runs
     t.classList.add('show');
     clearTimeout(t._hideTimer);
     t._hideTimer=setTimeout(function(){ t.classList.remove('show'); }, 2800);
   }
+  // Back-compat wrapper so the file-download call sites don't have to change
+  // their phrasing. New call sites should prefer showToast directly.
+  function showSaveToast(filename){ showToast('Saving: '+filename); }
   function triggerDownload(blob, filename){
     getDownloads().then(function(dl){
       // Running inside the claude.ai artifact sandbox? Use the Claude SDK.
@@ -1556,9 +1789,14 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       }
     });
   }
-  function svgToPng(svgEl, filename, scale){
-    if(!svgEl){ dartAlert('Diagram not available'); return; }
+  // Render an SVG card to a PNG Blob. Returns a Promise so callers can either
+  // trigger a download (svgToPng) or stuff the blob into a ZIP (the saved-
+  // profiles diagram-bundle export). `scale` defaults to 2 for crisp print.
+  // On any failure the promise resolves to null and the caller decides whether
+  // to alert the user (svgToPng alerts; the ZIP path just skips that image).
+  function svgToPngBlob(svgEl, scale){
     scale=scale||2;
+    if(!svgEl) return Promise.resolve(null);
     var clone=svgEl.cloneNode(true);
     clone.removeAttribute('style');
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -1571,26 +1809,33 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
     var w=vb[2], h=vb[3];
     clone.setAttribute('width',w); clone.setAttribute('height',h);
-
-    // Inline any <image>/<img> references as base64 data URLs so the serialised
-    // output renders standalone (SVG blob for PNG export, data: URL for pop-out).
-    // Without this step the browser has no access to the artifact's own files
-    // and the background image (e.g. the side-profile base) silently disappears.
-    inlineEmbeddedImages(clone).then(function(){
-      var ser=new XMLSerializer().serializeToString(clone);
-      var sblob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+ser],{type:'image/svg+xml;charset=utf-8'});
-      var url=URL.createObjectURL(sblob);
-      var img=new Image();
-      img.onload=function(){
-        var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
-        var ctx=c.getContext('2d');
-        ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-        ctx.drawImage(img,0,0,c.width,c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function(b){ if(!b){dartAlert('PNG encode failed');return;} triggerDownload(b,filename); }, 'image/png');
-      };
-      img.onerror=function(){ URL.revokeObjectURL(url); dartAlert('Could not render SVG to PNG — some embedded assets may not have loaded.'); };
-      img.src=url;
+    return inlineEmbeddedImages(clone).then(function(){
+      return new Promise(function(resolve){
+        var ser=new XMLSerializer().serializeToString(clone);
+        var sblob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+ser],{type:'image/svg+xml;charset=utf-8'});
+        var url=URL.createObjectURL(sblob);
+        var img=new Image();
+        img.onload=function(){
+          var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
+          var ctx=c.getContext('2d');
+          var night=document.body.classList.contains('night-mode');
+          ctx.fillStyle=night?'#000':'#fff'; ctx.fillRect(0,0,c.width,c.height);
+          if(night) ctx.filter='invert(1) hue-rotate(180deg)';
+          ctx.drawImage(img,0,0,c.width,c.height);
+          if(night) ctx.filter='none';
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){ resolve(b||null); }, 'image/png');
+        };
+        img.onerror=function(){ URL.revokeObjectURL(url); resolve(null); };
+        img.src=url;
+      });
+    });
+  }
+  function svgToPng(svgEl, filename, scale){
+    if(!svgEl){ dartAlert('Diagram not available'); return; }
+    svgToPngBlob(svgEl, scale).then(function(blob){
+      if(!blob){ dartAlert('Could not render SVG to PNG — some embedded assets may not have loaded.'); return; }
+      triggerDownload(blob, filename);
     });
   }
   // Returns the currently-visible pop-up diagram card (direct or indirect).
@@ -1743,7 +1988,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // the side profile's base-image aircraft/terrain (not just the labels).
     inlineEmbeddedImages(clone).then(function(){
       var ser=new XMLSerializer().serializeToString(clone);
-      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>html,body{margin:0;background:#fff;height:100%}svg{width:100%;height:100vh;display:block}</style></head><body>'+ser+'</body></html>';
+      // Night mode mirrors to the pop-out window too so the detached diagram
+      // reads the same as what is on screen.
+      var night=document.body.classList.contains('night-mode');
+      var bg = night ? '#000' : '#fff';
+      var svgFilter = night ? 'filter:invert(1) hue-rotate(180deg);' : '';
+      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+winTitle+'</title><style>html,body{margin:0;background:'+bg+';height:100%}svg{width:100%;height:100vh;display:block;'+svgFilter+'}</style></head><body>'+ser+'</body></html>';
       sendPopout(winTitle, html, winW, winH);
     });
   }
@@ -1800,26 +2050,34 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   var JAFDTC_SEM={CLM:'1', TLT:'3', TRN:'2'};
   var JAFDTC_HOF={A:'0',B:'1',C:'2',D:'3',E:'4',F:'5',G:'6',H:'7',J:'8',K:'9'};
   var JAFDTC_RPM={'1':'0','2':'1','3':'2','4':'3','5':'4','6':'5'};
-  function jafdtcFuzeOption(nf, tf){
-    // JAFDTC v1.5.3 FuzeOptions enum: NoseTail=0 (jet default), Nose=1, Tail=2.
-    // Plugged wells disable that end, so a Plugged-nose means Tail-only, and vice versa.
-    // Both plugged is physically meaningless (bomb would not arm) so fall back to NoseTail.
-    var np=(nf==='Plugged'), tp=(tf==='Plugged');
-    if(np && tp) return '0';
-    if(np) return '2';   // Nose plugged -> Tail only
-    if(tp) return '1';   // Tail plugged -> Nose only
-    return '0';          // both wells live -> NoseTail
-  }
+  // JAFDTC v1.5.3 FuzeOptions enum: NoseTail=0 (jet default), Nose=1, Tail=2.
+  // DART's DSMS Profile-level FUZE select (OSB 7) maps straight onto it; the physical
+  // nose/tail well selections drive arm/function delays only.
+  var JAFDTC_FUZE={'N/T':'0', 'N':'1', 'T':'2'};
+  function jafdtcFuzeOption(arm){ return JAFDTC_FUZE[arm] || '0'; }
   function jafdtcDeliveryMode(m){
     // '' means use munition default (CCIP for CCIP-capable, CCRP otherwise)
     if(m.cat==='bombs' && (m.c.indexOf('GBU')===0 || m.c==='BDU-50LGB')) return '1';
     return '';
   }
   function tofBucket(m, type){
-    // Which of DesTOF / HDTOF / LDTOF the fork uses for this munition
+    // Which of DesTOF / HDTOF / LDTOF the JAFDTC v1.5.3 442-vWG fork exposes for
+    // this munition. Driven by the munition's DragTOF / DesTOF flags in the
+    // JAFDTC munitions DB (JAFDTC/Data/db-a10c-munitions.json).
+    //
+    //  GBU family / BDU-50LGB   -> DesTOF only
+    //  MK-82 Air / BDU-50HD     -> DragTOF=true (HDTOF + LDTOF); fuze arm select decides
+    //                              drag mode (per manual p.649): NOSE = low drag (ballute
+    //                              locked) -> LDTOF; TAIL or N/T = high drag (ballute
+    //                              deploys) -> HDTOF. Release type is only the planning
+    //                              intent; the fuze select is what the jet actually acts on.
+    //  everything else bomb     -> DesTOF only
     if(m.c.indexOf('GBU')===0 || m.c==='BDU-50LGB') return 'DesTOF';
-    if(type==='LAHD' || m.c==='MK-82AIR' || m.c==='BDU-50HD') return 'HDTOF';
-    if(type==='LALD' || type==='DB' || type==='HADB' || type==='HARB') return 'LDTOF';
+    if(m.c==='MK-82AIR' || m.c==='BDU-50HD'){
+      var arm = (fuzeArmSel && fuzeArmFg && fuzeArmFg.style.display!=='none')
+                ? fuzeArmSel.value : 'N/T';
+      return (arm==='N') ? 'LDTOF' : 'HDTOF';
+    }
     return 'DesTOF';
   }
 
@@ -1845,16 +2103,24 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(m.c==='CBU-87' || m.c==='CBU-97'){
       p.HOFOption = JAFDTC_HOF[hofSel.value] || '6';
       p.RPMOption = JAFDTC_RPM[spinSel.value] || '3';
-    } else if(m.cat==='bombs' && nFuzeFg.style.display!=='none'){
-      p.FuzeOption = jafdtcFuzeOption(nFuzeSel.value, tFuzeSel.value);
+    }
+    // FuzeOption comes from the DSMS Profile-level FUZE arming select for every bomb class
+    // that exposes it (every entry in MUN with cat==='bombs'). The physical nose/tail
+    // wells no longer drive FuzeOption -- they are a hardware inventory setting only.
+    if(m.cat==='bombs' && fuzeArmFg && fuzeArmFg.style.display!=='none'){
+      p.FuzeOption = jafdtcFuzeOption(fuzeArmSel.value);
     }
     // LGB families: auto-lase + lase seconds
     if(m.c.indexOf('GBU')===0 || m.c==='BDU-50LGB'){
       p.AutoLase='True'; p.LaseSeconds='12';
     }
-    // MinAlt: fork only populates when non-default (800 for bombs)
+    // Always write MinAlt when DART has one. (Earlier DART releases skipped
+    // the value 800 on the assumption the fork would show it as a default;
+    // in practice JAFDTC's MunitionSettings.MinAlt default is "" and an
+    // empty value shows as "--" in the UI, so skipping just left the pilot
+    // looking at a blank.)
     var minA = parseInt(o.minAlt,10);
-    if(isFinite(minA) && minA !== 800) p.MinAlt = String(minA);
+    if(isFinite(minA) && minA>0) p.MinAlt = String(minA);
     // Time of fall → DesTOF / HDTOF / LDTOF by munition type
     var dtof = parseFloat(o.dtof);
     if(isFinite(dtof) && dtof>0){
@@ -1941,13 +2207,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     triggerDownload(blob, profileSlug()+'.jafdtc');
   }
-  // Build a JAFDTC CustomProfile entry for a Saved Profiles row. The saved
-  // list stores only the munition, profile name and description — not the full
-  // solved sled — so we populate the JAFDTC v1.5.3 jet defaults and parse the
-  // release quantity from the last digit of the profile name (e.g. "82 30DB2"
-  // → RippleQty 2). The pilot can refine any single profile in JAFDTC itself
-  // after import. For the current solve with live DTOF / MinAlt, use the
-  // toolbar / card Export to JAFDTC instead.
+  // Legacy fallback: build a JAFDTC CustomProfile entry for a Saved row whose
+  // snapshot payload was lost (row[2] missing — older DART releases didn't
+  // capture one). Fills jet defaults and parses release quantity from the last
+  // digit of the profile name (e.g. "82 30DB2" → RippleQty 2). For a row with
+  // a live snapshot, buildSavedJafdtcEntryFromSnapshot is used instead so the
+  // solver's MinAlt / DesTOF / HDTOF / LDTOF / MinTOF populate correctly.
   function buildSavedJafdtcEntry(mun, name){
     var p={
       AutoLase:'False', LaseSeconds:'0', DeliveryMode:'',
@@ -1968,18 +2233,321 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     }
     return { munition:mun, profileName:name, profile:p };
   }
+  // Build a JAFDTC CustomProfile entry for a Saved Profiles row by re-applying
+  // its form snapshot, letting the solver repopulate window.DART_LAST, and
+  // reading the same fields buildJafdtcCustomProfile uses for the live solve.
+  // Returns the entry, or null if the snapshot's munition isn't JAFDTC-exportable
+  // (e.g. GAU-8, unguided rockets, APKWS) -- buildJafdtcExport reports those.
+  //
+  // IMPORTANT: this clobbers the on-screen form and window.DART_LAST. Callers
+  // must captureFormSnapshot() before the first call and applyFormSnapshot(...)
+  // the saved state back at the end so the user's working profile is restored.
+  function buildSavedJafdtcEntryFromSnapshot(mun, name, snap){
+    if(!snap) return buildSavedJafdtcEntry(mun, name);  // legacy row
+    applyFormSnapshot(snap);
+    var e = buildCurrentEntry();
+    if(!e) return buildSavedJafdtcEntry(mun, name);     // solver didn't populate DART_LAST
+    // Saved-row name wins over whatever the solver synthesized from the inputs,
+    // so profiles exported from Saved Profiles list keep their pilot-chosen names.
+    e.munition = mun;
+    e.profileName = name;
+    return e;
+  }
   function exportSavedToJafdtc(){
+    // v1.0.2: if the "Include Diagrams" checkbox in the Saved Profiles
+    // footer is ticked, hand off to the ZIP bundle path which includes a
+    // Z-sled / Pop-up / Side Profile PNG for every saved profile alongside
+    // the .jafdtc. Plain-JSON export (the historical path) when unticked.
+    var inc=document.getElementById('includeDiagramsChk');
+    if(inc && inc.checked){ exportSavedBundleZip(); return; }
+    if(SAVED.length===0 || SAVED.every(function(g){return g.profiles.length===0;})){
+      dartAlert('No saved profiles to export.'); return;
+    }
+    // Snapshot-apply walks the whole form (munition change triggers TYPE/AMMO
+    // reflow, change events cascade through the solver). We capture the live
+    // working profile first and restore it at the end so the pilot's current
+    // sled isn't disturbed.
+    var wasCurrent = captureFormSnapshot();
     var entries=[];
-    SAVED.forEach(function(g){
-      g.profiles.forEach(function(row){
-        entries.push(buildSavedJafdtcEntry(g.mun, row[0]));
+    try {
+      SAVED.forEach(function(g){
+        g.profiles.forEach(function(row){
+          var snap = (row.length>=3) ? row[2] : null;
+          var e = buildSavedJafdtcEntryFromSnapshot(g.mun, row[0], snap);
+          if(e) entries.push(e);
+        });
       });
-    });
+    } finally {
+      applyFormSnapshot(wasCurrent);
+    }
     if(entries.length===0){ dartAlert('No saved profiles to export.'); return; }
     var payload=buildJafdtcExport(entries);   // skips GAU-8 / rocket / APKWS with warning
     if(Object.keys(payload.DSMS.CustomProfiles).length===0) return;
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     triggerDownload(blob, 'DART_profiles.jafdtc');
+  }
+
+  // ---- Minimal ZIP writer (v1.0.2) ----------------------------------------
+  // Uncompressed STORE-method ZIP. Enough for bundling the .jafdtc JSON plus
+  // a handful of already-compressed PNGs -- zip-style deflate would save
+  // little on PNG payloads and would need ~1 kB of extra code (or a
+  // dependency like JSZip we would rather not bundle).
+  var DART_CRC32_TABLE=(function(){
+    var t=new Uint32Array(256);
+    for(var n=0;n<256;n++){
+      var c=n;
+      for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+      t[n]=c;
+    }
+    return t;
+  })();
+  function dartCrc32(bytes){
+    var c=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++) c=DART_CRC32_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
+    return (c^0xFFFFFFFF)>>>0;
+  }
+  function dartCreateZip(files){
+    // files: array of {name:string, data:Uint8Array}
+    var parts=[], central=[], offset=0, i, j;
+    var enc=new TextEncoder();
+    for(i=0;i<files.length;i++){
+      var f=files[i];
+      var nameBytes=enc.encode(f.name);
+      var dataBytes=f.data;
+      var crc=dartCrc32(dataBytes);
+      var size=dataBytes.length;
+      var lfh=new Uint8Array(30+nameBytes.length);
+      var lv=new DataView(lfh.buffer);
+      lv.setUint32( 0, 0x04034b50, true);
+      lv.setUint16( 4, 20, true);
+      lv.setUint16( 6, 0, true);
+      lv.setUint16( 8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+      parts.push(lfh); parts.push(dataBytes);
+      var cdh=new Uint8Array(46+nameBytes.length);
+      var cv=new DataView(cdh.buffer);
+      cv.setUint32( 0, 0x02014b50, true);
+      cv.setUint16( 4, 20, true);
+      cv.setUint16( 6, 20, true);
+      cv.setUint16( 8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+      central.push(cdh);
+      offset += lfh.length + dataBytes.length;
+    }
+    var cdStart=offset, cdSize=0;
+    for(j=0;j<central.length;j++){ parts.push(central[j]); cdSize += central[j].length; }
+    var eocd=new Uint8Array(22);
+    var ev=new DataView(eocd.buffer);
+    ev.setUint32( 0, 0x06054b50, true);
+    ev.setUint16( 4, 0, true);
+    ev.setUint16( 6, 0, true);
+    ev.setUint16( 8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdStart, true);
+    ev.setUint16(20, 0, true);
+    parts.push(eocd);
+    var total=0;
+    for(j=0;j<parts.length;j++) total += parts[j].length;
+    var out=new Uint8Array(total), pos=0;
+    for(j=0;j<parts.length;j++){ out.set(parts[j], pos); pos += parts[j].length; }
+    return new Blob([out], {type:'application/zip'});
+  }
+
+  // Zip filename stamp -- DDMMMYY (e.g. 08DEC26) so the file sorts
+  // sensibly and reads naturally.
+  function dartExportDateStamp(d){
+    d=d||new Date();
+    var m=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    var dd=String(d.getDate()).padStart(2,'0');
+    var yy=String(d.getFullYear()).slice(-2);
+    return dd+m[d.getMonth()]+yy;
+  }
+  // Sanitise a profile name for use as a filename chunk.
+  function dartSlug(s){ return String(s||'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
+
+  // Diagram-bundle export: walk every saved profile, apply its snapshot,
+  // capture Z-sled + any visible pop-up and side profile cards as PNGs,
+  // then zip them up with the .jafdtc JSON for the bomb profiles. GAU-8,
+  // rocket and APKWS profiles do not appear in the .jafdtc (JAFDTC does
+  // not take them yet) but their diagrams still land in the zip, so a
+  // mission brief can show every planned attack.
+  function exportSavedBundleZip(){
+    if(SAVED.length===0 || SAVED.every(function(g){return g.profiles.length===0;})){
+      dartAlert('No saved profiles to export.'); return;
+    }
+    showToast('Building diagram bundle...');
+    var wasCurrent=captureFormSnapshot();
+    var files=[];
+    var jafdtcEntries=[];
+    var skipped=[], diagramCount=0;
+
+    // Chain the per-profile snapshot-apply + entry-build + diagram-capture
+    // steps through a promise so each profile fully re-renders before we grab
+    // its diagrams. Building the JAFDTC entry INSIDE the chain (after the
+    // snapshot is applied) is what lets buildCurrentEntry read the fresh
+    // solver outputs for MinAlt / DesTOF / HDTOF / LDTOF / MinTOF; building
+    // it up front (before snapshots were applied) was the bug that left
+    // those fields empty on import.
+    // setTimeout(60ms) between profiles gives the DOM time to repaint
+    // after applyFormSnapshot runs the change-event cascade.
+    var chain=Promise.resolve();
+    SAVED.forEach(function(g, gi){
+      g.profiles.forEach(function(p, pi){
+        if(p.length<3 || !p[2]){ skipped.push(g.mun+' / '+p[0]); return; }
+        chain=chain.then(function(){
+          applyFormSnapshot(p[2]);
+          return new Promise(function(r){ setTimeout(r, 60); });
+        }).then(function(){
+          // Build this profile's JAFDTC entry from the live solver output.
+          // Returns null if the munition isn't JAFDTC-exportable (gun / rockets
+          // / APKWS) — buildJafdtcExport will warn once for those below.
+          var e = buildCurrentEntry();
+          if(e){ e.munition = g.mun; e.profileName = p[0]; jafdtcEntries.push(e); }
+          var slug = dartSlug(g.mun)+'_'+dartSlug(p[0]);
+          var tasks=[];
+          var zCard = zSledCard();
+          if(zCard) tasks.push(svgToPngBlob(zCard).then(function(b){
+            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_zsled.png', data:new Uint8Array(ab)}); diagramCount++; });
+          }));
+          var pCard = activePopCard();
+          if(pCard) tasks.push(svgToPngBlob(pCard).then(function(b){
+            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_popup.png', data:new Uint8Array(ab)}); diagramCount++; });
+          }));
+          var sCard = sideProfileCard();
+          if(sCard && visibleOnPage(sCard)) tasks.push(svgToPngBlob(sCard).then(function(b){
+            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_side.png', data:new Uint8Array(ab)}); diagramCount++; });
+          }));
+          return Promise.all(tasks);
+        });
+      });
+    });
+
+    chain.then(function(){
+      applyFormSnapshot(wasCurrent);
+      // Assemble the JAFDTC JSON now that every entry has been solved. Put
+      // it at the top of the zip so it lands first alongside the diagrams.
+      var jafdtcPayload = jafdtcEntries.length>0 ? buildJafdtcExport(jafdtcEntries) : null;
+      var includeJafdtc = jafdtcPayload && Object.keys(jafdtcPayload.DSMS.CustomProfiles).length>0;
+      if(includeJafdtc){
+        files.unshift({
+          name:'DART_profiles.jafdtc',
+          data:new TextEncoder().encode(JSON.stringify(jafdtcPayload,null,2))
+        });
+      }
+      if(files.length===0){
+        dartAlert('No exportable content. All selected profiles are legacy (no snapshot).');
+        return;
+      }
+      var zip = dartCreateZip(files);
+      var fn = 'DART_EXPORT_'+dartExportDateStamp()+'.zip';
+      triggerDownload(zip, fn);
+      var msg='Exported '+(includeJafdtc?'JAFDTC + ':'')+diagramCount+' diagram'+(diagramCount===1?'':'s')+' to '+fn;
+      if(skipped.length) msg += ' ('+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped)';
+      showToast(msg);
+    }).catch(function(e){
+      applyFormSnapshot(wasCurrent);
+      dartAlert('Export failed: '+(e && e.message || e));
+    });
+  }
+
+  // ---- CSV mission-card export (v1.0.2) -----------------------------------
+  // Produces a one-row-per-profile CSV with the key sled + delivery data for
+  // every ticked profile. Pattern: save current form state, apply each
+  // profile's snapshot one at a time (which reruns the solver through the
+  // change-event cascade), read DART_LAST for the computed outputs, then
+  // restore the original state at the end so the user sees no change.
+  function csvCell(v){
+    if(v===undefined||v===null) return '';
+    var s=String(v);
+    // Quote if the cell contains comma, quote, newline, or leading/trailing space.
+    if(/[",\n\r]/.test(s) || /^\s|\s$/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  function exportSelectedCsv(){
+    var checked=Array.from(document.querySelectorAll('#savedList .psel:checked'));
+    if(checked.length===0){
+      dartAlert('No profiles selected. Tick the checkbox on each profile you want to include in the export.');
+      return;
+    }
+    // Snapshot current state so we can restore it afterwards.
+    var wasCurrent = captureFormSnapshot();
+    var header = ['Munition','Profile','Entry','Dive (deg)','Type','Qty',
+                  'Target Elev (ft MSL)',
+                  'Base Alt (ft MSL)','Track Alt (ft MSL)','Release Alt (ft MSL)',
+                  'Recovery Alt (ft MSL)','Abort Alt (ft MSL)','MIN ALT (ft AGL)',
+                  'Release Spd (KIAS)','Base Spd (KIAS)',
+                  'MILS','IHP (mils)','IPP (mils)','AOD (ft)','IAA (deg)',
+                  'DTOF (sec)','MTOF (sec)','H/T','XW',
+                  'SEM','FUZE','Stick Length (ft)',
+                  'Pop IP (NM)','Pop ACTION (NM)','Pop Time (sec)',
+                  'PUP G','PDP G','APEX G','SEM G'];
+    var rows=[header];
+    var skipped=[];
+    checked.forEach(function(cb){
+      var gi=parseInt(cb.getAttribute('data-g'),10), pi=parseInt(cb.getAttribute('data-p'),10);
+      var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
+      var p=g.profiles[pi];
+      if(p.length<3 || !p[2]){ skipped.push(g.mun+' / '+p[0]); return; }
+      applyFormSnapshot(p[2]);
+      var L=window.DART_LAST, o=(L&&L.o)||{};
+      var dv=(L&&L.dv)!=null ? L.dv : '';
+      // Fields that stay NA / undefined for a given profile are exported as blanks.
+      rows.push([
+        g.mun, p[0],
+        (document.getElementById('entrySel')||{}).value||'',
+        dv,
+        (document.getElementById('typeSel')||{}).value||'',
+        (document.getElementById('qtySel')||{}).value||'',
+        (document.getElementById('tgtElev')||{}).value||'',
+        o.baseMsl||'', o.trkMsl||'', o.relMsl||'',
+        o.recMsl||'', o.abortMsl||'', o.minAlt||'',
+        o.relKias||'', o.baseKias||'',
+        o.mils||'', o.ihp||'', o.ipp||'', o.aod||'', o.iaa||'',
+        o.dtof||'', o.mtof||'', o.ht||'', o.xwFt||'',
+        (document.getElementById('semSel')||{}).value||'',
+        (o.fuze || ''),
+        o.stick||'',
+        o.ipNm||'', o.actionNm||'', o.popTime||'',
+        o.pupG||'', o.pdpG||'', o.apexG||'', o.mraG||''
+      ].map(csvCell).join(','));
+    });
+    // Restore the user's working state before the download kicks off.
+    applyFormSnapshot(wasCurrent);
+    if(rows.length<=1){
+      dartAlert('None of the selected profiles could be exported.' +
+        (skipped.length ? ' All were saved before v1.0.2 (no snapshot) -- delete and re-save to enable export.' : ''));
+      return;
+    }
+    var csv = rows.join('\r\n') + '\r\n';
+    // BOM so Excel on Windows picks up UTF-8 encoding automatically.
+    var blob = new Blob(['﻿'+csv], {type: 'text/csv;charset=utf-8'});
+    var ts = new Date().toISOString().replace(/[-:T]/g,'').slice(0,13); // YYYYMMDDTHHMM
+    var filename = 'DART_profiles_' + ts + '.csv';
+    triggerDownload(blob, filename);
+    var msg = 'Exported '+(rows.length-1)+' profile'+(rows.length-1===1?'':'s')+' to '+filename;
+    if(skipped.length) msg += '. '+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped (saved before v1.0.2).';
+    showToast(msg);
   }
 
   // Wire every button that carries the known labels, so toolbar and card-panel copies both work
@@ -2012,19 +2580,20 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if((mun==='CBU-87'||mun==='CBU-97') && hofSel) descBits.push('HOF '+hofSel.value);
     descBits.push(String(qty));
     var desc=descBits.join(' · ');
+    var snap=captureFormSnapshot();
     var group=null;
     for(var i=0;i<SAVED.length;i++){ if(SAVED[i].mun===mun){ group=SAVED[i]; break; } }
     if(!group){ group={mun:mun, profiles:[]}; SAVED.push(group); }
     var existing=-1;
     for(var j=0;j<group.profiles.length;j++){ if(group.profiles[j][0]===name){ existing=j; break; } }
-    function finish(){ persistSaved(); buildSaved(); showSaveToast('Saved profile: '+name); }
+    function finish(){ persistSaved(); buildSaved(); showToast('Saved profile: '+name); }
     if(existing>=0){
       dartConfirm('"'+name+'" already exists under '+mun+'. Overwrite?', 'Overwrite profile', function(){
-        group.profiles[existing]=[name, desc];
+        group.profiles[existing]=[name, desc, snap];
         finish();
       });
     } else {
-      group.profiles.push([name, desc]);
+      group.profiles.push([name, desc, snap]);
       finish();
     }
   }
@@ -2141,8 +2710,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var isBDU_t=(m.c.indexOf('BDU')===0);
     var isGunTP=(m.cat==='guns' && ammoSel && ammoSel.value==='TP');
     if(sledTitleBg) sledTitleBg.setAttribute('fill', (isBDU_t||isGunTP)?'#cfe8ff':'#ffffff');
+    // o.fuze carries the DSMS Profile-level FUZE arming choice (N/T, N, T) for bomb classes,
+    // or 'N/A' for the gun / rockets / APKWS / Maverick. Read downstream by the CSV mission
+    // card export and by the sled readout logic.
+    var armFuze = (m.cat==='bombs' && fuzeArmSel && fuzeArmFg && fuzeArmFg.style.display!=='none')
+                  ? fuzeArmSel.value : 'N/A';
     var o={qty:qty, intv:spacing, minAlt:Math.round(minAlt), trackTime:(minAlt>=4500?5:3),
-           profName:pname, popTitle:(isFinite(dv)?dv:'')+'° '+typeSel.value};
+           profName:pname, popTitle:(isFinite(dv)?dv:'')+'° '+typeSel.value, fuze:armFuze};
     var type=typeSel.value, isGun=m.cat==='guns', isRkt=m.cat==='rockets', isBomb=m.cat==='bombs';
     // level and non-numeric dive angles have no ballistic solver here yet -> dashes
     if(!isFinite(dv) || dv<3 || (!isBomb&&!isGun&&!isRkt)){
@@ -2224,12 +2798,18 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         o.pdpNm=P.pdp_nm.toFixed(1);
         o.apexNm=P.apex_nm.toFixed(1);
         o.relNm=P.rel_nm.toFixed(2);
+        // G loading at each waypoint (v1.0.2). action_g / pup_g / apex_g /
+        // pdp_g / rel_g / mra_g come from solvePopup and are TTP-standard.
+        o.actionG=P.action_g.toFixed(1); o.pupG=P.pup_g.toFixed(1);
+        o.apexG=P.apex_g.toFixed(1); o.pdpG=P.pdp_g.toFixed(1);
+        o.relG=P.rel_g.toFixed(1); o.mraG=P.mra_g.toFixed(1);
         var tasRelG=WDP.Atmos.forSurfaceTemp(e,15-0.0019812*e).tas(relKias,e+relAgl);
         var pulloutHorizG=(tasRelG*1.68781*2.0)*Math.cos(mrad);
         o.mraNm=(Math.max(0, pulloutHorizG/6076.12 - 0.1)).toFixed(1);
       } else {
         ['pd','apex','pickleMsl','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
-         'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]=NA;});
+         'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm',
+         'actionG','pupG','apexG','pdpG','relG','mraG'].forEach(function(k){o[k]=NA;});
       }
       setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:false,entry:entrySel.value,sled:null,pop:(typeof P!=='undefined'?P:null)};
       // Guns, rockets and APKWS carry no fuze (self-contained warhead/projectile) -> N/A on the Z-sled.
@@ -2276,6 +2856,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       o.pdpNm=P.pdp_nm.toFixed(1);
       o.apexNm=P.apex_nm.toFixed(1);
       o.relNm=P.rel_nm.toFixed(2);
+      // G loading at each waypoint (v1.0.2) -- same source as the gun/rocket branch.
+      o.actionG=P.action_g.toFixed(1); o.pupG=P.pup_g.toFixed(1);
+      o.apexG=P.apex_g.toFixed(1); o.pdpG=P.pdp_g.toFixed(1);
+      o.relG=P.rel_g.toFixed(1); o.mraG=P.mra_g.toFixed(1);
       // MRA sits 0.3-0.5 NM past the target along the attack line (estimated from TTP). Use a
       // simple geometric approximation: horizontal distance covered during the SEM pull-out.
       var tasRel=WDP.Atmos.forSurfaceTemp(e,15-0.0019812*e).tas(relKias,R.rel_msl);
@@ -2284,13 +2868,14 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     } else {
       o.pickleMsl=Math.round(R.rel_msl);
       ['pd','apex','actionNm','popTime','ipNm','popGs','climbDeg','turnDeg','offsetDeg','indOffsetDeg','runinHdg','offsetHdg','attackHdg',
-       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm'].forEach(function(k){o[k]='—';});
+       'actionAgl','actionMsl','pupAgl','pupMsl','pdMsl','apexMsl','relAgl','runinAgl','mraNm','actionInplaneNm','pupInplaneNm','pdpNm','apexNm','relNm',
+       'actionG','pupG','apexG','pdpG','relG','mraG'].forEach(function(k){o[k]='—';});
     }
     setF(o); window.DART_LAST={o:o,m:m,dv:dv,relKias:relKias,qty:qty,airburst:airburst,entry:entrySel.value,sled:R,pop:(typeof P!=='undefined'?P:null)};
     abortReason.textContent=floorOn?'TRAINING RULES':R.abort_reason;
     if(sledReason)sledReason.textContent=abortReason.textContent;
   }
-  [munSel,typeSel,diveSel,airSel,runinSel,qtySel,entrySel,floorChk,nFuzeSel,tFuzeSel,offDirSel,runHdg,ammoSel].forEach(function(x){if(x) x.addEventListener('change',recompute);});
+  [munSel,typeSel,diveSel,airSel,runinSel,qtySel,entrySel,floorChk,nFuzeSel,tFuzeSel,fuzeArmSel,offDirSel,runHdg,ammoSel].forEach(function(x){if(x) x.addEventListener('change',recompute);});
   if(runHdg) runHdg.addEventListener('input',recompute);
   floorVal.addEventListener('input',recompute);
   el.addEventListener('input',recompute);
@@ -2300,6 +2885,93 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   typeSel.value='LAS'; syncType(); diveSel.value='10'; setSEMdefault();
   entrySel.value='BOX PATTERN'; syncEntry(); airSel.value='325';
   recompute();
+
+  // ---- SVG abbreviation tooltips (v1.0.2) ----------------------------------
+  // Hover any labelled field on the Z-Sled, Pop-up or Side Profile card and
+  // get the acronym expansion as a native browser tooltip. Implemented by
+  // attaching an SVG <title> child to the matching <text> element -- SVG
+  // <title> is the equivalent of HTML's title attribute and renders through
+  // WebView2's native tooltip chrome.
+  var SVG_TOOLTIPS={
+    // Z-Sled card labels
+    'AOD':      'Aim Off Distance (AOD) -- no-wind horizontal projection of the dive path past the target at BASE altitude; where the aircraft would hit the ground if the pilot never pulled.',
+    'IHP':      'Initial HUD Placement (IHP) -- pitch angle (mils) between the Zero Sight Line and the target at track altitude. Total CCRP solution = IHP + IPP.',
+    'IAA':      'Initial Aim-Off Angle (IAA) -- angle between the Aim-Off Point and the target at track altitude.',
+    'SEM':      'Safe Escape Maneuver (SEM) -- planned post-release escape. CLM = Climbing (4 G pull to 20° climb); TLT = Turning Level Turn (4 G loaded roll to 60°+ of turn).',
+    'MTOF':     'Minimum Time of Fall (MTOF) -- frag-clearance-driven minimum time between release and impact for safe escape.',
+    'DTOF':     'Desired Time of Fall (DTOF) -- planned time from release to impact for this profile.',
+    'MIN ALT':  'Minimum Altitude (MALT) -- DSMS min-alt setting, ft AGL. Lowest altitude safely cleared by the SEM. FLOOR OVRD overrides when ticked.',
+    'FUZE':     'DSMS Fuze setting. N = Nose, T = Tail, N/T = both. N/A for guns, rockets and APKWS.',
+    'QTY/INT':  'Release Quantity / Interval -- number of weapons per pickle and the spacing (ft or sec).',
+    'H/T':      'Head / Tail wind adjustment. Mils of pitch per knot of head wind (HW+) or tail wind (TW-).',
+    'MILS/IPP': 'MILS / Initial Pipper Placement -- total CCRP mils solution at track altitude (MILS), and the IPP component.',
+    'XW':       'Crosswind adjustment. Feet per knot for bombs (CCRP aim-off); mils per knot for guns / rockets / APKWS (CCIP sight depression).',
+    // Pop-up card (plan view) labels
+    'PUP':      'Pull Up Point (PUP) -- where the climb is initiated. Max power + 3 G wings-level pull to the climb angle (dive + 5°).',
+    'ACTION':   'Action Point / Turn Point -- where the offset turn is initiated (indirect pop). For DIRECT POP this is the commit point.',
+    'PDP':      'Pull Down Point (PDP) -- top of the climb where the nose comes down to establish the planned dive angle.',
+    'PD':       'Pull Down Point altitude (ft MSL) -- altitude at the PDP where the dive is established.',
+    'APEX':     'APEX altitude -- highest altitude reached in the pop-up trajectory, ft MSL.',
+    'PICKLE':   'Release altitude at pickle, ft MSL.',
+    // Side-profile labels (RA and MRA are side-profile only)
+    'RA':       'Release Altitude (RA) at pickle -- shown AGL on the top line and MSL in red on the second.',
+    'MRA':      'Minimum Recovery Altitude (MRA) -- the TTP training-rule MRA. The SEM must clear this altitude.',
+    // Computed outputs on the Z-Sled card that also appear as labelled values
+    'ITP':      'Initial Track Pitch (ITP) -- pitch of the aircraft at track altitude required to put the pipper on the target line.',
+    'IPP':      'Initial Pipper Placement (IPP) -- angle (mils) from the pipper to the target at track altitude. 1 mil = 1 ft at 1000 ft.',
+    'TARGET':   'Target point -- MSL elevation shown alongside the symbol.'
+  };
+  // Keys sorted longest-first so "MIN ALT" matches before "MIN", "QTY/INT"
+  // before "QTY", "PDP" before "PD", etc.
+  var SVG_TT_KEYS=Object.keys(SVG_TOOLTIPS).sort(function(a,b){return b.length-a.length;});
+  function svgTtMatch(txt, key){
+    if(txt.indexOf(key)!==0) return false;
+    if(txt.length===key.length) return true;
+    // Next char must be a delimiter, not another word character.
+    var c=txt.charAt(key.length);
+    return !/[A-Za-z0-9_]/.test(c);
+  }
+  function attachSvgTooltips(){
+    var cards=document.querySelectorAll('svg.card, svg.card-direct, svg.card-indirect, svg.card-side');
+    cards.forEach(function(svg){
+      svg.querySelectorAll('text').forEach(function(text){
+        if(text.querySelector(':scope > title')) return; // already wired
+        var raw=(text.textContent||'').trim();
+        for(var i=0;i<SVG_TT_KEYS.length;i++){
+          var key=SVG_TT_KEYS[i];
+          if(svgTtMatch(raw, key)){
+            var t=document.createElementNS('http://www.w3.org/2000/svg','title');
+            t.textContent=SVG_TOOLTIPS[key];
+            text.appendChild(t);
+            break;
+          }
+        }
+      });
+    });
+  }
+  attachSvgTooltips();
+
+  // ---- Night-kneeboard mode (v1.0.2) --------------------------------------
+  // Toggle that inverts the Z-Sled / Pop-up / Side Profile cards (and their
+  // PNG downloads and pop-out windows) for use on night sorties. State is
+  // kept in localStorage so the choice survives relaunches. Only affects the
+  // diagram cards; the form fields stay in their normal day colors because
+  // the pilot needs them green-on-silver for editing accuracy and because
+  // inverting the whole app would make the ABOUT dialog look hostile.
+  (function(){
+    var btn=document.getElementById('nightBtn');
+    if(!btn) return;
+    function apply(on){
+      document.body.classList.toggle('night-mode', !!on);
+      btn.classList.toggle('on', !!on);
+      btn.textContent='Night: '+(on?'On':'Off');
+      try{ localStorage.setItem('DART_NIGHT', on?'1':'0'); }catch(e){}
+    }
+    var initial=false;
+    try{ initial=localStorage.getItem('DART_NIGHT')==='1'; }catch(e){}
+    apply(initial);
+    btn.addEventListener('click', function(){ apply(!document.body.classList.contains('night-mode')); });
+  })();
 </script>
 </body>
 </html>

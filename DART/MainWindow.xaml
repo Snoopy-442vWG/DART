@@ -6,7 +6,6 @@
         Height="980" Width="1480"
         MinHeight="700" MinWidth="1100"
         WindowStartupLocation="CenterScreen"
-        WindowState="Maximized"
         Background="#c0c0c0"
         Icon="Resources/DART.ico">
     <Grid>
