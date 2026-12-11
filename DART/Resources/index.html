@@ -201,7 +201,7 @@
       <div class="tline"><span class="mk">DART</span><span class="sub">— Delivery Analysis &amp; Reference Tool — A-10C</span></div>
       <div class="tsub">Weapons Delivery Planning for DCS World</div>
     </div><span class="sp"></span>
-    <div class="twin"><span id="versionChip" class="sub" style="margin-right:4px;font-size:11px">v1.1.0</span><a id="updateBadge" href="#" target="_blank" rel="noopener" style="display:none;margin-right:4px;color:#ffe25f;font-weight:bold;font-size:11px;text-decoration:underline;cursor:pointer" title="Click to open the release on GitHub"></a></div></div>
+    <div class="twin"><span id="versionChip" class="sub" style="margin-right:4px;font-size:11px;color:#000;font-weight:bold">v1.1.0</span><a id="updateBadge" href="#" target="_blank" rel="noopener" style="display:none;margin-right:4px;color:#ffe25f;font-weight:bold;font-size:11px;text-decoration:underline;cursor:pointer" title="Click to open the release on GitHub"></a></div></div>
 
   <div class="tools">
     <div class="grp"><label for="munSel">MUNITION</label>
@@ -597,6 +597,36 @@
 </div>
 
 <!-- Saved-profiles review (export to JAFDTC) -->
+<!-- Update-available modal: shown once per detected release at launch. Any
+     of the three close actions (X, Later, Download Now) marks this version
+     as acknowledged in localStorage so subsequent launches do not re-nag;
+     the persistent yellow badge in the toolbar + the About dialog line both
+     remain available for when the user is ready to download. -->
+<div class="ovl" id="updateOvl">
+  <div class="modal" style="width:min(600px,94vw)">
+    <div class="mtitle"><span class="mk">Update Available</span><span class="wbtn" id="updateClose">✕</span></div>
+    <div class="mbody" style="font-size:12px;line-height:1.55">
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:10px">
+        <img src="dart_icon_128.png" alt="DART" style="width:48px;height:48px;flex-shrink:0;image-rendering:crisp-edges">
+        <div>
+          <div style="font-size:16px;font-weight:bold;color:#0a1aa0">DART <span id="updateNewTag">—</span> is available</div>
+          <div style="color:#333;margin-top:2px">You're currently running DART <span id="updateCurrentVer">—</span>.</div>
+        </div>
+      </div>
+      <div id="updateWhatsNewWrap" style="display:none;margin-top:4px">
+        <div style="font-weight:bold;margin-bottom:4px">What's new</div>
+        <div id="updateWhatsNew" style="background:#f0f0f0;border:1px solid #ccc;padding:8px 10px;max-height:180px;overflow-y:auto;white-space:pre-wrap;font-family:Consolas,'Courier New',monospace;font-size:11px;line-height:1.45"></div>
+      </div>
+      <div style="font-size:11px;color:#555;margin-top:10px">The download link stays available in the top-right corner of the toolbar and in the <b>ABOUT</b> dialog after you close this window.</div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" id="updateLater">Later</button>
+      <span style="flex:1"></span>
+      <a id="updateDownload" class="btn accent" href="#" target="_blank" rel="noopener" style="text-decoration:none">Download Now</a>
+    </div>
+  </div>
+</div>
+
 <div class="ovl" id="aboutOvl">
   <div class="modal" style="width:min(560px,94vw)">
     <div class="mtitle"><span class="mk">About DART</span><span class="wbtn" id="aboutClose">✕</span></div>
@@ -791,7 +821,7 @@
     <div class="mtitle"><span class="mk">Saved Profiles</span>
       <span class="wbtn" id="savedClose">✕</span></div>
     <div class="mbody">
-      <div class="warn" style="margin-bottom:8px"><b>Click a row</b> to load the profile back into the planner. <b>Tick the checkboxes</b> and use <b>Export Selected</b> for a CSV mission card, or <b>Export to JAFDTC</b> to push every saved profile into the jet's DSMS (replaces the existing profiles for each listed munition; non-DSMS settings and laser codes are not modified).</div>
+      <div class="warn" style="margin-bottom:8px"><b>Click a row</b> to load the profile back into the planner. <b>Tick the checkboxes</b> and use <b>Export Selected (CSV)</b> for a mission card of the ticked profiles, or <b>Export to JAFDTC</b> to push every saved profile into the jet's DSMS (replaces the existing profiles for each listed munition; non-DSMS settings and laser codes are not modified). <b>INCLUDE DIAGRAMS</b> ticks a Z-sled / Pop-up / Side Profile PNG into either export's download bundle.</div>
       <div id="savedList"></div>
     </div>
     <div class="mfoot">
@@ -799,7 +829,7 @@
       <button class="btn danger" id="savedDeleteAll" title="Delete every saved profile. Prompts for confirmation.">Delete All</button>
       <span style="flex:1"></span>
       <button class="btn" id="exportSelectedCsvBtn" title="Export the ticked profiles to a .csv mission card -- munition, dive, type, entry, altitudes, speeds, MIL, DTOF, MALT, SEM, fuze, G loading. Opens in Excel / Google Sheets / Numbers directly.">Export Selected (CSV)</button>
-      <label class="savefoot-chk" title="When ticked, Export to JAFDTC produces a .zip containing the .jafdtc file PLUS a Z-sled, Pop-up and Side Profile PNG for every saved profile (gun / rocket / APKWS included). Filename: DART_EXPORT_DDMMMYY.zip."><input type="checkbox" id="includeDiagramsChk"> INCLUDE DIAGRAMS</label>
+      <label class="savefoot-chk" title="When ticked, both Export Selected (CSV) and Export to JAFDTC produce a .zip bundle containing the CSV or .jafdtc file PLUS a Z-sled, Pop-up and Side Profile PNG for every profile in the export (CSV bundle covers the ticked profiles only; JAFDTC bundle covers every saved profile, gun / rocket / APKWS included). Filename: DART_EXPORT_DDMMMYY.zip."><input type="checkbox" id="includeDiagramsChk"> INCLUDE DIAGRAMS</label>
       <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema). Tick INCLUDE DIAGRAMS above to get a .zip with diagram PNGs as well.">Export to JAFDTC</button>
     </div>
   </div>
@@ -1111,6 +1141,20 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   var DART_REPO='Snoopy-442vWG/DART';
   var DART_RELEASES_URL='https://github.com/'+DART_REPO+'/releases';
   var DART_API_LATEST='https://api.github.com/repos/'+DART_REPO+'/releases/latest';
+  // Background update check is throttled to once every 24 hours. A pilot who
+  // relaunches DART many times during a mission-planning session would
+  // otherwise burn through GitHub's 60-requests-per-hour unauthenticated
+  // rate limit and start seeing "Could not reach GitHub" from otherwise
+  // healthy internet; cache + TTL protects against that. Cache is keyed on
+  // the current DART_VERSION so a release bump invalidates any prior entry.
+  var DART_UPDATE_CACHE_KEY='DART_UPDATE_CACHE';
+  var DART_UPDATE_TTL_MS=24*60*60*1000;
+  // Separate key: which upgrade-target tag the user has already seen the
+  // launch modal for. Keyed on the TARGET version, not the installed one,
+  // so a new release re-triggers the modal regardless of what the user had
+  // installed when they last dismissed. Cleared implicitly by moving on
+  // to a newer tag, not by time -- the badge keeps nudging silently.
+  var DART_UPDATE_DISMISSED_KEY='DART_UPDATE_DISMISSED';
 
   // Compare two semver-style version strings. Returns -1 if a<b, 0 if equal, 1 if a>b.
   // Tolerates a leading 'v' on either side (e.g. '1.0.1' vs 'v1.0.2').
@@ -1124,12 +1168,142 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     return 0;
   }
 
+  // ---- 24h update cache (localStorage) ------------------------------------
+  // Shape: { v:DART_VERSION_at_check, lastCheck:ms, latestTag:str, releaseUrl:str, releaseBody:str }
+  // The "v" field pins the cache to the installed version; if the user has
+  // upgraded since the last check (local DART_VERSION bumped), any cached
+  // "newer tag available" verdict is stale by definition and we re-check.
+  // releaseBody is the markdown body of the GitHub release, used to build the
+  // "What's new" preview inside the launch modal.
+  function readUpdateCache(){
+    try{
+      var raw=localStorage.getItem(DART_UPDATE_CACHE_KEY);
+      if(!raw) return null;
+      var c=JSON.parse(raw);
+      if(!c || typeof c.lastCheck!=='number' || !c.latestTag) return null;
+      if(c.v !== DART_VERSION) return null;                            // pinned to installed version
+      if(Date.now()-c.lastCheck >= DART_UPDATE_TTL_MS) return null;    // expired
+      return c;
+    }catch(e){ return null; }
+  }
+  function writeUpdateCache(latestTag, releaseUrl, releaseBody){
+    try{
+      localStorage.setItem(DART_UPDATE_CACHE_KEY, JSON.stringify({
+        v: DART_VERSION, lastCheck: Date.now(),
+        latestTag: latestTag, releaseUrl: releaseUrl, releaseBody: releaseBody || ''
+      }));
+    }catch(e){}
+  }
+
+  // ---- Dismissed-version flag ---------------------------------------------
+  // Stores the TARGET tag the user has already dismissed the launch modal for.
+  // Any subsequent launch where the detected tag matches this value will skip
+  // the modal (but the badge and About line still paint). A newer tag resets
+  // the modal behaviour implicitly.
+  function isUpdateDismissed(latestTag){
+    try{ return localStorage.getItem(DART_UPDATE_DISMISSED_KEY) === latestTag; }
+    catch(e){ return false; }
+  }
+  function markUpdateDismissed(latestTag){
+    try{ localStorage.setItem(DART_UPDATE_DISMISSED_KEY, latestTag); }catch(e){}
+  }
+
+  // ---- Lightweight markdown -> plaintext ----------------------------------
+  // The GitHub release body is markdown; DART has no markdown renderer.
+  // Strip the common markers so the "What's new" preview reads cleanly
+  // without dropping information. Not a full parser, just enough to turn
+  // "**Fixed**" into "Fixed" and "- item" into "• item".
+  function stripReleaseMarkdown(md){
+    if(!md) return '';
+    return String(md)
+      .replace(/\r\n/g,'\n')
+      .replace(/^#{1,6}\s+/gm,'')             // ATX headings
+      .replace(/\*\*([^*]+)\*\*/g,'$1')       // **bold**
+      .replace(/\*([^*]+)\*/g,'$1')           // *italic*
+      .replace(/`([^`]+)`/g,'$1')             // `inline code`
+      .replace(/^[-*]\s+/gm,'• ')             // bullet lines -> real bullet
+      .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1') // [text](url) -> text
+      .replace(/\n{3,}/g,'\n\n')              // collapse triple blank lines
+      .trim();
+  }
+
+  // ---- Launch update modal -------------------------------------------------
+  // Shown once per detected release tag. Dismissal (any of the three close
+  // paths -- X, Later, Download Now) records the tag so future launches skip
+  // the modal even if the cache re-fires.
+  function openUpdateModal(latestTag, releaseUrl, releaseBody){
+    var ovl=document.getElementById('updateOvl'); if(!ovl) return;
+    var nTag=document.getElementById('updateNewTag');
+    var curV=document.getElementById('updateCurrentVer');
+    var dl=document.getElementById('updateDownload');
+    if(nTag) nTag.textContent=latestTag;
+    if(curV) curV.textContent='v'+DART_VERSION;
+    if(dl) dl.href=releaseUrl;
+    var preview=stripReleaseMarkdown(releaseBody);
+    var wrap=document.getElementById('updateWhatsNewWrap');
+    var body=document.getElementById('updateWhatsNew');
+    if(preview && wrap && body){
+      // Cap preview length so a very long changelog doesn't make the modal
+      // scroll endlessly -- the "What's new" container has its own scrollbar,
+      // but a soft trim keeps the dialog comfortable.
+      if(preview.length > 1200){
+        preview = preview.substring(0,1200).replace(/[,.\s]+$/,'') +
+                  '\n…\n(see full release notes on GitHub)';
+      }
+      body.textContent=preview;
+      wrap.style.display='';
+    } else if(wrap){
+      wrap.style.display='none';
+    }
+    // Store the tag on the overlay so the close handlers can read it.
+    ovl.setAttribute('data-tag', latestTag);
+    ovl.classList.add('on');
+  }
+  function closeUpdateModal(dismiss){
+    var ovl=document.getElementById('updateOvl'); if(!ovl) return;
+    if(dismiss){
+      var tag=ovl.getAttribute('data-tag');
+      if(tag) markUpdateDismissed(tag);
+    }
+    ovl.classList.remove('on');
+  }
+
+  // Paint the update verdict (badge + About line). Separated from the fetch
+  // path so the cache-hit path and the fresh-fetch path share one surface.
+  // Also triggers the launch modal when a newer release is available AND the
+  // user hasn't dismissed this specific tag yet.
+  function applyUpdateVerdict(latestTag, releaseUrl, releaseBody, fromCache){
+    var aboutLine=document.getElementById('aboutUpdateLine');
+    if(cmpSemver(DART_VERSION, latestTag) < 0){
+      var badge=document.getElementById('updateBadge');
+      if(badge){
+        badge.textContent='Update '+latestTag+' available';
+        badge.href=releaseUrl;
+        badge.style.display='';
+      }
+      if(aboutLine){
+        aboutLine.innerHTML='<b style="color:#c00">Update available:</b> '+
+          '<a href="'+releaseUrl+'" target="_blank" rel="noopener" style="color:#0a1aa0">'+
+          latestTag+' on GitHub</a>';
+      }
+      // One-shot launch modal. Skipped for versions the user has already
+      // acknowledged (Later / Download / X all record the dismissal).
+      if(!isUpdateDismissed(latestTag)){
+        openUpdateModal(latestTag, releaseUrl, releaseBody);
+      }
+    } else {
+      // Up to date (or local is newer than the published release, e.g. dev builds).
+      if(aboutLine) aboutLine.textContent='You are on the latest version.';
+    }
+  }
+
   // On page load: populate the UI version strings from DART_VERSION, then
-  // fire a background update check against GitHub's Releases API. If a
-  // newer release is available, show a small yellow "Update available"
-  // badge next to the version chip in the upper-right corner. Clicking the
-  // badge opens the release page in the user's default browser. Silently
-  // does nothing if offline, rate-limited, or on the latest version.
+  // fire a background update check against GitHub's Releases API -- but
+  // only if the 24h cache is empty or expired. If a newer release is
+  // available, show a small yellow "Update available" badge next to the
+  // version chip in the upper-right corner. Clicking the badge opens the
+  // release page in the user's default browser. Silently does nothing if
+  // offline, rate-limited, or on the latest version.
   window.addEventListener('DOMContentLoaded', function(){
     var chip=document.getElementById('versionChip');
     if(chip) chip.textContent='v'+DART_VERSION;
@@ -1137,7 +1311,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(hdr) hdr.textContent='DART v'+DART_VERSION;
     var bld=document.getElementById('aboutVersionBuild');
     if(bld) bld.textContent='Delivery Analysis & Reference Tool — v'+DART_VERSION+' (442 vWG build)';
-    // Give the UI a moment to render, then check GitHub (non-blocking).
+    // Cache hit: paint from the stored verdict and skip the network call.
+    var cache=readUpdateCache();
+    if(cache){
+      applyUpdateVerdict(cache.latestTag, cache.releaseUrl||DART_RELEASES_URL, cache.releaseBody||'', true);
+      return;
+    }
+    // Cache miss / expired: give the UI a moment to render, then check GitHub.
     setTimeout(checkForUpdate, 1500);
   });
 
@@ -1149,26 +1329,12 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         .then(function(data){
           if(!data || !data.tag_name){
             if(aboutLine) aboutLine.textContent='Could not reach GitHub to check for updates.';
-            return;
+            return;   // do NOT cache a failure -- next launch retries
           }
           var latest=data.tag_name, releaseUrl=data.html_url||DART_RELEASES_URL;
-          if(cmpSemver(DART_VERSION, latest) < 0){
-            // Newer release exists -- show the badge + a line in ABOUT.
-            var badge=document.getElementById('updateBadge');
-            if(badge){
-              badge.textContent='Update '+latest+' available';
-              badge.href=releaseUrl;
-              badge.style.display='';
-            }
-            if(aboutLine){
-              aboutLine.innerHTML='<b style="color:#c00">Update available:</b> '+
-                '<a href="'+releaseUrl+'" target="_blank" rel="noopener" style="color:#0a1aa0">'+
-                latest+' on GitHub</a>';
-            }
-          } else {
-            // Up to date (or local is newer than the published release, e.g. dev builds).
-            if(aboutLine) aboutLine.textContent='You are on the latest version.';
-          }
+          var body=data.body || '';
+          writeUpdateCache(latest, releaseUrl, body);
+          applyUpdateVerdict(latest, releaseUrl, body, false);
         })
         .catch(function(){
           if(aboutLine) aboutLine.textContent='Could not reach GitHub to check for updates.';
@@ -1684,6 +1850,24 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     }
   }
   wireOvl('aboutOvl','aboutBtn',['aboutClose','aboutOk']);
+
+  // Update modal close handlers. All three paths (X / Later / Download Now)
+  // record the dismissal so the modal won't re-pop for the same tag on next
+  // launch. Download Now also lets the <a target="_blank"> navigate to the
+  // release page (WebView2 routes target="_blank" to the user's default
+  // browser), so we don't need to open it ourselves.
+  (function(){
+    var ovl=document.getElementById('updateOvl'); if(!ovl) return;
+    var closeBtn=document.getElementById('updateClose');
+    var laterBtn=document.getElementById('updateLater');
+    var dlBtn=document.getElementById('updateDownload');
+    if(closeBtn) closeBtn.addEventListener('click', function(){ closeUpdateModal(true); });
+    if(laterBtn) laterBtn.addEventListener('click', function(){ closeUpdateModal(true); });
+    if(dlBtn) dlBtn.addEventListener('click', function(){ closeUpdateModal(true); });
+    // Click outside the modal (on the dim backdrop) closes + dismisses too --
+    // matches the behaviour wireOvl gives the About modal.
+    ovl.addEventListener('click', function(e){ if(e.target===ovl) closeUpdateModal(true); });
+  })();
   // Z-Sled FAQ, Pop-up FAQ and Profile Name Definition now open as separate
   // OS windows (same path as the diagram Pop-out buttons) instead of inline
   // modals -- the user wanted to leave them open while editing the main form,
@@ -2400,7 +2584,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     var wasCurrent=captureFormSnapshot();
     var files=[];
     var jafdtcEntries=[];
-    var skipped=[], diagramCount=0;
+    var skipped=[];
+    var counter={n:0};
 
     // Chain the per-profile snapshot-apply + entry-build + diagram-capture
     // steps through a promise so each profile fully re-renders before we grab
@@ -2424,21 +2609,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
           // / APKWS) — buildJafdtcExport will warn once for those below.
           var e = buildCurrentEntry();
           if(e){ e.munition = g.mun; e.profileName = p[0]; jafdtcEntries.push(e); }
-          var slug = dartSlug(g.mun)+'_'+dartSlug(p[0]);
-          var tasks=[];
-          var zCard = zSledCard();
-          if(zCard) tasks.push(svgToPngBlob(zCard).then(function(b){
-            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_zsled.png', data:new Uint8Array(ab)}); diagramCount++; });
-          }));
-          var pCard = activePopCard();
-          if(pCard) tasks.push(svgToPngBlob(pCard).then(function(b){
-            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_popup.png', data:new Uint8Array(ab)}); diagramCount++; });
-          }));
-          var sCard = sideProfileCard();
-          if(sCard && visibleOnPage(sCard)) tasks.push(svgToPngBlob(sCard).then(function(b){
-            if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_side.png', data:new Uint8Array(ab)}); diagramCount++; });
-          }));
-          return Promise.all(tasks);
+          return captureSavedDiagrams(dartSlug(g.mun)+'_'+dartSlug(p[0]), files, counter);
         });
       });
     });
@@ -2462,7 +2633,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       var zip = dartCreateZip(files);
       var fn = 'DART_EXPORT_'+dartExportDateStamp()+'.zip';
       triggerDownload(zip, fn);
-      var msg='Exported '+(includeJafdtc?'JAFDTC + ':'')+diagramCount+' diagram'+(diagramCount===1?'':'s')+' to '+fn;
+      var msg='Exported '+(includeJafdtc?'JAFDTC + ':'')+counter.n+' diagram'+(counter.n===1?'':'s')+' to '+fn;
       if(skipped.length) msg += ' ('+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped)';
       showToast(msg);
     }).catch(function(e){
@@ -2484,70 +2655,156 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     if(/[",\n\r]/.test(s) || /^\s|\s$/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
     return s;
   }
+  var CSV_HEADER = ['Munition','Profile','Entry','Dive (deg)','Type','Qty',
+                    'Target Elev (ft MSL)',
+                    'Base Alt (ft MSL)','Track Alt (ft MSL)','Release Alt (ft MSL)',
+                    'Recovery Alt (ft MSL)','Abort Alt (ft MSL)','MIN ALT (ft AGL)',
+                    'Release Spd (KIAS)','Base Spd (KIAS)',
+                    'MILS','IHP (mils)','IPP (mils)','AOD (ft)','IAA (deg)',
+                    'DTOF (sec)','MTOF (sec)','H/T','XW',
+                    'SEM','FUZE','Stick Length (ft)',
+                    'Pop IP (NM)','Pop ACTION (NM)','Pop Time (sec)',
+                    'PUP G','PDP G','APEX G','SEM G'];
+  // Build one CSV row for the CURRENTLY APPLIED solver state. Caller is
+  // responsible for applying the profile's snapshot before invoking this;
+  // we just read DART_LAST + the DOM. Returns the joined CSV line (no
+  // trailing newline).
+  function csvRowForCurrentSolve(mun, profileName){
+    var L=window.DART_LAST, o=(L&&L.o)||{};
+    var dv=(L&&L.dv)!=null ? L.dv : '';
+    return [
+      mun, profileName,
+      (document.getElementById('entrySel')||{}).value||'',
+      dv,
+      (document.getElementById('typeSel')||{}).value||'',
+      (document.getElementById('qtySel')||{}).value||'',
+      (document.getElementById('tgtElev')||{}).value||'',
+      o.baseMsl||'', o.trkMsl||'', o.relMsl||'',
+      o.recMsl||'', o.abortMsl||'', o.minAlt||'',
+      o.relKias||'', o.baseKias||'',
+      o.mils||'', o.ihp||'', o.ipp||'', o.aod||'', o.iaa||'',
+      o.dtof||'', o.mtof||'', o.ht||'', o.xwFt||'',
+      (document.getElementById('semSel')||{}).value||'',
+      (o.fuze || ''),
+      o.stick||'',
+      o.ipNm||'', o.actionNm||'', o.popTime||'',
+      o.pupG||'', o.pdpG||'', o.apexG||'', o.mraG||''
+    ].map(csvCell).join(',');
+  }
+  // Capture Z-sled / Pop-up / Side-profile PNGs for the CURRENTLY APPLIED
+  // solver state and push them into `files` as {name, data:Uint8Array}
+  // entries. Returns a Promise that resolves once all three (when present)
+  // have been rasterised. Shared by the JAFDTC bundle ZIP and the CSV
+  // INCLUDE DIAGRAMS ZIP so the slug conventions and PNG set stay in sync.
+  function captureSavedDiagrams(slug, files, counter){
+    var tasks=[];
+    var zCard=zSledCard();
+    if(zCard) tasks.push(svgToPngBlob(zCard).then(function(b){
+      if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_zsled.png', data:new Uint8Array(ab)}); counter.n++; });
+    }));
+    var pCard=activePopCard();
+    if(pCard) tasks.push(svgToPngBlob(pCard).then(function(b){
+      if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_popup.png', data:new Uint8Array(ab)}); counter.n++; });
+    }));
+    var sCard=sideProfileCard();
+    if(sCard && visibleOnPage(sCard)) tasks.push(svgToPngBlob(sCard).then(function(b){
+      if(b) return b.arrayBuffer().then(function(ab){ files.push({name:slug+'_side.png', data:new Uint8Array(ab)}); counter.n++; });
+    }));
+    return Promise.all(tasks);
+  }
+
   function exportSelectedCsv(){
     var checked=Array.from(document.querySelectorAll('#savedList .psel:checked'));
     if(checked.length===0){
       dartAlert('No profiles selected. Tick the checkbox on each profile you want to include in the export.');
       return;
     }
-    // Snapshot current state so we can restore it afterwards.
+    // INCLUDE DIAGRAMS checkbox: when ticked, wrap the CSV + a Z-sled /
+    // Pop-up / Side Profile PNG for every ticked profile into one
+    // DART_EXPORT_DDMMMYY.zip. When unticked, the historical plain-.csv
+    // download path runs synchronously.
+    var inc=document.getElementById('includeDiagramsChk');
+    var includeDiagrams = inc && inc.checked;
     var wasCurrent = captureFormSnapshot();
-    var header = ['Munition','Profile','Entry','Dive (deg)','Type','Qty',
-                  'Target Elev (ft MSL)',
-                  'Base Alt (ft MSL)','Track Alt (ft MSL)','Release Alt (ft MSL)',
-                  'Recovery Alt (ft MSL)','Abort Alt (ft MSL)','MIN ALT (ft AGL)',
-                  'Release Spd (KIAS)','Base Spd (KIAS)',
-                  'MILS','IHP (mils)','IPP (mils)','AOD (ft)','IAA (deg)',
-                  'DTOF (sec)','MTOF (sec)','H/T','XW',
-                  'SEM','FUZE','Stick Length (ft)',
-                  'Pop IP (NM)','Pop ACTION (NM)','Pop Time (sec)',
-                  'PUP G','PDP G','APEX G','SEM G'];
-    var rows=[header];
+    var rows=[CSV_HEADER];
     var skipped=[];
+
+    if(!includeDiagrams){
+      // ---- Plain .csv path (synchronous) ----
+      checked.forEach(function(cb){
+        var gi=parseInt(cb.getAttribute('data-g'),10), pi=parseInt(cb.getAttribute('data-p'),10);
+        var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
+        var p=g.profiles[pi];
+        if(p.length<3 || !p[2]){ skipped.push(g.mun+' / '+p[0]); return; }
+        applyFormSnapshot(p[2]);
+        rows.push(csvRowForCurrentSolve(g.mun, p[0]));
+      });
+      applyFormSnapshot(wasCurrent);
+      if(rows.length<=1){
+        dartAlert('None of the selected profiles could be exported.' +
+          (skipped.length ? ' All were saved before v1.0.2 (no snapshot) -- delete and re-save to enable export.' : ''));
+        return;
+      }
+      var csv = rows.join('\r\n') + '\r\n';
+      // BOM so Excel on Windows picks up UTF-8 encoding automatically.
+      var blob = new Blob(['﻿'+csv], {type: 'text/csv;charset=utf-8'});
+      var ts = new Date().toISOString().replace(/[-:T]/g,'').slice(0,13); // YYYYMMDDTHHMM
+      var filename = 'DART_profiles_' + ts + '.csv';
+      triggerDownload(blob, filename);
+      var msg = 'Exported '+(rows.length-1)+' profile'+(rows.length-1===1?'':'s')+' to '+filename;
+      if(skipped.length) msg += '. '+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped (saved before v1.0.2).';
+      showToast(msg);
+      return;
+    }
+
+    // ---- CSV + diagrams ZIP path (async) ----
+    // Same chain pattern as exportSavedBundleZip: apply each snapshot in
+    // turn, let the DOM repaint for 60 ms, then capture the diagrams AND
+    // append the CSV row for that profile. At the end, bundle the CSV
+    // + every PNG into a single DART_EXPORT_DDMMMYY.zip.
+    showToast('Building diagram bundle...');
+    var files=[];
+    var counter={n:0};
+    var chain=Promise.resolve();
     checked.forEach(function(cb){
       var gi=parseInt(cb.getAttribute('data-g'),10), pi=parseInt(cb.getAttribute('data-p'),10);
       var g=SAVED[gi]; if(!g||!g.profiles[pi]) return;
       var p=g.profiles[pi];
       if(p.length<3 || !p[2]){ skipped.push(g.mun+' / '+p[0]); return; }
-      applyFormSnapshot(p[2]);
-      var L=window.DART_LAST, o=(L&&L.o)||{};
-      var dv=(L&&L.dv)!=null ? L.dv : '';
-      // Fields that stay NA / undefined for a given profile are exported as blanks.
-      rows.push([
-        g.mun, p[0],
-        (document.getElementById('entrySel')||{}).value||'',
-        dv,
-        (document.getElementById('typeSel')||{}).value||'',
-        (document.getElementById('qtySel')||{}).value||'',
-        (document.getElementById('tgtElev')||{}).value||'',
-        o.baseMsl||'', o.trkMsl||'', o.relMsl||'',
-        o.recMsl||'', o.abortMsl||'', o.minAlt||'',
-        o.relKias||'', o.baseKias||'',
-        o.mils||'', o.ihp||'', o.ipp||'', o.aod||'', o.iaa||'',
-        o.dtof||'', o.mtof||'', o.ht||'', o.xwFt||'',
-        (document.getElementById('semSel')||{}).value||'',
-        (o.fuze || ''),
-        o.stick||'',
-        o.ipNm||'', o.actionNm||'', o.popTime||'',
-        o.pupG||'', o.pdpG||'', o.apexG||'', o.mraG||''
-      ].map(csvCell).join(','));
+      chain = chain.then(function(){
+        applyFormSnapshot(p[2]);
+        return new Promise(function(r){ setTimeout(r, 60); });
+      }).then(function(){
+        rows.push(csvRowForCurrentSolve(g.mun, p[0]));
+        return captureSavedDiagrams(dartSlug(g.mun)+'_'+dartSlug(p[0]), files, counter);
+      });
     });
-    // Restore the user's working state before the download kicks off.
-    applyFormSnapshot(wasCurrent);
-    if(rows.length<=1){
-      dartAlert('None of the selected profiles could be exported.' +
-        (skipped.length ? ' All were saved before v1.0.2 (no snapshot) -- delete and re-save to enable export.' : ''));
-      return;
-    }
-    var csv = rows.join('\r\n') + '\r\n';
-    // BOM so Excel on Windows picks up UTF-8 encoding automatically.
-    var blob = new Blob(['﻿'+csv], {type: 'text/csv;charset=utf-8'});
-    var ts = new Date().toISOString().replace(/[-:T]/g,'').slice(0,13); // YYYYMMDDTHHMM
-    var filename = 'DART_profiles_' + ts + '.csv';
-    triggerDownload(blob, filename);
-    var msg = 'Exported '+(rows.length-1)+' profile'+(rows.length-1===1?'':'s')+' to '+filename;
-    if(skipped.length) msg += '. '+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped (saved before v1.0.2).';
-    showToast(msg);
+
+    chain.then(function(){
+      applyFormSnapshot(wasCurrent);
+      if(rows.length<=1 && files.length===0){
+        dartAlert('No exportable content. All selected profiles are legacy (no snapshot).');
+        return;
+      }
+      if(rows.length>1){
+        var csv = rows.join('\r\n') + '\r\n';
+        files.unshift({
+          name:'DART_profiles.csv',
+          data: new TextEncoder().encode('﻿'+csv)   // BOM for Excel UTF-8 pickup
+        });
+      }
+      var zip = dartCreateZip(files);
+      var fn = 'DART_EXPORT_'+dartExportDateStamp()+'.zip';
+      triggerDownload(zip, fn);
+      var profCount = rows.length-1;
+      var msg = 'Exported '+profCount+' profile'+(profCount===1?'':'s')+' (CSV + '+
+                counter.n+' diagram'+(counter.n===1?'':'s')+') to '+fn;
+      if(skipped.length) msg += ' ('+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped)';
+      showToast(msg);
+    }).catch(function(e){
+      applyFormSnapshot(wasCurrent);
+      dartAlert('CSV export failed: '+(e && e.message || e));
+    });
   }
 
   // Wire every button that carries the known labels, so toolbar and card-panel copies both work
