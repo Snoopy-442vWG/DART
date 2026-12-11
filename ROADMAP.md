@@ -6,8 +6,8 @@ release are moved under "Done on main (awaiting next release tag)".
 
 ## Done on main (awaiting next release tag)
 
-v1.0.2 WIP. Pushed to `main` only; cherry-picks to `442-vWG-1.0.0` happen
-when the release is cut.
+Everything previously accumulating as v1.0.2 WIP has shipped as **v1.1.0**
+(2026-12-11). Both `main` and `442-vWG-1.0.0` carry it.
 
 ### Quick wins (items 1-5)
 - [x] **Zoom-out background** — `html` now `var(--silver)` to match body
