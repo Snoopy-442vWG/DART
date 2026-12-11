@@ -829,7 +829,7 @@
       <button class="btn danger" id="savedDeleteAll" title="Delete every saved profile. Prompts for confirmation.">Delete All</button>
       <span style="flex:1"></span>
       <button class="btn" id="exportSelectedCsvBtn" title="Export the ticked profiles to a .csv mission card -- munition, dive, type, entry, altitudes, speeds, MIL, DTOF, MALT, SEM, fuze, G loading. Opens in Excel / Google Sheets / Numbers directly.">Export Selected (CSV)</button>
-      <label class="savefoot-chk" title="When ticked, both Export Selected (CSV) and Export to JAFDTC produce a .zip bundle containing the CSV or .jafdtc file PLUS a Z-sled, Pop-up and Side Profile PNG for every profile in the export (CSV bundle covers the ticked profiles only; JAFDTC bundle covers every saved profile, gun / rocket / APKWS included). Filename: DART_EXPORT_DDMMMYY.zip."><input type="checkbox" id="includeDiagramsChk"> INCLUDE DIAGRAMS</label>
+      <label class="savefoot-chk" title="When ticked, both Export Selected (CSV) and Export to JAFDTC produce a .zip bundle containing the CSV or .jafdtc file PLUS a Z-sled, Pop-up and Side Profile PNG for every profile in the export. CSV bundle covers the ticked profiles only; JAFDTC bundle covers every saved profile, gun / rocket / APKWS included. Filenames: DART_CSV_Export_DDMMMYY.zip and DART_EXPORT_JAFDTC_DDMMMYY.zip."><input type="checkbox" id="includeDiagramsChk"> INCLUDE DIAGRAMS</label>
       <button class="btn accent jafdtc" title="Export every saved profile to a JAFDTC .jafdtc file (442 vWG fork schema). Tick INCLUDE DIAGRAMS above to get a .zip with diagram PNGs as well.">Export to JAFDTC</button>
     </div>
   </div>
@@ -2631,7 +2631,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         return;
       }
       var zip = dartCreateZip(files);
-      var fn = 'DART_EXPORT_'+dartExportDateStamp()+'.zip';
+      // JAFDTC bundle naming: DART_EXPORT_JAFDTC_DDMMMYY.zip (e.g. DART_EXPORT_JAFDTC_11DEC26.zip)
+      // so the filename on disk makes the payload obvious at a glance alongside
+      // the CSV bundle below.
+      var fn = 'DART_EXPORT_JAFDTC_'+dartExportDateStamp()+'.zip';
       triggerDownload(zip, fn);
       var msg='Exported '+(includeJafdtc?'JAFDTC + ':'')+counter.n+' diagram'+(counter.n===1?'':'s')+' to '+fn;
       if(skipped.length) msg += ' ('+skipped.length+' legacy profile'+(skipped.length===1?'':'s')+' skipped)';
@@ -2721,7 +2724,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     }
     // INCLUDE DIAGRAMS checkbox: when ticked, wrap the CSV + a Z-sled /
     // Pop-up / Side Profile PNG for every ticked profile into one
-    // DART_EXPORT_DDMMMYY.zip. When unticked, the historical plain-.csv
+    // DART_CSV_Export_DDMMMYY.zip. When unticked, the historical plain-.csv
     // download path runs synchronously.
     var inc=document.getElementById('includeDiagramsChk');
     var includeDiagrams = inc && inc.checked;
@@ -2761,7 +2764,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // Same chain pattern as exportSavedBundleZip: apply each snapshot in
     // turn, let the DOM repaint for 60 ms, then capture the diagrams AND
     // append the CSV row for that profile. At the end, bundle the CSV
-    // + every PNG into a single DART_EXPORT_DDMMMYY.zip.
+    // + every PNG into a single DART_CSV_Export_DDMMMYY.zip.
     showToast('Building diagram bundle...');
     var files=[];
     var counter={n:0};
@@ -2794,7 +2797,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         });
       }
       var zip = dartCreateZip(files);
-      var fn = 'DART_EXPORT_'+dartExportDateStamp()+'.zip';
+      // CSV bundle naming: DART_CSV_Export_DDMMMYY.zip (e.g. DART_CSV_Export_11DEC26.zip)
+      // Paired with the JAFDTC bundle above so both ZIP-form exports have an
+      // obvious at-a-glance name.
+      var fn = 'DART_CSV_Export_'+dartExportDateStamp()+'.zip';
       triggerDownload(zip, fn);
       var profCount = rows.length-1;
       var msg = 'Exported '+profCount+' profile'+(profCount===1?'':'s')+' (CSV + '+
