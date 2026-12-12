@@ -201,7 +201,7 @@
       <div class="tline"><span class="mk">DART</span><span class="sub">— Delivery Analysis &amp; Reference Tool — A-10C</span></div>
       <div class="tsub">Weapons Delivery Planning for DCS World</div>
     </div><span class="sp"></span>
-    <div class="twin"><span id="versionChip" class="sub" style="margin-right:4px;font-size:11px;color:#000;font-weight:bold">v1.1.0</span><a id="updateBadge" href="#" target="_blank" rel="noopener" style="display:none;margin-right:4px;color:#ffe25f;font-weight:bold;font-size:11px;text-decoration:underline;cursor:pointer" title="Click to open the release on GitHub"></a></div></div>
+    <div class="twin"><span id="versionChip" class="sub" style="margin-right:4px;font-size:11px;color:#000;font-weight:bold">v1.1.1</span><a id="updateBadge" href="#" target="_blank" rel="noopener" style="display:none;margin-right:4px;color:#ffe25f;font-weight:bold;font-size:11px;text-decoration:underline;cursor:pointer" title="Click to open the release on GitHub"></a></div></div>
 
   <div class="tools">
     <div class="grp"><label for="munSel">MUNITION</label>
@@ -634,8 +634,8 @@
       <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:10px">
         <img src="dart_icon_128.png" alt="DART" style="width:64px;height:64px;flex-shrink:0;image-rendering:crisp-edges">
         <div>
-          <div id="aboutVersionHeader" style="font-size:18px;font-weight:bold;color:#0a1aa0">DART v1.1.0</div>
-          <div id="aboutVersionBuild" style="color:#333;margin-top:2px">Delivery Analysis &amp; Reference Tool — v1.1.0 (442 vWG build)</div>
+          <div id="aboutVersionHeader" style="font-size:18px;font-weight:bold;color:#0a1aa0">DART v1.1.1</div>
+          <div id="aboutVersionBuild" style="color:#333;margin-top:2px">Delivery Analysis &amp; Reference Tool — v1.1.1 (442 vWG build)</div>
           <div id="aboutUpdateLine" style="color:#333;margin-top:4px;font-size:11px">Checking for updates…</div>
         </div>
       </div>
@@ -1812,7 +1812,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       // Reset drag position when re-opening so the modal centres each time.
       if(v && ov.classList.contains('draggable')){
         var modal=ov.querySelector('.modal');
-        if(modal){ modal.style.position=''; modal.style.left=''; modal.style.top=''; modal.style.margin=''; }
+        if(modal){ modal.style.position=''; modal.style.left=''; modal.style.top=''; modal.style.margin=''; modal.style.transform=''; modal.style.willChange=''; }
       }
     }
     document.getElementById(btnId).addEventListener('click',function(){toggle(true);});
@@ -1823,29 +1823,49 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // fields with the FAQ open.
     ov.addEventListener('click',function(e){ if(e.target===ov) toggle(false); });
     // Make draggable overlays actually draggable by their title bar.
+    // Uses transform:translate instead of left/top to avoid layout thrash
+    // and coalesces mousemove via requestAnimationFrame for smooth dragging.
     if(ov.classList.contains('draggable')){
       var modal=ov.querySelector('.modal'), title=ov.querySelector('.mtitle');
       if(modal && title){
-        var dragging=false, offX=0, offY=0;
+        var dragging=false, offX=0, offY=0, anchorX=0, anchorY=0, rafId=0;
         title.addEventListener('mousedown',function(e){
           // Ignore clicks on the close X button inside the title.
           if(e.target && e.target.closest && e.target.closest('.wbtn')) return;
           dragging=true;
           var r=modal.getBoundingClientRect();
           offX=e.clientX-r.left; offY=e.clientY-r.top;
+          // Switch to fixed positioning at current location, then translate from there.
+          anchorX=r.left; anchorY=r.top;
           modal.style.position='fixed';
           modal.style.margin='0';
-          modal.style.left=r.left+'px';
-          modal.style.top=r.top+'px';
+          modal.style.left=anchorX+'px';
+          modal.style.top=anchorY+'px';
+          modal.style.transform='translate(0,0)';
+          modal.style.willChange='transform';
           e.preventDefault();
         });
         document.addEventListener('mousemove',function(e){
           if(!dragging) return;
-          var x=Math.max(0, Math.min(window.innerWidth-40, e.clientX-offX));
-          var y=Math.max(0, Math.min(window.innerHeight-40, e.clientY-offY));
-          modal.style.left=x+'px'; modal.style.top=y+'px';
+          e.preventDefault();
+          var ex=e.clientX, ey=e.clientY;
+          if(rafId) cancelAnimationFrame(rafId);
+          rafId=requestAnimationFrame(function(){
+            rafId=0;
+            var x=Math.max(0, Math.min(window.innerWidth-40, ex-offX));
+            var y=Math.max(0, Math.min(window.innerHeight-40, ey-offY));
+            modal.style.transform='translate('+(x-anchorX)+'px,'+(y-anchorY)+'px)';
+          });
         });
-        document.addEventListener('mouseup',function(){ dragging=false; });
+        document.addEventListener('mouseup',function(){
+          if(!dragging) return;
+          dragging=false;
+          if(rafId){ cancelAnimationFrame(rafId); rafId=0; }
+          // Bake the final transform into left/top so a subsequent drag starts clean.
+          var r=modal.getBoundingClientRect();
+          modal.style.left=r.left+'px'; modal.style.top=r.top+'px';
+          modal.style.transform=''; modal.style.willChange='';
+        });
       }
     }
   }
