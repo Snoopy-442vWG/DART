@@ -2265,6 +2265,33 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     return 'DesTOF';
   }
 
+  // DART fuze-well name -> DCS A-10C II DSMS INV-page fuze name (what JAFDTC drives).
+  var DART_TO_DCS_FUZE = {
+    'M904E4':'M904', 'DSU-33':'DSU33', 'Plugged':'NONE',
+    'M905':'M905', 'FMU-139':'FMU139LD', 'FMU-152':'FMU152'
+  };
+  function dcsFuzeName(v){ return DART_TO_DCS_FUZE[v] || (v||''); }
+  // Format a NOSE SET / TAIL SET arming/function delay the way JAFDTC stores it (e.g. 4 -> "4.0").
+  function fuzeSetStr(v){
+    var n=parseFloat(v);
+    if(!isFinite(n)) return '';
+    return Number.isInteger(n) ? n.toFixed(1) : String(n);
+  }
+  // Read the live nose/tail fuze-well controls into a JAFDTC MunitionSettings-shaped object `p`.
+  // Only writes a well that is actually shown for this munition; a "Plugged" well maps to NONE and
+  // carries no delays. These are INV-page (per-munition) settings on the JAFDTC side.
+  function applyFuzeWells(p){
+    if(typeof nFuzeFg!=='undefined' && nFuzeFg && nFuzeFg.style.display!=='none' && nFuzeSel){
+      p.NoseFuze = dcsFuzeName(nFuzeSel.value);
+      if(nFuzeSel.value!=='Plugged'){ p.NoseArmDelay = fuzeSetStr(nArm.value); p.NoseFuncDelay = fuzeSetStr(nFdly.value); }
+    }
+    if(typeof tFuzeFg!=='undefined' && tFuzeFg && tFuzeFg.style.display!=='none' && tFuzeSel){
+      p.TailFuze = dcsFuzeName(tFuzeSel.value);
+      if(tFuzeSel.value!=='Plugged'){ p.TailArmDelay = fuzeSetStr(tArm.value); p.TailFuncDelay = fuzeSetStr(tFdly.value); }
+    }
+    return p;
+  }
+
   function buildJafdtcCustomProfile(){
     var L=window.DART_LAST;
     if(!L||!L.m) return null;
@@ -2280,9 +2307,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       RippleQty: String(qty),
       RippleFt: String((typeof o.intv==='number'?o.intv:parseInt(o.intv,10))||75),
       HOFOption:'6', RPMOption:'3', FuzeOption:'0',
+      NoseFuze:'', NoseArmDelay:'', NoseFuncDelay:'',
+      TailFuze:'', TailArmDelay:'', TailFuncDelay:'',
       ImpactAzimuth:'', ImpactAngle:'',
       DesTOF:'', MinAlt:'', MinTOF:'', HDTOF:'', LDTOF:''
     };
+    // Nose/tail fuze wells from the WEAPON CONFIGURATION panel (INV-page settings in JAFDTC).
+    applyFuzeWells(p);
     // CBU HOF/RPM come off the WEAPON CONFIG dropdowns on this run.
     if(m.c==='CBU-87' || m.c==='CBU-97'){
       p.HOFOption = JAFDTC_HOF[hofSel.value] || '6';
@@ -2331,6 +2362,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       AutoLase:'False', LaseSeconds:'0', DeliveryMode:'',
       EscapeManeuver:'1', ReleaseMode:'0', RippleQty:'1', RippleFt:'75',
       HOFOption:'6', RPMOption:'3', FuzeOption:'0',
+      NoseFuze:'', NoseArmDelay:'', NoseFuncDelay:'',
+      TailFuze:'', TailArmDelay:'', TailFuncDelay:'',
       ImpactAzimuth:'', ImpactAngle:'',
       DesTOF:'', MinAlt:'', MinTOF:'', HDTOF:'', LDTOF:''
     };
@@ -2342,6 +2375,10 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     // known munition ID (defaults) so the INV page lays out cleanly; DART's custom profiles go
     // in DSMS.CustomProfiles keyed "<id>|<profileName>".
     var custom={}, skipped=[];
+    // Seed every known munition slot (IDs 1–21) with v1.5.3 defaults.
+    var munSettings={};
+    for(var i=1;i<=21;i++){ munSettings[String(i)] = jafdtcDefaultMunitionSettings(); }
+    var FUZE_WELL_KEYS=['NoseFuze','NoseArmDelay','NoseFuncDelay','TailFuze','TailArmDelay','TailFuncDelay'];
     profileList.forEach(function(entry){
       var id = JAFDTC_MUN_ID[entry.munition];
       if(!id){
@@ -2349,14 +2386,18 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
         return;
       }
       custom[id+'|'+entry.profileName] = entry.profile;
+      // Fuze wells are an INV-page (per-munition) setting in JAFDTC, not a profile setting, so copy
+      // them from the profile onto the munition's MunitionSettings slot. If several profiles for the
+      // same munition set different wells, the last one listed wins (wells are a munition property).
+      var pr = entry.profile, slot = munSettings[String(id)];
+      if(pr && slot){
+        FUZE_WELL_KEYS.forEach(function(k){ if(pr[k]!==undefined && pr[k]!=='') slot[k]=pr[k]; });
+      }
     });
     if(skipped.length){
       dartAlert('Munition'+(skipped.length>1?'s':'')+' not exportable to JAFDTC — skipped: '+skipped.join(', ')+
             '\n\nGuns, unguided rockets and APKWS have no DSMS profile fields JAFDTC can update.');
     }
-    // Seed every known munition slot (IDs 1–21) with v1.5.3 defaults.
-    var munSettings={};
-    for(var i=1;i<=21;i++){ munSettings[String(i)] = jafdtcDefaultMunitionSettings(); }
     var names = profileList.map(function(e){return e.profileName;}).join(', ');
     return {
       DSMS: {
