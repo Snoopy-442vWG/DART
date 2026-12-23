@@ -1,5 +1,18 @@
 # DART Changelog
 
+## v1.1.1 — unreleased
+
+### Diagrams
+
+- **Larger text for VR kneeboards.** Z-Sled, Pop-up and Side Profile text is about 70% larger so the cards can be read on a DCS kneeboard in a VR headset.
+  - **Z-Sled:** data text 21 → 36 px, title 30 → 46 px. The ladder is slightly shorter and the bottom table rows taller to make room; table labels drop their trailing colons so two-value cells (QTY/INT, MILS/IPP) stay legible.
+  - **Pop-up (direct and indirect):** data text 28 → 48 px, title 40 → 68 px. PUP, ACTION and angle labels repositioned clear of the flight path. PD / APEX / PICKLE are now a small table under an "ALTITUDES (MSL)" heading (the one-line `PD : 1673' MSL` form no longer fit). Mirrored right-offset cards keep left-to-right reading order.
+  - **Side Profile:** redesigned. The trajectory drawing now carries waypoint names and the climb / dive angles only; the numbers moved to a large-print table under it (POINT · DIST (NM) · AGL · MSL in red · G in blue) with a run-in / target footer. Indirect pops drop the ACTION row and the card shortens. The card is now 1200 px wide and close to square, so its text holds up on a portrait kneeboard. In the DART window it is shown at a fixed 300 px height so the default window still fits without scrolling; Pop-out and Download Side Profile PNG give the full size.
+
+### Fixes
+
+- **Overlay drag no longer stutters.** Dragging the Saved Profiles / FAQ / About overlays now moves them with a CSS transform coalesced to one update per animation frame instead of rewriting left/top on every mouse event.
+
 ## v1.1.0 — 2026-12-11
 
 Big-ish feature release that absorbs every item the v1.0.2 queue was accumulating — night mode, G-loading, multi-profile CSV, INCLUDE DIAGRAMS zip bundle, the Saved → JAFDTC MinAlt / TOF fix, the explicit DSMS Profile FUZE select with invalid-fuzing warnings, hover tooltips on sled abbreviations, UI polish, and About dialog updates — enough of a jump to warrant the minor-version bump rather than another patch tag. Pushed to both `main` and `442-vWG-1.0.0` so the stable ship branch now carries the same code the development branch has.

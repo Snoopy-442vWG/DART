@@ -89,6 +89,7 @@
   /* SIDE PROFILE always wraps to its own row below Z-SLED + POP-UP (per the
      v1.0.1 right-pane layout). */
   #sideProfileOc{flex-basis:100%;min-width:100%}
+  #sideProfileOc svg.card-side{width:auto;height:300px;max-width:100%}
 
   /* When no POP entry is selected (BOX PATTERN / STRAIGHT-IN, or a type where
      POP isn't valid), the Z-SLED is the only diagram visible. syncEntry adds
@@ -324,45 +325,44 @@
           <g fill="none" stroke="#000" stroke-width="1.6">
             <rect x="6" y="4" width="608" height="832"/>
             <line x1="6" y1="60" x2="614" y2="60"/><line x1="6" y1="116" x2="614" y2="116"/>
-            <line x1="6" y1="628" x2="614" y2="628"/></g>
+            <line x1="6" y1="588" x2="614" y2="588"/></g>
           <g font-family="Arial" text-anchor="middle" fill="#000" font-weight="bold">
-            <text id="sledProfile" x="310" y="42" font-size="30" font-weight="bold">A 15HD2</text>
-            <text id="sledName" x="310" y="96" font-size="24">MK-82AIR</text></g>
-          <g stroke="#000" stroke-width="2.2">
-            <line x1="183" y1="168" x2="470" y2="556"/>
-            <line x1="108" y1="168" x2="183" y2="168"/>
-            <line x1="286" y1="298" x2="361" y2="298"/>
-            <line x1="378" y1="428" x2="453" y2="428"/>
-            <line x1="470" y1="556" x2="545" y2="556"/></g>
-          <g font-family="Arial" fill="#000" font-size="21">
-            <text data-f="baseKft" x="150" y="160" font-weight="bold" text-anchor="middle">4.6</text>
-            <text data-f="baseDistNm" x="150" y="186" font-size="18" font-weight="bold" text-anchor="middle">1.1</text>
-            <text x="200" y="162" font-size="18"><tspan data-f="baseKias">300</tspan>  KTS</text>
-            <text data-f="trkKft" x="323" y="290" font-weight="bold" text-anchor="middle">3.9</text>
-            <text data-f="relKft" x="415" y="420" font-weight="bold" text-anchor="middle">3.4</text>
-            <text x="470" y="422" font-size="18"><tspan data-f="relKias">350</tspan>  KTS</text>
-            <text data-f="abortKft" x="507" y="548" font-weight="bold" text-anchor="middle">3.2</text>
-            <text x="118" y="270">AOD: <tspan font-weight="bold" data-f="aodKft">2.8</tspan></text>
-            <text x="118" y="374">IHP: <tspan font-weight="bold" data-f="ihp">203</tspan></text>
-            <text x="118" y="478">IAA: <tspan font-weight="bold" data-f="iaa">9.4</tspan></text>
-            <text x="118" y="582">SEM: <tspan font-weight="bold" id="sledRtse">TLT</tspan></text>
-            <text x="310" y="612" font-weight="bold" text-anchor="middle"><tspan class="elev">0</tspan> FT</text></g>
-          <g stroke="#000" stroke-width="1.2">
-            <line x1="6" y1="688" x2="614" y2="688"/><line x1="6" y1="748" x2="614" y2="748"/>
-            <line x1="6" y1="808" x2="614" y2="808"/>
-            <line x1="120" y1="628" x2="120" y2="836"/><line x1="355" y1="628" x2="355" y2="836"/>
-            <line x1="470" y1="628" x2="470" y2="836"/></g>
-          <g font-family="Arial" font-size="21" fill="#000">
-            <text x="18" y="664">MTOF:</text><text data-f="mtof" x="195" y="664" font-weight="bold" text-anchor="middle">3.9</text>
-            <text x="366" y="664">MIN ALT:</text><text data-f="minAlt" x="545" y="664" font-weight="bold" text-anchor="middle">800</text>
-            <text x="18" y="724">DTOF:</text><text data-f="dtof" x="195" y="724" font-weight="bold" text-anchor="middle">8.6</text>
-            <text x="366" y="724">FUZE:</text><text x="545" y="724" id="sledFuzeVal" font-weight="bold" text-anchor="middle">NT</text>
-            <text x="18" y="784">QTY/INT:</text><text data-f="qty" x="175" y="784" font-weight="bold" text-anchor="middle">2</text>
-            <text data-f="intv" x="300" y="784" font-weight="bold" text-anchor="middle">75</text>
-            <text x="366" y="784">H/T:</text><text data-f="ht" x="545" y="784" font-weight="bold" text-anchor="middle">2.8</text>
-            <text x="18" y="828">MILS/IPP:</text><text data-f="mils" x="175" y="828" font-weight="bold" text-anchor="middle">309</text>
-            <text data-f="ipp" x="300" y="828" font-weight="bold" text-anchor="middle">106</text>
-            <text x="366" y="828">XW:</text><text data-f="xwFt" x="545" y="828" font-weight="bold" text-anchor="middle">15</text></g>
+            <text id="sledProfile" x="310" y="49" font-size="46" font-weight="bold">A 15HD2</text>
+            <text id="sledName" x="310" y="102" font-size="38">MK-82AIR</text></g>
+          <g stroke="#000" stroke-width="2.4">
+            <line x1="183" y1="172" x2="470" y2="528"/>
+            <line x1="108" y1="172" x2="183" y2="172"/>
+            <line x1="286" y1="291" x2="361" y2="291"/>
+            <line x1="378" y1="409" x2="453" y2="409"/>
+            <line x1="470" y1="528" x2="545" y2="528"/></g>
+          <g font-family="Arial" fill="#000" font-size="36">
+            <text data-f="baseKft" x="150" y="164" font-weight="bold" text-anchor="middle">4.6</text>
+            <text data-f="baseDistNm" x="150" y="209" font-size="31" font-weight="bold" text-anchor="middle">1.1</text>
+            <text x="198" y="166" font-size="31"><tspan data-f="baseKias">300</tspan> KTS</text>
+            <text data-f="trkKft" x="323" y="283" font-weight="bold" text-anchor="middle">3.9</text>
+            <text data-f="relKft" x="415" y="401" font-weight="bold" text-anchor="middle">3.4</text>
+            <text x="464" y="405" font-size="31"><tspan data-f="relKias">350</tspan> KTS</text>
+            <text data-f="abortKft" x="507" y="520" font-weight="bold" text-anchor="middle">3.2</text>
+            <text x="20" y="268">AOD: <tspan font-weight="bold" data-f="aodKft">2.8</tspan></text>
+            <text x="20" y="370">IHP: <tspan font-weight="bold" data-f="ihp">203</tspan></text>
+            <text x="20" y="472">IAA: <tspan font-weight="bold" data-f="iaa">9.4</tspan></text>
+            <text x="20" y="574">SEM: <tspan font-weight="bold" id="sledRtse">TLT</tspan></text>
+            <text x="310" y="574" font-weight="bold" text-anchor="middle"><tspan class="elev">0</tspan> FT</text></g>
+          <g stroke="#000" stroke-width="1.4">
+            <line x1="6" y1="650" x2="614" y2="650"/><line x1="6" y1="712" x2="614" y2="712"/><line x1="6" y1="774" x2="614" y2="774"/>
+            <line x1="183" y1="588" x2="183" y2="836"/><line x1="350" y1="588" x2="350" y2="836"/>
+            <line x1="512" y1="588" x2="512" y2="836"/></g>
+          <g font-family="Arial" font-size="36" fill="#000">
+            <text x="16" y="632">MTOF</text><text data-f="mtof" x="266" y="632" font-weight="bold" text-anchor="middle">3.9</text>
+            <text x="360" y="632">MIN ALT</text><text data-f="minAlt" x="563" y="632" font-weight="bold" text-anchor="middle">800</text>
+            <text x="16" y="694">DTOF</text><text data-f="dtof" x="266" y="694" font-weight="bold" text-anchor="middle">8.6</text>
+            <text x="360" y="694">FUZE</text><text x="563" y="694" id="sledFuzeVal" font-weight="bold" text-anchor="middle">NT</text>
+            <text x="16" y="756">QTY/INT</text><text data-f="qty" x="225" y="756" font-weight="bold" text-anchor="middle">2</text>
+            <text data-f="intv" x="308" y="756" font-weight="bold" text-anchor="middle">75</text>
+            <text x="360" y="756">H/T</text><text data-f="ht" x="563" y="756" font-weight="bold" text-anchor="middle">2.8</text>
+            <text x="16" y="818">MILS/IPP</text><text data-f="mils" x="225" y="818" font-weight="bold" text-anchor="middle">309</text>
+            <text data-f="ipp" x="308" y="818" font-weight="bold" text-anchor="middle">106</text>
+            <text x="360" y="818">XW</text><text data-f="xwFt" x="563" y="818" font-weight="bold" text-anchor="middle">15</text></g>
         </svg>
       </div>
 
@@ -370,10 +370,10 @@
       <div class="oc" id="popupOc"><h4>POP-UP DIAGRAM</h4><span class="wbtn ocbtn" id="faqPopupBtn" title="Pop-up diagram definitions">POP-UP FAQ</span><span class="wbtn ocbtn" id="popoutPopupBtn" title="Open pop-up diagram in a new window">Pop-out</span>
         <svg class="card card-direct" viewBox="0 0 835 1061" xmlns="http://www.w3.org/2000/svg" aria-label="Direct pop-up pattern (plan view)">
           <rect width="835" height="1061" fill="#fff"/>
-          <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#000" data-f="popTitle">15&#176; LAHD</text>
+          <text x="26" y="79" font-family="Arial" font-size="68" font-weight="bold" fill="#000" data-f="popTitle">15&#176; LAHD</text>
           <!-- target -->
           <polygon points="445.5,38 426,76 465,76" fill="#e11"/>
-          <text x="480" y="66" font-family="Arial" font-size="28" fill="#000"><tspan class="elev">0</tspan>' ELEV</text>
+          <text x="480" y="72" font-family="Arial" font-size="48" fill="#000"><tspan class="elev">0</tspan>' ELEV</text>
           <!-- ground track: run-in, bend at ACTION, offset leg, pull-down turn, attack leg -->
           <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
             <path d="M444,926 L444,610 C444,580 432,561 410,541 L256,398 C208,361 205,301 240,272 L360,141"/></g>
@@ -393,48 +393,40 @@
             <line x1="253.9" y1="282.6" x2="227.1" y2="258.4"/></g>
           <!-- extended approach course -->
           <line x1="445" y1="312" x2="445" y2="539" stroke="#000" stroke-width="3"/>
-          <!-- offset-angle leaders -->
+          <!-- offset-angle leaders (label sits between them) -->
           <g stroke="#000" stroke-width="3" fill="none">
-            <path d="M397,391 L434,391"/><path d="M434,391 L425,387"/><path d="M434,391 L425,396"/>
-            <path d="M342,413 L313,440"/><path d="M313,440 L325,438"/><path d="M313,440 L318,429"/></g>
-          <g font-family="Arial" font-size="28" fill="#000">
-            <text x="208" y="190"><tspan data-f="attackHdg">021</tspan>&#176;</text>
-            <!-- turnDeg (pull-down turn angle) centered vertically on the turn curve and placed to its right -->
-            <text x="258" y="345" text-anchor="middle"><tspan data-f="turnDeg">40</tspan>&#176;</text>
-            <text x="213" y="452"><tspan data-f="offsetHdg">341</tspan>&#176;</text>
-            <!-- offsetDeg (offset angle at ACTION) centered in the white space between the two arrow leaders -->
-            <text x="370" y="412" text-anchor="middle"><tspan data-f="offsetDeg">19</tspan>&#176;</text>
-            <!-- PUP label — straight across to the LEFT of the double-slash PUP symbol (slash at x=395-432, y=524-562) -->
-            <text x="385" y="548" text-anchor="end" font-weight="bold">PUP</text>
-            <!-- ACTION label — placed to the LEFT of the ACTION tick, at the same y as the "2.4 NM" distance text -->
-            <text x="420" y="612" text-anchor="end" font-weight="bold">ACTION</text>
-            <text x="478" y="612"><tspan data-f="actionNm">3.6</tspan> NM</text>
-            <text x="478" y="648"><tspan data-f="runinHdg">360</tspan>&#176; / <tspan data-f="popTime">66.9</tspan> SEC</text>
-            <text x="498" y="956"><tspan data-f="ipNm">5.0</tspan> NM</text>
+            <path d="M402,391 L434,391"/><path d="M434,391 L425,387"/><path d="M434,391 L425,396"/>
+            <path d="M338,418 L310,443"/><path d="M310,443 L322,441"/><path d="M310,443 L315,432"/></g>
+          <g font-family="Arial" font-size="48" fill="#000">
+            <text x="300" y="194" text-anchor="end"><tspan data-f="attackHdg">021</tspan>&#176;</text>
+            <text x="272" y="339" text-anchor="middle"><tspan data-f="turnDeg">40</tspan>&#176;</text>
+            <text x="252" y="453" text-anchor="end"><tspan data-f="offsetHdg">341</tspan>&#176;</text>
+            <text x="356" y="410" text-anchor="middle"><tspan data-f="offsetDeg">19</tspan>&#176;</text>
+            <text x="372" y="558" text-anchor="end" font-weight="bold">PUP</text>
+            <text x="418" y="615" text-anchor="end" font-weight="bold">ACTION</text>
+            <text x="476" y="615"><tspan data-f="actionNm">3.6</tspan> NM</text>
+            <text x="476" y="673"><tspan data-f="runinHdg">360</tspan>&#176; / <tspan data-f="popTime">66.9</tspan> SEC</text>
+            <text x="498" y="954"><tspan data-f="ipNm">5.0</tspan> NM</text>
             <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text>
-            <!-- All three altitudes shown as MSL (matches the Z-Sled card and the
-                 altimeter the pilot actually reads). PICKLE kept underlined per the
-                 TTP convention. The side-profile card still shows both AGL and MSL
-                 side-by-side at each waypoint for a full picture. -->
-            <text x="512" y="190">PD : <tspan data-f="pdMsl">1673</tspan>' MSL</text>
-            <text x="512" y="256">APEX : <tspan data-f="apexMsl">2073</tspan>' MSL</text>
-            <text x="512" y="322">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4700</tspan>' MSL</text></g>
+            <text x="466" y="150" font-size="35" font-weight="bold" fill="#444">ALTITUDES (MSL)</text>
+            <text y="212"><tspan x="466">PD </tspan><tspan x="806" text-anchor="end"><tspan font-weight="bold" data-f="pdMsl">1673</tspan>'</tspan></text>
+            <text y="274"><tspan x="466">APEX </tspan><tspan x="806" text-anchor="end"><tspan font-weight="bold" data-f="apexMsl">1673</tspan>'</tspan></text>
+            <text y="336"><tspan x="466">PICKLE </tspan><tspan x="806" text-anchor="end"><tspan font-weight="bold" data-f="pickleMsl" text-decoration="underline">1673</tspan>'</tspan></text></g>
           <!-- IP -->
           <rect x="421" y="926" width="46" height="42" fill="none" stroke="#000" stroke-width="5"/>
           <circle cx="444" cy="944" r="6" fill="#000"/>
           <!-- run-in groundspeed -->
           <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
             <path d="M444,1046 L444,984"/><path d="M444,976 L431,1004"/><path d="M444,976 L457,1004"/></g>
-          <text x="30" y="1032" font-family="Arial" font-size="28" font-weight="bold" fill="#000">DIRECT</text>
+          <text x="26" y="1036" font-family="Arial" font-size="48" font-weight="bold" fill="#000">DIRECT</text>
         </svg>
         <svg class="card card-indirect" viewBox="0 0 835 1061" xmlns="http://www.w3.org/2000/svg" aria-label="Indirect pop-up pattern (plan view)" style="display:none">
           <rect width="835" height="1061" fill="#fff"/>
-          <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#000" data-f="popTitle">10&#176; LAHD</text>
+          <text x="26" y="79" font-family="Arial" font-size="68" font-weight="bold" fill="#000" data-f="popTitle">10&#176; LAHD</text>
           <!-- target: filled red triangle, apex up -->
           <polygon points="441,42 422,78 460,78" fill="#e11"/>
-          <text x="478" y="66" font-family="Arial" font-size="28" fill="#000"><tspan class="elev">0</tspan>' ELEV</text>
+          <text x="476" y="72" font-family="Arial" font-size="48" fill="#000"><tspan class="elev">0</tspan>' ELEV</text>
           <!-- ground track: single continuous flowing curve from IP up to the pop-up curve top -->
-          <!-- Straight section slope 0.206 from IP to leftmost at (303, 261); then pop-up curve -->
           <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
             <path d="M444,926 L303,261 C299,236 303,212 316,192 C325,175 340,162 352,149"/></g>
           <!-- open arrowhead: shaft + two barbs, tip at (412, 85) -->
@@ -445,150 +437,109 @@
             <circle cx="357" cy="131" r="6"/>
             <circle cx="372" cy="127" r="6"/>
             <circle cx="370" cy="143" r="6"/></g>
-          <!-- 30 degrees single tick crossing the leg at top of straight section -->
+          <!-- turn tick crossing the leg at top of straight section -->
           <line x1="288" y1="214" x2="321" y2="228" stroke="#000" stroke-width="6"/>
-          <text x="334" y="226" font-family="Arial" font-size="28" fill="#000"><tspan data-f="turnDeg">30</tspan>&#176;</text>
           <!-- PUP double slash: 90 degrees to leg, centered on leg, upper longer than lower -->
           <g stroke="#000" stroke-width="6">
             <line x1="386.0" y1="531.8" x2="337.1" y2="542.2"/>
             <line x1="380.4" y1="548.7" x2="349.1" y2="555.3"/></g>
-          <!-- PUP label — to the LEFT of the double-slash PUP symbol (slash at x=337-386, y=531-555) -->
-          <text x="330" y="552" text-anchor="end" font-family="Arial" font-size="28" font-weight="bold" fill="#000">PUP</text>
           <!-- IP square -->
           <rect x="421" y="926" width="46" height="42" fill="none" stroke="#000" stroke-width="5"/>
           <circle cx="444" cy="947" r="6" fill="#000"/>
           <!-- run-in groundspeed arrow, tilted along the leg direction -->
           <g stroke="#000" stroke-width="7" fill="none" stroke-linecap="round">
             <path d="M458,1045 L446,984"/><path d="M444,976 L437,1006"/><path d="M444,976 L462,1001"/></g>
-          <text x="30" y="1032" font-family="Arial" font-size="28" font-weight="bold" fill="#000">INDIRECT</text>
-          <g font-family="Arial" font-size="28" fill="#000">
-            <!-- MSL for all three to match the direct card and Z-Sled; see note there. -->
-            <text x="498" y="196">PD : <tspan data-f="pdMsl">830</tspan>' MSL</text>
-            <text x="498" y="262">APEX : <tspan data-f="apexMsl">1130</tspan>' MSL</text>
-            <text x="498" y="328">PICKLE : <tspan data-f="pickleMsl" text-decoration="underline">4000</tspan>' MSL</text>
-            <text x="498" y="914"><tspan data-f="runinHdg">360</tspan>&#176;</text>
-            <text x="498" y="950"><tspan data-f="ipNm">5.0</tspan> NM</text>
-            <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text></g>
+          <g font-family="Arial" font-size="48" fill="#000">
+            <text x="336" y="231"><tspan data-f="turnDeg">30</tspan>&#176;</text>
+            <text x="326" y="558" text-anchor="end" font-weight="bold">PUP</text>
+            <text x="498" y="896"><tspan data-f="runinHdg">360</tspan>&#176;</text>
+            <text x="498" y="954"><tspan data-f="ipNm">5.0</tspan> NM</text>
+            <text x="498" y="1012"><tspan data-f="popGs">325</tspan> KT GS</text>
+            <text x="466" y="150" font-size="35" font-weight="bold" fill="#444">ALTITUDES (MSL)</text>
+            <text y="212"><tspan x="466">PD </tspan><tspan x="806" text-anchor="end"><tspan font-weight="bold" data-f="pdMsl">1673</tspan>'</tspan></text>
+            <text y="274"><tspan x="466">APEX </tspan><tspan x="806" text-anchor="end"><tspan font-weight="bold" data-f="apexMsl">1673</tspan>'</tspan></text>
+            <text y="336"><tspan x="466">PICKLE </tspan><tspan x="806" text-anchor="end"><tspan font-weight="bold" data-f="pickleMsl" text-decoration="underline">1673</tspan>'</tspan></text></g>
+          <text x="26" y="1036" font-family="Arial" font-size="48" font-weight="bold" fill="#000">INDIRECT</text>
         </svg>
       </div>
 
       <!-- SIDE PROFILE (indirect pop) -->
       <div class="oc" id="sideProfileOc" style="display:none"><h4>SIDE PROFILE</h4><span class="wbtn ocbtn" id="sidePopBtn" title="Open side profile in a new window">Pop-out</span>
-        <svg class="card card-side" viewBox="0 0 3600 1240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Pop-up side profile (indirect)">
-          <!-- ============================================================================= -->
-          <!-- Base diagram image: the unlabeled side profile supplied by the user. All the  -->
-          <!-- trajectory geometry (climb, crest, dive, pull-out), tick marks, angle arrows, -->
-          <!-- three bomb dots, dashed bomb path, target triangle and hatched ground are     -->
-          <!-- drawn in this image. SVG only overlays the dynamic data labels on top.        -->
-          <!-- ============================================================================= -->
-          <image href="side_profile_base.png" xlink:href="side_profile_base.png" x="0" y="0" width="3600" height="1240" preserveAspectRatio="none"/>
-
-          <!-- White-out the baked-in title/subtitle AND the small artifact at (521,160-167) in the base image.
-               Rect sized to cover all baked content in the upper-left; border is redrawn last so the corner stays clean. -->
-          <rect x="10" y="10" width="760" height="210" fill="#fff"/>
-          <text x="30" y="75" font-family="Arial" font-size="56" font-weight="bold" fill="#000"><tspan data-f="popTitle">15° LAHD</tspan></text>
-          <text x="30" y="125" font-family="Arial" font-size="30" fill="#444">Side Profile — <tspan id="sidePopKind">Indirect Pop</tspan></text>
-
-          <!-- ============================================================================= -->
-          <!-- TRAJECTORY GEOMETRY (traced from user reference). All coordinates in viewBox. -->
-          <!-- Run-in level y=555; Climb PUP(1055,555) -> PDP(1350,180) straight.             -->
-          <!-- Top arc through Apex(1425,150). Dive Apex(1440,170) -> RA(2050,565) straight.  -->
-          <!-- Pull-out from RA curves to right edge. Target on ground at (2120,720).         -->
-          <!-- ============================================================================= -->
-          <!-- ============================================================================= -->
-          <!-- Overlay labels only. All positions are in the 3600x1240 image's own pixel grid -->
-          <!-- so they land on top of the matching tick/feature in side_profile_base.png.     -->
-          <!-- ============================================================================= -->
-
-          <!-- ============================================================================= -->
-          <!-- Label positions derived from pixel-level analysis of the base image.           -->
-          <!-- Measured tick/feature positions in the 3600x1240 base:                         -->
-          <!--   Run-in line y=860  Ground line y=998                                         -->
-          <!--   ACTION tick x=757  PUP tick x=1144                                           -->
-          <!--   Apex tick x=1754 y=245  PDP tick ≈(1684, 275)                                -->
-          <!--   Climb angle arrow ≈(1340, 780)  Dive angle arrow ≈(2000, 335)                -->
-          <!--   Three dots ≈(2420, 760)  RA tick ≈(2520, 830)                                -->
-          <!--   MRA tick ≈(2756, 898)  Target triangle at (2610, 998)                        -->
-          <!-- ============================================================================= -->
-
-          <!-- Run-in annotations: ABOVE the run-in line (line at y=860) -->
-          <g font-family="Arial" font-size="30" fill="#000" xml:space="preserve">
-            <text x="60" y="755">Run-n Alt: <tspan font-weight="bold" data-f="runinAgl">300</tspan> AGL</text>
-            <text x="60" y="790">Run-in Spd: <tspan font-weight="bold" data-f="popGs">302</tspan> KT</text>
-            <text x="60" y="825">Run-In Hdg: <tspan font-weight="bold" data-f="runinHdg">360</tspan>°</text>
-          </g>
-
-          <!-- INDIRECT-mode overlays (hidden for DIRECT): cover the ACTION tick only.
-               The dashed horizontal past PUP is preserved for both modes. -->
-          <g class="side-indirect-only" style="display:none">
-            <!-- Hide ACTION tick -->
-            <rect x="738" y="828" width="38" height="68" fill="#fff"/>
-            <!-- Restore run-in line through the gap. Base-image run-in line spans y=856-863 (8px tall),
-                 so match with stroke-width=8 centered at y=860 (covers y=856-864) and square caps so the
-                 ends butt flush against the surviving line on either side. -->
-            <line x1="730" y1="860" x2="785" y2="860" stroke="#000" stroke-width="8" stroke-linecap="square"/>
-          </g>
-
-          <!-- Waypoint data blocks. Font-size 32 with 44px line spacing so lines never overlap, regardless of renderer. All data centered under the bold header. -->
-          <g font-family="Arial" font-size="32" fill="#000" xml:space="preserve">
-            <!-- ACTION block — hidden in INDIRECT mode -->
-            <g class="side-action-label">
-              <text x="757" y="680" text-anchor="middle" font-weight="bold">ACTION (<tspan data-f="offsetDeg">15</tspan>°)</text>
-              <text x="757" y="724" text-anchor="middle"><tspan data-f="actionInplaneNm">2.3</tspan> nm</text>
-              <text x="757" y="768" text-anchor="middle"><tspan data-f="actionAgl">300</tspan> AGL</text>
-              <text x="757" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="actionMsl">300</tspan> MSL)</text>
-              <text x="757" y="640" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="actionG">1.0</tspan> G</text>
+        <svg class="card card-side" viewBox="0 0 1200 1184" data-h="1184" data-rh="80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Pop-up side profile">
+          <rect width="1200" height="1184" fill="#fff"/>
+          <text x="24" y="72" font-family="Arial" font-size="65" font-weight="bold" fill="#000"><tspan data-f="popTitle">15° LAHD</tspan></text>
+          <text x="1176" y="72" text-anchor="end" font-family="Arial" font-size="32" fill="#444">SIDE PROFILE — <tspan id="sidePopKind">Indirect Pop</tspan></text>
+          <!-- Trajectory drawing: side_profile_base.png (3600x1240) cropped to its drawn area and scaled to the card width.
+               Inside this nested svg all coordinates are the base image's own pixel grid. Only waypoint names sit on the
+               drawing; the numbers live in the table below so they can be printed large enough to read on a VR kneeboard. -->
+          <svg x="12" y="91" width="1176" height="362" viewBox="40 60 3280 1010" preserveAspectRatio="xMidYMid meet">
+            <image href="side_profile_base.png" xlink:href="side_profile_base.png" x="0" y="0" width="3600" height="1240" preserveAspectRatio="none"/>
+            <!-- white-out the title baked into the base image -->
+            <rect x="10" y="10" width="760" height="210" fill="#fff"/>
+            <!-- INDIRECT: hide the ACTION tick and restore the run-in line through the gap -->
+            <g class="side-indirect-only" style="display:none">
+              <rect x="738" y="828" width="38" height="68" fill="#fff"/>
+              <line x1="730" y1="860" x2="785" y2="860" stroke="#000" stroke-width="8" stroke-linecap="square"/>
             </g>
-            <!-- PUP — moved LEFT to x=1050 so the text block clears the climb line even for longer numbers. -->
-            <text x="1050" y="680" text-anchor="middle" font-weight="bold">PUP</text>
-            <text x="1050" y="724" text-anchor="middle"><tspan data-f="pupInplaneNm">1.8</tspan> nm</text>
-            <text x="1050" y="768" text-anchor="middle"><tspan data-f="pupAgl">300</tspan> AGL</text>
-            <text x="1050" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="pupMsl">300</tspan> MSL)</text>
-            <text x="1050" y="640" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="pupG">3.0</tspan> G</text>
-
-            <!-- PDP — moved DOWN closer to the PDP tick, upper-left side. Centered under PDP header. -->
-            <text x="1550" y="130" text-anchor="middle" font-weight="bold">PDP</text>
-            <text x="1550" y="174" text-anchor="middle"><tspan data-f="pdpNm">1.0</tspan> nm</text>
-            <text x="1550" y="218" text-anchor="middle"><tspan data-f="pd">1690</tspan> AGL</text>
-            <text x="1550" y="262" text-anchor="middle" fill="#c00">(<tspan data-f="pdMsl">1690</tspan> MSL)</text>
-            <text x="1550" y="306" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="pdpG">3.0</tspan> G</text>
-
-            <!-- APEX — moved UP (and kept slightly LEFT of tick center at x=1760) so the red (MSL) line clears the crest line. -->
-            <text x="1760" y="80" text-anchor="middle" font-weight="bold">APEX</text>
-            <text x="1760" y="124" text-anchor="middle"><tspan data-f="apexNm">0.8</tspan> nm</text>
-            <text x="1760" y="168" text-anchor="middle"><tspan data-f="apex">1934</tspan> AGL</text>
-            <text x="1760" y="212" text-anchor="middle" fill="#c00">(<tspan data-f="apexMsl">1634</tspan> MSL)</text>
-            <text x="1760" y="40" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="apexG">1.0</tspan> G</text>
-
-            <!-- 20° — vertically centered in the white space BETWEEN the climb-angle arrow's two arrowheads.
-                 Climb arrow: top arrowhead ≈ y=720, bottom arrowhead ≈ y=830; shaft midpoint ≈ y=780. -->
-            <text x="1300" y="795" font-weight="bold"><tspan data-f="climbDeg">20</tspan>°</text>
-
-            <!-- 15° LAHD — vertically centered in the white space BETWEEN the dive-angle arrow's two arrowheads.
-                 Dive arrow: top arrowhead ≈ y=275, bottom arrowhead ≈ y=395; shaft midpoint ≈ y=335. -->
-            <text x="1900" y="350" font-weight="bold"><tspan data-f="popTitle">15° LAHD</tspan></text>
-
-            <!-- RA — moved LEFT to clear the dive line; centered under RA header. -->
-            <text x="2300" y="740" text-anchor="middle" font-weight="bold">RA</text>
-            <text x="2300" y="784" text-anchor="middle"><tspan data-f="relNm">0.38</tspan> nm</text>
-            <text x="2300" y="828" text-anchor="middle"><tspan data-f="relAgl">1400</tspan> AGL</text>
-            <text x="2300" y="872" text-anchor="middle" fill="#c00">(<tspan data-f="pickleMsl">1400</tspan> MSL)</text>
-            <text x="2300" y="916" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="relG">1.0</tspan> G</text>
-
-            <!-- MRA — moved UP and LEFT so the full block clears the pull-out curve. Centered under MRA. -->
-            <text x="2640" y="680" text-anchor="middle" font-weight="bold">MRA</text>
-            <text x="2640" y="724" text-anchor="middle"><tspan data-f="mraNm">0.2</tspan> nm</text>
-            <text x="2640" y="768" text-anchor="middle"><tspan data-f="minAlt">800</tspan> AGL</text>
-            <text x="2640" y="812" text-anchor="middle" fill="#c00">(<tspan data-f="recMsl">800</tspan> MSL)</text>
-            <text x="2640" y="860" text-anchor="middle" fill="#0a5cb8" font-size="26" font-weight="bold"><tspan data-f="mraG">4.0</tspan> G</text>
-
-            <!-- Target — SINGLE LINE ABOVE the ground line so the ground line stays visible. White backing only covers the label footprint, not the ground line. -->
-            <rect x="2660" y="935" width="430" height="42" fill="#fff"/>
-            <text x="2672" y="965" font-weight="bold">TARGET: <tspan class="elev" fill="#c00">0</tspan><tspan fill="#c00"> MSL</tspan></text>
-          </g>
-
-          <!-- Redraw the outer border on top of everything so the top-left corner stays continuous after the title white-out. -->
-          <rect x="6" y="6" width="3588" height="1228" fill="none" stroke="#000" stroke-width="4"/>
+            <g font-family="Arial" font-size="123" font-weight="bold" fill="#000">
+              <text class="side-action-label" x="742" y="815" text-anchor="end">ACTION <tspan data-f="offsetDeg">15</tspan>°</text>
+              <text x="1060" y="800" text-anchor="middle">PUP</text>
+              <text x="1600" y="310" text-anchor="end">PDP</text>
+              <text x="1760" y="190" text-anchor="middle">APEX</text>
+              <text x="2380" y="880" text-anchor="end">RA</text>
+              <text x="2660" y="760" text-anchor="middle">MRA</text>
+              <text x="1375" y="840"><tspan data-f="climbDeg">20</tspan>°</text>
+              <text x="2060" y="360"><tspan data-f="popTitle">15° LAHD</tspan></text>
+            </g>
+          </svg>
+          <g font-family="Arial" fill="#000" stroke="#000" stroke-width="1.6">
+            <g><rect x="12" y="467" width="1176" height="65" fill="#e4e4e4"/><line x1="270" y1="467" x2="270" y2="532"/><line x1="472" y1="467" x2="472" y2="532"/><line x1="720" y1="467" x2="720" y2="532"/><line x1="968" y1="467" x2="968" y2="532"/></g>
+            <g stroke="none" font-size="37" font-weight="bold">
+              <text x="26" y="513">POINT</text>
+              <text x="371" y="513" text-anchor="middle">DIST (NM)</text><text x="596" y="513" text-anchor="middle">AGL</text><text x="844" y="513" text-anchor="middle">MSL</text><text x="1078" y="513" text-anchor="middle">G</text></g>
+          <g class="side-action-label"><rect x="12" y="532" width="1176" height="80" fill="none"/><line x1="270" y1="532" x2="270" y2="612"/><line x1="472" y1="532" x2="472" y2="612"/><line x1="720" y1="532" x2="720" y2="612"/><line x1="968" y1="532" x2="968" y2="612"/><g stroke="none" font-size="59" font-weight="bold">
+            <text x="26" y="593">ACTION</text>
+            <text x="371" y="593" text-anchor="middle" data-f="actionInplaneNm">1.0</text>
+            <text x="596" y="593" text-anchor="middle" data-f="actionAgl">300</text>
+            <text x="844" y="593" text-anchor="middle" fill="#c00" data-f="actionMsl">300</text>
+            <text x="1078" y="593" text-anchor="middle" fill="#0a5cb8" data-f="actionG">1.0</text></g></g>
+          <g id="spBody">
+          <g><rect x="12" y="612" width="1176" height="80" fill="none"/><line x1="270" y1="612" x2="270" y2="692"/><line x1="472" y1="612" x2="472" y2="692"/><line x1="720" y1="612" x2="720" y2="692"/><line x1="968" y1="612" x2="968" y2="692"/><g stroke="none" font-size="59" font-weight="bold">
+            <text x="26" y="673">PUP</text>
+            <text x="371" y="673" text-anchor="middle" data-f="pupInplaneNm">1.0</text>
+            <text x="596" y="673" text-anchor="middle" data-f="pupAgl">300</text>
+            <text x="844" y="673" text-anchor="middle" fill="#c00" data-f="pupMsl">300</text>
+            <text x="1078" y="673" text-anchor="middle" fill="#0a5cb8" data-f="pupG">1.0</text></g></g>
+          <g><rect x="12" y="692" width="1176" height="80" fill="none"/><line x1="270" y1="692" x2="270" y2="772"/><line x1="472" y1="692" x2="472" y2="772"/><line x1="720" y1="692" x2="720" y2="772"/><line x1="968" y1="692" x2="968" y2="772"/><g stroke="none" font-size="59" font-weight="bold">
+            <text x="26" y="753">PDP</text>
+            <text x="371" y="753" text-anchor="middle" data-f="pdpNm">1.0</text>
+            <text x="596" y="753" text-anchor="middle" data-f="pd">300</text>
+            <text x="844" y="753" text-anchor="middle" fill="#c00" data-f="pdMsl">300</text>
+            <text x="1078" y="753" text-anchor="middle" fill="#0a5cb8" data-f="pdpG">1.0</text></g></g>
+          <g><rect x="12" y="772" width="1176" height="80" fill="none"/><line x1="270" y1="772" x2="270" y2="852"/><line x1="472" y1="772" x2="472" y2="852"/><line x1="720" y1="772" x2="720" y2="852"/><line x1="968" y1="772" x2="968" y2="852"/><g stroke="none" font-size="59" font-weight="bold">
+            <text x="26" y="833">APEX</text>
+            <text x="371" y="833" text-anchor="middle" data-f="apexNm">1.0</text>
+            <text x="596" y="833" text-anchor="middle" data-f="apex">300</text>
+            <text x="844" y="833" text-anchor="middle" fill="#c00" data-f="apexMsl">300</text>
+            <text x="1078" y="833" text-anchor="middle" fill="#0a5cb8" data-f="apexG">1.0</text></g></g>
+          <g><rect x="12" y="852" width="1176" height="80" fill="none"/><line x1="270" y1="852" x2="270" y2="932"/><line x1="472" y1="852" x2="472" y2="932"/><line x1="720" y1="852" x2="720" y2="932"/><line x1="968" y1="852" x2="968" y2="932"/><g stroke="none" font-size="59" font-weight="bold">
+            <text x="26" y="913">RA</text>
+            <text x="371" y="913" text-anchor="middle" data-f="relNm">1.0</text>
+            <text x="596" y="913" text-anchor="middle" data-f="relAgl">300</text>
+            <text x="844" y="913" text-anchor="middle" fill="#c00" data-f="pickleMsl">300</text>
+            <text x="1078" y="913" text-anchor="middle" fill="#0a5cb8" data-f="relG">1.0</text></g></g>
+          <g><rect x="12" y="932" width="1176" height="80" fill="none"/><line x1="270" y1="932" x2="270" y2="1012"/><line x1="472" y1="932" x2="472" y2="1012"/><line x1="720" y1="932" x2="720" y2="1012"/><line x1="968" y1="932" x2="968" y2="1012"/><g stroke="none" font-size="59" font-weight="bold">
+            <text x="26" y="993">MRA</text>
+            <text x="371" y="993" text-anchor="middle" data-f="mraNm">1.0</text>
+            <text x="596" y="993" text-anchor="middle" data-f="minAlt">300</text>
+            <text x="844" y="993" text-anchor="middle" fill="#c00" data-f="recMsl">300</text>
+            <text x="1078" y="993" text-anchor="middle" fill="#0a5cb8" data-f="mraG">1.0</text></g></g>
+          <g><rect x="12" y="1012" width="1176" height="160" fill="none"/></g>
+          <g stroke="none" font-size="59">
+            <text x="26" y="1073"><tspan font-weight="bold">RUN-IN</tspan>  <tspan font-weight="bold" data-f="runinAgl">300</tspan>' AGL · <tspan font-weight="bold" data-f="popGs">302</tspan> KT · <tspan font-weight="bold" data-f="runinHdg">360</tspan>°</text>
+            <text x="26" y="1153"><tspan font-weight="bold">TARGET</tspan>  <tspan font-weight="bold" fill="#c00"><tspan class="elev">0</tspan>' MSL</tspan></text></g>
+          </g></g>
+          <rect id="spFrame" x="2" y="2" width="1196" height="1180" fill="none" stroke="#000" stroke-width="3"/>
         </svg>
       </div>
     </div><!-- /side -->
@@ -1460,6 +1411,13 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       sidePanel.querySelectorAll('.side-indirect-only').forEach(function(el){el.style.display=indirect?'':'none';});
       var kind=document.getElementById('sidePopKind');
       if(kind) kind.textContent=indirect?'Indirect Pop':'Direct Pop';
+      var spCard=sidePanel.querySelector('svg.card-side'), spBody=document.getElementById('spBody'), spFrame=document.getElementById('spFrame');
+      if(spCard && spBody){
+        var spH=+spCard.getAttribute('data-h'), spRH=+spCard.getAttribute('data-rh'), spNow=indirect?spH-spRH:spH;
+        if(indirect) spBody.setAttribute('transform','translate(0,'+(-spRH)+')'); else spBody.removeAttribute('transform');
+        spCard.setAttribute('viewBox','0 0 1200 '+spNow);
+        if(spFrame) spFrame.setAttribute('height', spNow-4);
+      }
     }
     var mirror=(offDirSel && (offDirSel.value==='RIGHT'||offDirSel.value==='R'));
     if(dCard) dCard.classList.toggle('mirror', mirror);
@@ -3197,7 +3155,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
     'APEX':     'APEX altitude -- highest altitude reached in the pop-up trajectory, ft MSL.',
     'PICKLE':   'Release altitude at pickle, ft MSL.',
     // Side-profile labels (RA and MRA are side-profile only)
-    'RA':       'Release Altitude (RA) at pickle -- shown AGL on the top line and MSL in red on the second.',
+    'RA':       'Release Altitude (RA) at pickle -- AGL and MSL (red) are in the side-profile table.',
     'MRA':      'Minimum Recovery Altitude (MRA) -- the TTP training-rule MRA. The SEM must clear this altitude.',
     // Computed outputs on the Z-Sled card that also appear as labelled values
     'ITP':      'Initial Track Pitch (ITP) -- pitch of the aircraft at track altitude required to put the pipper on the target line.',
