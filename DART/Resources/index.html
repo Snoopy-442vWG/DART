@@ -89,7 +89,7 @@
   /* SIDE PROFILE always wraps to its own row below Z-SLED + POP-UP (per the
      v1.0.1 right-pane layout). */
   #sideProfileOc{flex-basis:100%;min-width:100%}
-  #sideProfileOc svg.card-side{width:auto;height:300px;max-width:100%}
+  #sideProfileOc svg.card-side{max-width:100%}
 
   /* When no POP entry is selected (BOX PATTERN / STRAIGHT-IN, or a type where
      POP isn't valid), the Z-SLED is the only diagram visible. syncEntry adds
@@ -465,14 +465,14 @@
 
       <!-- SIDE PROFILE (indirect pop) -->
       <div class="oc" id="sideProfileOc" style="display:none"><h4>SIDE PROFILE</h4><span class="wbtn ocbtn" id="sidePopBtn" title="Open side profile in a new window">Pop-out</span>
-        <svg class="card card-side" viewBox="0 0 1200 1184" data-h="1184" data-rh="80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Pop-up side profile">
-          <rect width="1200" height="1184" fill="#fff"/>
-          <text x="24" y="72" font-family="Arial" font-size="65" font-weight="bold" fill="#000"><tspan data-f="popTitle">15° LAHD</tspan></text>
-          <text x="1176" y="72" text-anchor="end" font-family="Arial" font-size="32" fill="#444">SIDE PROFILE — <tspan id="sidePopKind">Indirect Pop</tspan></text>
+        <svg class="card card-side" viewBox="0 0 1200 1184" data-w="1200" data-h="1184" data-rh="80" data-dh="362" data-ww="2200" data-hw="1040" data-dxw="280" data-dww="1640" data-dhw="505" data-lw="316" data-indirect="0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Pop-up side profile">
+          <rect width="100%" height="100%" fill="#fff"/>
+          <text id="spTitle" x="24" y="72" font-family="Arial" font-size="65" font-weight="bold" fill="#000"><tspan data-f="popTitle">15° LAHD</tspan></text>
+          <text id="spSub" x="1176" y="72" text-anchor="end" font-family="Arial" font-size="32" fill="#444">SIDE PROFILE — <tspan id="sidePopKind">Indirect Pop</tspan></text>
           <!-- Trajectory drawing: side_profile_base.png (3600x1240) cropped to its drawn area and scaled to the card width.
                Inside this nested svg all coordinates are the base image's own pixel grid. Only waypoint names sit on the
                drawing; the numbers live in the table below so they can be printed large enough to read on a VR kneeboard. -->
-          <svg x="12" y="91" width="1176" height="362" viewBox="40 60 3280 1010" preserveAspectRatio="xMidYMid meet">
+          <svg id="spDraw" x="12" y="91" width="1176" height="362" viewBox="40 60 3280 1010" preserveAspectRatio="xMidYMid meet">
             <image href="side_profile_base.png" xlink:href="side_profile_base.png" x="0" y="0" width="3600" height="1240" preserveAspectRatio="none"/>
             <!-- white-out the title baked into the base image -->
             <rect x="10" y="10" width="760" height="210" fill="#fff"/>
@@ -492,7 +492,7 @@
               <text x="2060" y="360"><tspan data-f="popTitle">15° LAHD</tspan></text>
             </g>
           </svg>
-          <g font-family="Arial" fill="#000" stroke="#000" stroke-width="1.6">
+          <g id="spSq" font-family="Arial" fill="#000" stroke="#000" stroke-width="1.6">
             <g><rect x="12" y="467" width="1176" height="65" fill="#e4e4e4"/><line x1="270" y1="467" x2="270" y2="532"/><line x1="472" y1="467" x2="472" y2="532"/><line x1="720" y1="467" x2="720" y2="532"/><line x1="968" y1="467" x2="968" y2="532"/></g>
             <g stroke="none" font-size="37" font-weight="bold">
               <text x="26" y="513">POINT</text>
@@ -539,6 +539,53 @@
             <text x="26" y="1073"><tspan font-weight="bold">RUN-IN</tspan>  <tspan font-weight="bold" data-f="runinAgl">300</tspan>' AGL · <tspan font-weight="bold" data-f="popGs">302</tspan> KT · <tspan font-weight="bold" data-f="runinHdg">360</tspan>°</text>
             <text x="26" y="1153"><tspan font-weight="bold">TARGET</tspan>  <tspan font-weight="bold" fill="#c00"><tspan class="elev">0</tspan>' MSL</tspan></text></g>
           </g></g>
+          <g id="spWide" style="display:none" font-family="Arial" fill="#000" font-size="52" font-weight="bold">
+            <rect x="12" y="608" width="2176" height="70" fill="#e4e4e4"/>
+            <g fill="none" stroke="#000" stroke-width="1.6"><rect x="12" y="608" width="2176" height="420"/>
+              <line x1="12" y1="678" x2="2188" y2="678"/><line x1="12" y1="748" x2="2188" y2="748"/><line x1="12" y1="818" x2="2188" y2="818"/><line x1="12" y1="888" x2="2188" y2="888"/><line x1="12" y1="958" x2="2188" y2="958"/>
+              <line x1="328" y1="608" x2="328" y2="958"/></g>
+            <text x="26" y="662" font-size="39">POINT</text>
+            <text x="26" y="732">DIST (NM)</text><text x="26" y="802">AGL</text>
+            <text x="26" y="872" fill="#c00">MSL</text><text x="26" y="942" fill="#0a5cb8">G</text>
+            <g class="spw-col side-action-label"><line x1="0" y1="678" x2="0" y2="958" stroke="#000" stroke-width="1.6"/>
+              <text x="0" y="662" text-anchor="middle">ACTION</text>
+              <text x="0" y="732" text-anchor="middle" data-f="actionInplaneNm">1.0</text>
+              <text x="0" y="802" text-anchor="middle" data-f="actionAgl">300</text>
+              <text x="0" y="872" text-anchor="middle" fill="#c00" data-f="actionMsl">300</text>
+              <text x="0" y="942" text-anchor="middle" fill="#0a5cb8" data-f="actionG">1.0</text></g>
+            <g class="spw-col"><line x1="0" y1="678" x2="0" y2="958" stroke="#000" stroke-width="1.6"/>
+              <text x="0" y="662" text-anchor="middle">PUP</text>
+              <text x="0" y="732" text-anchor="middle" data-f="pupInplaneNm">1.0</text>
+              <text x="0" y="802" text-anchor="middle" data-f="pupAgl">300</text>
+              <text x="0" y="872" text-anchor="middle" fill="#c00" data-f="pupMsl">300</text>
+              <text x="0" y="942" text-anchor="middle" fill="#0a5cb8" data-f="pupG">1.0</text></g>
+            <g class="spw-col"><line x1="0" y1="678" x2="0" y2="958" stroke="#000" stroke-width="1.6"/>
+              <text x="0" y="662" text-anchor="middle">PDP</text>
+              <text x="0" y="732" text-anchor="middle" data-f="pdpNm">1.0</text>
+              <text x="0" y="802" text-anchor="middle" data-f="pd">300</text>
+              <text x="0" y="872" text-anchor="middle" fill="#c00" data-f="pdMsl">300</text>
+              <text x="0" y="942" text-anchor="middle" fill="#0a5cb8" data-f="pdpG">1.0</text></g>
+            <g class="spw-col"><line x1="0" y1="678" x2="0" y2="958" stroke="#000" stroke-width="1.6"/>
+              <text x="0" y="662" text-anchor="middle">APEX</text>
+              <text x="0" y="732" text-anchor="middle" data-f="apexNm">1.0</text>
+              <text x="0" y="802" text-anchor="middle" data-f="apex">300</text>
+              <text x="0" y="872" text-anchor="middle" fill="#c00" data-f="apexMsl">300</text>
+              <text x="0" y="942" text-anchor="middle" fill="#0a5cb8" data-f="apexG">1.0</text></g>
+            <g class="spw-col"><line x1="0" y1="678" x2="0" y2="958" stroke="#000" stroke-width="1.6"/>
+              <text x="0" y="662" text-anchor="middle">RA</text>
+              <text x="0" y="732" text-anchor="middle" data-f="relNm">1.0</text>
+              <text x="0" y="802" text-anchor="middle" data-f="relAgl">300</text>
+              <text x="0" y="872" text-anchor="middle" fill="#c00" data-f="pickleMsl">300</text>
+              <text x="0" y="942" text-anchor="middle" fill="#0a5cb8" data-f="relG">1.0</text></g>
+            <g class="spw-col"><line x1="0" y1="678" x2="0" y2="958" stroke="#000" stroke-width="1.6"/>
+              <text x="0" y="662" text-anchor="middle">MRA</text>
+              <text x="0" y="732" text-anchor="middle" data-f="mraNm">1.0</text>
+              <text x="0" y="802" text-anchor="middle" data-f="minAlt">300</text>
+              <text x="0" y="872" text-anchor="middle" fill="#c00" data-f="recMsl">300</text>
+              <text x="0" y="942" text-anchor="middle" fill="#0a5cb8" data-f="mraG">1.0</text></g>
+            <text x="26" y="1012" font-weight="normal"><tspan font-weight="bold">RUN-IN</tspan>  <tspan font-weight="bold" data-f="runinAgl">300</tspan>' AGL · <tspan font-weight="bold" data-f="popGs">302</tspan> KT · <tspan font-weight="bold" data-f="runinHdg">360</tspan>°</text>
+            <text x="2174" y="1012" text-anchor="end">TARGET  <tspan fill="#c00"><tspan class="elev">0</tspan>' MSL</tspan></text>
+          </g>
           <rect id="spFrame" x="2" y="2" width="1196" height="1180" fill="none" stroke="#000" stroke-width="3"/>
         </svg>
       </div>
@@ -1411,13 +1458,8 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
       sidePanel.querySelectorAll('.side-indirect-only').forEach(function(el){el.style.display=indirect?'':'none';});
       var kind=document.getElementById('sidePopKind');
       if(kind) kind.textContent=indirect?'Indirect Pop':'Direct Pop';
-      var spCard=sidePanel.querySelector('svg.card-side'), spBody=document.getElementById('spBody'), spFrame=document.getElementById('spFrame');
-      if(spCard && spBody){
-        var spH=+spCard.getAttribute('data-h'), spRH=+spCard.getAttribute('data-rh'), spNow=indirect?spH-spRH:spH;
-        if(indirect) spBody.setAttribute('transform','translate(0,'+(-spRH)+')'); else spBody.removeAttribute('transform');
-        spCard.setAttribute('viewBox','0 0 1200 '+spNow);
-        if(spFrame) spFrame.setAttribute('height', spNow-4);
-      }
+      var spCard=sidePanel.querySelector('svg.card-side');
+      if(spCard){ spCard.setAttribute('data-indirect', indirect?'1':'0'); spLayout(spCard, true); }
     }
     var mirror=(offDirSel && (offDirSel.value==='RIGHT'||offDirSel.value==='R'));
     if(dCard) dCard.classList.toggle('mirror', mirror);
@@ -1956,11 +1998,40 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   // profiles diagram-bundle export). `scale` defaults to 2 for crisp print.
   // On any failure the promise resolves to null and the caller decides whether
   // to alert the user (svgToPng alerts; the ZIP path just skips that image).
+  // Side-profile card layout. wide=true is the DART-window layout (drawing on top,
+  // waypoint table transposed underneath, sized to the right pane); wide=false is the
+  // near-square kneeboard layout used for PNG export and pop-out. Indirect pops
+  // (data-indirect="1") drop the ACTION row / column in either layout.
+  function spLayout(svg, wide){
+    if(!svg || !svg.classList || !svg.classList.contains('card-side')) return;
+    var q=function(s){return svg.querySelector(s);}, A=function(k){return +svg.getAttribute('data-'+k);};
+    var ind=svg.getAttribute('data-indirect')==='1', sq=q('#spSq'), wd=q('#spWide'), dr=q('#spDraw'), body=q('#spBody');
+    var w, h;
+    if(wide){
+      w=A('ww'); h=A('hw'); sq.style.display='none'; wd.style.display='';
+      dr.setAttribute('x',A('dxw')); dr.setAttribute('width',A('dww')); dr.setAttribute('height',A('dhw'));
+      var cols=[].filter.call(wd.querySelectorAll('.spw-col'), function(g){ return !(ind && g.classList.contains('side-action-label')); });
+      var x0=12+A('lw'), cw=(w-12-x0)/cols.length;
+      cols.forEach(function(g,i){
+        var L=x0+i*cw;
+        g.querySelectorAll('text').forEach(function(t){ t.setAttribute('x', Math.round(L+cw/2)); });
+        var ln=g.querySelector('line'); ln.setAttribute('x1',Math.round(L)); ln.setAttribute('x2',Math.round(L));
+      });
+    } else {
+      w=A('w'); h=ind?A('h')-A('rh'):A('h'); sq.style.display=''; wd.style.display='none';
+      dr.setAttribute('x',12); dr.setAttribute('width',w-24); dr.setAttribute('height',A('dh'));
+      if(body){ if(ind) body.setAttribute('transform','translate(0,'+(-A('rh'))+')'); else body.removeAttribute('transform'); }
+    }
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    var sub=q('#spSub'); if(sub) sub.setAttribute('x', w-24);
+    var fr=q('#spFrame'); if(fr){ fr.setAttribute('width', w-4); fr.setAttribute('height', h-4); }
+  }
   function svgToPngBlob(svgEl, scale){
     scale=scale||2;
     if(!svgEl) return Promise.resolve(null);
     var clone=svgEl.cloneNode(true);
     clone.removeAttribute('style');
+    spLayout(clone, false);
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
     clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
     if(svgEl.classList && svgEl.classList.contains('mirror')){
@@ -2123,6 +2194,7 @@ WDP.solveStrafe=solveStrafe; WDP.solveRocket=solveRocket; WDP.GAU8_V0_AMMO=GAU8_
   function popoutDiagram(svgEl){
     if(!svgEl){ dartAlert('Diagram not available for this entry'); return; }
     var clone=svgEl.cloneNode(true); clone.removeAttribute('style');
+    spLayout(clone, false);
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
     clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
     var vb=(clone.getAttribute('viewBox')||'0 0 800 600').split(/\s+/).map(parseFloat);
