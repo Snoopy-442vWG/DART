@@ -1,6 +1,6 @@
 # DART Changelog
 
-## v1.1.1 — unreleased
+## v1.1.1 — 2026-12-23
 
 ### Diagrams
 
